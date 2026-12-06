@@ -956,6 +956,7 @@ class _GoalEditor extends ConsumerWidget {
     bool pinByDefault = false,
   }) async {
     final title = TextEditingController(text: goal?.title ?? '');
+    final why = TextEditingController(text: goal?.why ?? '');
     final id = goal?.id ?? IntentRepository.newId();
     bool pinned = goal?.pinned ?? pinByDefault;
     bool archived = false;
@@ -972,6 +973,16 @@ class _GoalEditor extends ConsumerWidget {
                 maxLength: 120,
                 maxLines: 3,
                 decoration: const InputDecoration(labelText: 'Tujuan'),
+              ),
+              TextField(
+                controller: why,
+                maxLength: 500,
+                minLines: 3,
+                maxLines: 5,
+                decoration: const InputDecoration(
+                  labelText: 'Kenapa ini penting bagimu? (opsional)',
+                  counterText: '',
+                ),
               ),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
@@ -998,6 +1009,7 @@ class _GoalEditor extends ConsumerWidget {
                 .saveGoal(
                   id: id,
                   title: title.text,
+                  why: why.text,
                   expectedRevision: goal?.revision,
                   pinned: pinned,
                   archived: archived,
@@ -1007,6 +1019,7 @@ class _GoalEditor extends ConsumerWidget {
       ),
     );
     title.dispose();
+    why.dispose();
   }
 }
 

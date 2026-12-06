@@ -411,6 +411,7 @@ class IntentRepository {
   Future<IntentState> saveGoal({
     required String id,
     required String title,
+    String? why,
     int? expectedRevision,
     bool? pinned,
     bool? archived,
@@ -425,7 +426,9 @@ class IntentRepository {
     final goal = IntentGoal(
       id: id,
       title: title.trim(),
-      why: existing?.why,
+      why: why == null
+          ? existing?.why
+          : (why.trim().isEmpty ? null : why.trim()),
       targetDate: existing?.targetDate,
       pinned: (archived ?? existing?.archived ?? false)
           ? false
