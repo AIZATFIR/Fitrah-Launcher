@@ -26,6 +26,8 @@ The app source worktrees are still dirty: Focus Clock HEAD `cede5ef` had 147 cha
 
 ## Still open
 
-This preview is ready for owner feedback; it does not finish the ecosystem. Physical-device/OEM Home behavior, production account and cross-device sync, broader cross-app activity/session sync, live AI-provider behavior, desktop refreshes, and multi-day real-use feedback remain unverified or incomplete. The R68 emulator sync used a synthetic account and local Firebase emulators only.
+This preview is ready for owner feedback; it does not finish the ecosystem. Physical-device/OEM Home behavior, production account and cross-device sync, broader cross-app activity/session sync, live AI-provider behavior, Windows build, and multi-day real-use feedback remain unverified or incomplete. The R68 emulator sync used a synthetic account and local Firebase emulators only.
+
+**Confirmed Web sync bug:** Sadar Web stores data in browser SQLite and exposes Habit/Reflection sync controls, but those sync services only receive Isar. `isarProvider` is null on Web. Manual sync therefore fails, while background sync catches the failure silently. Port these services and conflict review to `BrowserPersistence` before calling Sadar Web sync usable.
 
 No test suite was run for this checkpoint.
