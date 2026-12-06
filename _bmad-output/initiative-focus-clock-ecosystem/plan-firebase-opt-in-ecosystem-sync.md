@@ -413,6 +413,12 @@ context:
 
 ## Review Triage Log
 
+- medium — carried: Production Firestore rules were deployed on 3 Dec after
+  12 local Auth/Firestore emulator journeys and owner/schema rule checks, but
+  before native companion-app goal transfer was verified on 6 Dec. This matches
+  the existing triage below; keep E8 open and do not treat deployment as full
+  sync verification. No production data was used.
+
 - valid — The 3 Dec production rules deployment followed 12 local
   Auth/Firestore emulator journeys, a browser second-device import, and the
   owner/schema rules suite, but did precede the native companion-app goal
