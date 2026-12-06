@@ -737,3 +737,13 @@ The local store remains the source of truth for offline actions. Firestore store
 - Physical-device behavior, production-account goal transfer, durable Sadar
   Web storage, desktop packages, and live AI-provider behavior remain open.
   E8 remains in progress.
+
+
+- Fresh browser runtime rerun (6 Dec 2026): rebuilt
+  `tool/firebase_emulator_sync/main.dart` to `/tmp/fitrah-firebase-sync-e2e`
+  and ran `node tool/firebase_emulator_sync/journeys.mjs` against the local
+  Auth/Firestore emulators: all 12 journeys passed, including scheduled
+  activity upload/import and idempotent replay. This validates the shared
+  Fitrah browser repositories/coordinators; standalone Focus Clock/Sadar Web,
+  native activity receive, physical-device behavior, and production-account
+  transfer remain unverified. No production data was used; E8 remains open.
