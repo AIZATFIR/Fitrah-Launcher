@@ -32,8 +32,7 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-/build/*
-!/build/web
+/build/
 /build/web/fitrah/
 /build/web/focus/
 /build/web/sadar/
