@@ -17,6 +17,7 @@ class NotificationService {
       StreamController<void>.broadcast();
   bool _goalCueLaunchPending = false;
   bool _ready = false;
+  Future<void>? _initializing;
   bool _requestedNotificationPermission = false;
 
   /// Desktop platforms lack zonedSchedule — fall back to in-process timers.
@@ -30,6 +31,19 @@ class NotificationService {
 
   Future<void> init() async {
     if (_ready) return;
+    final pending = _initializing;
+    if (pending != null) return pending;
+    final attempt = _initialize();
+    _initializing = attempt;
+    try {
+      await attempt;
+    } catch (_) {
+      if (identical(_initializing, attempt)) _initializing = null;
+      rethrow;
+    }
+  }
+
+  Future<void> _initialize() async {
     if (kIsWeb) {
       _ready = true;
       return;
@@ -120,7 +134,9 @@ class NotificationService {
   }
 
   Future<bool> goalCuePermissionGranted() async {
-    if (defaultTargetPlatform != TargetPlatform.android) return false;
+    if (!_ready || defaultTargetPlatform != TargetPlatform.android) {
+      return false;
+    }
     final androidImpl = _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin

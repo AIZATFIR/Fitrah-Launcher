@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -19,6 +20,7 @@ import 'services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureBundledFonts();
 
   const useFirebaseEmulators = bool.fromEnvironment(
     'USE_FIREBASE_EMULATORS',
@@ -79,11 +81,11 @@ Future<void> main() async {
   }
 
   final notifier = NotificationService();
-  try {
-    await notifier.init();
-  } catch (e) {
-    debugPrint('NotificationService init error: $e');
-  }
+  unawaited(
+    notifier.init().catchError((Object error) {
+      debugPrint('NotificationService init error: $error');
+    }),
+  );
 
   runApp(
     ProviderScope(

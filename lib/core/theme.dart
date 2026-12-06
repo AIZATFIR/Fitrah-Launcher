@@ -1,10 +1,27 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Focus Clock's Obsidian Bookpaper palette, shared across launcher surfaces.
 // ─────────────────────────────────────────────────────────────────────────────
 const _seedAmber = Color(0xFFF0C987);
+
+void configureBundledFonts() {
+  GoogleFonts.config.allowRuntimeFetching = false;
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Outfit',
+    ], await rootBundle.loadString('assets/google_fonts/OUTFIT-OFL.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Montserrat',
+    ], await rootBundle.loadString('assets/google_fonts/MONTSERRAT-OFL.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Satisfy',
+    ], await rootBundle.loadString('assets/google_fonts/SATISFY-LICENSE.txt'));
+  });
+}
 
 /// Shared Focus Clock palette for the launcher and its supporting screens.
 class AppPalette {

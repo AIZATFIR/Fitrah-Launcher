@@ -1,7 +1,7 @@
 name: fitrah_launcher
 description: "Fitrah Launcher - Minimalist Niagara-style launcher with Focus Clock integration."
 publish_to: 'none'
-version: 0.6.9+8205
+version: 0.6.9+8206
 
 environment:
   sdk: ^3.11.4
@@ -71,3 +71,4 @@ flutter:
     - assets/app_icon.png
     - assets/app_icon.ico
     - assets/fitrah_campfire_bg.jpg
+    - assets/google_fonts/

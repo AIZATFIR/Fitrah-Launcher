@@ -30,6 +30,7 @@ const _focusClockDeployment = String.fromEnvironment('APP_MODE') == 'focus';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureBundledFonts();
   runApp(_LauncherBootstrap(appLinks: AppLinks()));
 }
 
@@ -65,15 +66,14 @@ class _LauncherBootstrapState extends State<_LauncherBootstrap> {
     final storeInitialization = openFocusStore();
 
     final notifications = NotificationService();
-    final notificationInitialization = notifications.init();
+    unawaited(
+      notifications.init().catchError((Object error) {
+        debugPrint('Notification init: $error');
+      }),
+    );
 
     final store = await storeInitialization;
     debugPrint('Focus Clock storage opened');
-    try {
-      await notificationInitialization;
-    } catch (e) {
-      debugPrint('Notification init: $e');
-    }
     debugPrint('Local launcher bootstrap ready');
 
     return (
