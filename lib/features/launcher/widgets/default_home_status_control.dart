@@ -144,11 +144,11 @@ class _DefaultHomeStatusControlState
     final theme = Theme.of(context);
 
     return Card(
-      color: AppPalette.card,
+      color: BookpaperPalette.card,
       margin: const EdgeInsets.symmetric(vertical: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppPalette.stroke),
+        side: const BorderSide(color: BookpaperPalette.stroke),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -174,7 +174,7 @@ class _DefaultHomeStatusControlState
                 TextButton(
                   style: TextButton.styleFrom(
                     minimumSize: const Size(48, 48),
-                    foregroundColor: AppPalette.accent,
+                    foregroundColor: BookpaperPalette.accent,
                   ),
                   onPressed: _pending
                       ? null
@@ -186,7 +186,7 @@ class _DefaultHomeStatusControlState
                 child: FilledButton(
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(48, 48),
-                    backgroundColor: AppPalette.accent,
+                    backgroundColor: BookpaperPalette.accent,
                     foregroundColor: theme.colorScheme.onPrimary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),

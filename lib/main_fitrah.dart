@@ -3,7 +3,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'core/theme.dart';
@@ -32,7 +31,7 @@ Future<void> main() async {
       size: Size(440, 840),
       minimumSize: Size(380, 600),
       center: true,
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       title: 'Fitrah Launcher',
     );
     await windowManager.waitUntilReadyToShow(windowOptions, () async {
@@ -76,16 +75,8 @@ class FitrahLauncherApp extends StatelessWidget {
     return MaterialApp(
       title: 'Fitrah Launcher',
       debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.dark,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: AppPalette.bg,
-        colorScheme: const ColorScheme.dark(
-          primary: AppPalette.accent,
-          surface: AppPalette.card,
-        ),
-        textTheme: GoogleFonts.outfitTextTheme(ThemeData.dark().textTheme),
-      ),
+      themeMode: ThemeMode.light,
+      theme: buildBookpaperTheme(),
       home: const FitrahLauncherShell(),
     );
   }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:isar_community/isar.dart';
+import 'package:uuid/uuid.dart';
 import '../core/time_math.dart';
 
 part 'task.g.dart';
@@ -8,6 +9,10 @@ part 'task.g.dart';
 @Name('Task62620')
 class Task {
   Id id = Isar.autoIncrement;
+
+  @Index()
+  String syncId = const Uuid().v4();
+  int syncRevision = 0;
 
   late String title;
 
@@ -25,7 +30,7 @@ class Task {
   DateTime? updatedAt;
 
   // ── Scheduling inside Clock ───────────────────────────────────────────────
-  
+
   /// The ID of the Activity block this task is assigned to
   int? activityId;
 
@@ -91,12 +96,9 @@ class SubTask {
   bool isCompleted;
 
   factory SubTask.fromJson(Map<String, dynamic> json) => SubTask(
-        title: json['title'] as String,
-        isCompleted: json['isCompleted'] as bool? ?? false,
-      );
+    title: json['title'] as String,
+    isCompleted: json['isCompleted'] as bool? ?? false,
+  );
 
-  Map<String, dynamic> toJson() => {
-        'title': title,
-        'isCompleted': isCompleted,
-      };
+  Map<String, dynamic> toJson() => {'title': title, 'isCompleted': isCompleted};
 }

@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import '../../core/time_math.dart';
 import '../../core/theme.dart';
 import '../../providers/providers.dart';
@@ -179,6 +181,11 @@ class _FitrahLauncherShellState extends ConsumerState<FitrahLauncherShell>
     );
   }
 
+  double _contentMaxWidth(BuildContext context) {
+    final viewportWidth = MediaQuery.sizeOf(context).width;
+    return kIsWeb && viewportWidth >= 768 ? 960 : 500;
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(launcherSettingsProvider);
@@ -216,7 +223,9 @@ class _FitrahLauncherShellState extends ConsumerState<FitrahLauncherShell>
                 // Page 0 (Slide Left): Full Focus Clock Face
                 Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 500),
+                    constraints: BoxConstraints(
+                      maxWidth: _contentMaxWidth(context),
+                    ),
                     child: const FocusClockTab(),
                   ),
                 ),
@@ -224,7 +233,9 @@ class _FitrahLauncherShellState extends ConsumerState<FitrahLauncherShell>
                 // Page 1 (Center): Focus Clock Home View (Loop Habits + Google Tasks)
                 Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 500),
+                    constraints: BoxConstraints(
+                      maxWidth: _contentMaxWidth(context),
+                    ),
                     child: FocusClockHomeView(
                       onOpenFocusClock: () => _goToPage(0),
                       onOpenAppDrawer: () => _goToPage(3),
@@ -236,7 +247,9 @@ class _FitrahLauncherShellState extends ConsumerState<FitrahLauncherShell>
                 Align(
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 500),
+                    constraints: BoxConstraints(
+                      maxWidth: _contentMaxWidth(context),
+                    ),
                     child: HabitLibraryView(onStartTimer: _openHabitTimer),
                   ),
                 ),
@@ -266,7 +279,7 @@ class _FitrahLauncherShellState extends ConsumerState<FitrahLauncherShell>
       'forest_night' => const Color(0xFF0A150E),
       'deep_obsidian' => const Color(0xFF101014),
       'warm_charcoal' => const Color(0xFF161412),
-      _ => AppPalette.bg,
+      _ => BookpaperPalette.bg,
     };
     final uri = Uri.tryParse(settings.customImageUrl);
     final canLoadImage =

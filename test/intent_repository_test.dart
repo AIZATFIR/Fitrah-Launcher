@@ -12,10 +12,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
 import 'package:fitrah_launcher/data/isar_service.dart';
 import 'package:fitrah_launcher/data/repositories/intent_repository.dart';
+import 'package:fitrah_launcher/data/repositories/sync_outbox_repository.dart';
 import 'package:fitrah_launcher/data/store/native_focus_store.dart';
 import 'package:fitrah_launcher/data/store/live_model_codec.dart';
 import 'package:fitrah_launcher/domain/focus_intent.dart';
 import 'package:fitrah_launcher/domain/today_intent_projection.dart';
+import 'package:fitrah_launcher/domain/sync_operation.dart';
 import 'package:fitrah_launcher/models/focus_intent_document.dart';
 import 'package:fitrah_launcher/models/habit.dart';
 import 'package:fitrah_launcher/models/habit_entry.dart';
@@ -81,6 +83,60 @@ void main() {
   );
 
   test(
+    'goal changes enter durable sync outbox in the same local write path',
+    () async {
+      final initial = await repo.read();
+      final saved = await repo.saveGoal(
+        id: IntentRepository.newId(),
+        title: 'Goal stays user written',
+      );
+      expect(saved.goals.single.title, 'Goal stays user written');
+
+      final outbox = SyncOutboxRepository();
+      final pending = await outbox.pending(store);
+      expect(pending, hasLength(1));
+      expect(pending.single.entityType, 'goal');
+      expect(pending.single.entityKey, saved.goals.single.id);
+      expect(pending.single.sourceStoreId, initial.sourceStoreId);
+      expect(pending.single.payload['title'], 'Goal stays user written');
+      expect(pending.single.baseRevision, 0);
+
+      await outbox.bindUnassigned(store, 'account-A', entityTypes: {'goal'});
+      await outbox.bindUnassigned(store, 'account-B', entityTypes: {'goal'});
+      expect(await outbox.pendingFor(store, 'account-B'), isEmpty);
+
+      await store.close();
+      store = NativeFocusStore((await IsarService.openAt(dir.path)).isar!);
+      expect(
+        (await outbox.pendingFor(store, 'account-A')).single,
+        pending.single,
+      );
+      expect(await outbox.acknowledge(store, pending.single.operationId), true);
+      expect(await outbox.pending(store), isEmpty);
+    },
+  );
+
+  test('new goal operations bind to the currently signed-in UID', () async {
+    final ownerBound = IntentRepository(
+      store,
+      now: () => now,
+      currentOwnerUid: () => 'account-A',
+    );
+    final saved = await ownerBound.saveGoal(
+      id: IntentRepository.newId(),
+      title: 'Private local goal',
+    );
+
+    final outbox = SyncOutboxRepository();
+    expect(await outbox.pendingFor(store, 'account-A'), hasLength(1));
+    expect(await outbox.pendingFor(store, 'account-B'), isEmpty);
+    expect(
+      (await outbox.pending(store)).single.entityKey,
+      saved.goals.single.id,
+    );
+  });
+
+  test(
     'legacy waits for successful hydration and unrelated notes never restart import',
     () async {
       final storage = _SettingsStorage()..gate = Completer<String?>();
@@ -108,6 +164,171 @@ void main() {
       expect((await repo.read()).legacyMappings.single.legacyId, 'focusGoal');
     },
   );
+
+  test(
+    'remote goals import without echoing back into the local outbox',
+    () async {
+      final state = await repo.read();
+      final goalId = IntentRepository.newId();
+      final operation = SyncOperation.create(
+        operationId: IntentRepository.newId(),
+        sourceStoreId: IntentRepository.newId(),
+        entityType: 'goal',
+        entityKey: goalId,
+        baseRevision: 0,
+        payload: {
+          'id': goalId,
+          'title': 'Study the next lesson',
+          'why': null,
+          'targetDate': null,
+          'pinned': true,
+          'archived': false,
+          'revision': 1,
+        },
+        updatedAtUtc: now.toUtc(),
+      );
+
+      expect(
+        await repo.applyRemoteGoalOperation(operation),
+        RemoteGoalApplyResult.applied,
+      );
+      final imported = await repo.read();
+      expect(imported.sourceStoreId, state.sourceStoreId);
+      expect(imported.goals.single.id, goalId);
+      expect(imported.goals.single.title, 'Study the next lesson');
+      expect(await SyncOutboxRepository().pending(store), isEmpty);
+    },
+  );
+
+  test('remote goal conflict preserves the local revision', () async {
+    final local = await repo.saveGoal(
+      id: IntentRepository.newId(),
+      title: 'Local version',
+    );
+    final goal = local.goals.single;
+    final operation = SyncOperation.create(
+      operationId: IntentRepository.newId(),
+      sourceStoreId: IntentRepository.newId(),
+      entityType: 'goal',
+      entityKey: goal.id,
+      baseRevision: 0,
+      payload: {
+        ...goal.toJson(),
+        'title': 'Other device version',
+        'revision': 1,
+      },
+      updatedAtUtc: now.toUtc(),
+    );
+
+    expect(
+      await repo.applyRemoteGoalOperation(operation),
+      RemoteGoalApplyResult.conflict,
+    );
+    expect((await repo.read()).goals.single.title, 'Local version');
+  });
+
+  test(
+    'remote conflicts persist separately and stay scoped to their account',
+    () async {
+      final outbox = SyncOutboxRepository();
+      final goalId = IntentRepository.newId();
+      final operation = SyncOperation.create(
+        operationId: IntentRepository.newId(),
+        sourceStoreId: IntentRepository.newId(),
+        entityType: 'goal',
+        entityKey: goalId,
+        baseRevision: 0,
+        payload: {
+          'id': goalId,
+          'title': 'Remote version',
+          'why': null,
+          'targetDate': null,
+          'pinned': false,
+          'archived': false,
+          'revision': 1,
+        },
+        updatedAtUtc: now.toUtc(),
+      );
+
+      await outbox.recordConflict(store, 'account-A', operation);
+      await outbox.recordConflict(store, 'account-A', operation);
+      expect(await outbox.pendingFor(store, 'account-A'), isEmpty);
+      expect(await outbox.conflictsFor(store, 'account-A'), [operation]);
+      expect(await outbox.conflictsFor(store, 'account-B'), isEmpty);
+      expect(await outbox.removeConflict(store, operation.operationId), true);
+      expect(await outbox.conflictsFor(store, 'account-A'), isEmpty);
+    },
+  );
+
+  test(
+    'keeping local conflict rebases one outgoing operation and clears stale writes',
+    () async {
+      final localState = await repo.saveGoal(
+        id: IntentRepository.newId(),
+        title: 'Keep my version',
+      );
+      final localGoal = localState.goals.single;
+      final remote = SyncOperation.create(
+        operationId: IntentRepository.newId(),
+        sourceStoreId: IntentRepository.newId(),
+        entityType: 'goal',
+        entityKey: localGoal.id,
+        baseRevision: 0,
+        payload: {...localGoal.toJson(), 'title': 'Use the other version'},
+        updatedAtUtc: now.toUtc(),
+      );
+      final outbox = SyncOutboxRepository();
+      await outbox.bindUnassigned(store, 'account-A', entityTypes: {'goal'});
+      await outbox.recordConflict(store, 'account-A', remote);
+
+      expect(
+        await repo.resolveRemoteGoalConflict(
+          remote,
+          ownerUid: 'account-A',
+          keepLocal: true,
+        ),
+        RemoteGoalApplyResult.applied,
+      );
+      expect((await repo.read()).goals.single.title, 'Keep my version');
+      final pending = await outbox.pendingFor(store, 'account-A');
+      expect(pending, hasLength(1));
+      expect(pending.single.baseRevision, 1);
+      expect(pending.single.payload['title'], 'Keep my version');
+      expect(await outbox.conflictsFor(store, 'account-A'), isEmpty);
+    },
+  );
+
+  test('choosing remote conflict removes obsolete local operation', () async {
+    final localState = await repo.saveGoal(
+      id: IntentRepository.newId(),
+      title: 'Old local title',
+    );
+    final localGoal = localState.goals.single;
+    final remote = SyncOperation.create(
+      operationId: IntentRepository.newId(),
+      sourceStoreId: IntentRepository.newId(),
+      entityType: 'goal',
+      entityKey: localGoal.id,
+      baseRevision: 0,
+      payload: {...localGoal.toJson(), 'title': 'Selected remote title'},
+      updatedAtUtc: now.toUtc(),
+    );
+    final outbox = SyncOutboxRepository();
+    await outbox.bindUnassigned(store, 'account-A', entityTypes: {'goal'});
+    await outbox.recordConflict(store, 'account-A', remote);
+
+    expect(
+      await repo.resolveRemoteGoalConflict(
+        remote,
+        ownerUid: 'account-A',
+        keepLocal: false,
+      ),
+      RemoteGoalApplyResult.applied,
+    );
+    expect((await repo.read()).goals.single.title, 'Selected remote title');
+    expect(await outbox.pendingFor(store, 'account-A'), isEmpty);
+    expect(await outbox.conflictsFor(store, 'account-A'), isEmpty);
+  });
 
   test(
     'failed migration preserves legacy preferences and malformed original document',

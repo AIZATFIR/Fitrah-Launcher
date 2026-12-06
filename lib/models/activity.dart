@@ -1,4 +1,5 @@
 import 'package:isar_community/isar.dart';
+import 'package:uuid/uuid.dart';
 import '../core/time_math.dart';
 
 part 'activity.g.dart';
@@ -7,6 +8,13 @@ part 'activity.g.dart';
 @Name('Activity81850')
 class Activity {
   Id id = Isar.autoIncrement;
+
+  /// Stable cross-device identity; legacy rows are backfilled on store open.
+  @Index()
+  String syncId = const Uuid().v4();
+
+  /// Monotonic cross-device edit revision; local integer [id] stays device-local.
+  int syncRevision = 0;
 
   /// Explicit source habit; never inferred from the title.
   int? habitId;

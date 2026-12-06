@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/time_math.dart';
+import '../../../core/theme.dart';
 import '../../../models/activity.dart';
 import '../../../models/task.dart';
 import '../../../providers/providers.dart';
@@ -73,7 +74,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.2,
-                        color: Colors.white.withOpacity(0.9),
+                        color: BookpaperPalette.text,
                       ),
                     ),
                   ],
@@ -83,7 +84,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                     final pending = tasks.where((t) => !t.isCompleted).length;
                     return Text(
                       '$pending pending',
-                      style: TextStyle(fontSize: 11, color: Colors.white.withOpacity(0.4)),
+                      style: TextStyle(fontSize: 11, color: BookpaperPalette.textDim),
                     );
                   },
                   orElse: () => const SizedBox.shrink(),
@@ -101,12 +102,12 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                   child: TextField(
                     controller: _taskInputCtrl,
                     focusNode: _inputFocusNode,
-                    style: const TextStyle(fontSize: 13, color: Colors.white),
+                    style: const TextStyle(fontSize: 13, color: BookpaperPalette.text),
                     decoration: InputDecoration(
                       contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
                       isDense: true,
                       filled: true,
-                      fillColor: const Color(0xFF0F1511),
+                      fillColor: BookpaperPalette.card,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(2),
                         borderSide: BorderSide(color: theme.dividerColor),
@@ -119,7 +120,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                 IconButton.filled(
                   style: IconButton.styleFrom(
                     backgroundColor: accentColor,
-                    foregroundColor: Colors.black,
+                    foregroundColor: BookpaperPalette.text,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
                   ),
                   icon: const Icon(Icons.add, size: 18),
@@ -129,7 +130,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
             ),
           ),
 
-          const Divider(height: 1, color: Color(0xFF222622)),
+          const Divider(height: 1, color: BookpaperPalette.stroke),
 
           // ── Tasks List ──
           tasksAsync.when(
@@ -140,7 +141,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                   child: Center(
                     child: Text(
                       'Belum ada tugas',
-                      style: TextStyle(fontSize: 11, color: Colors.white.withOpacity(0.4)),
+                      style: TextStyle(fontSize: 11, color: BookpaperPalette.textDim),
                     ),
                   ),
                 );
@@ -159,7 +160,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: sortedTasks.length,
-                separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFF1E221E)),
+                separatorBuilder: (_, __) => const Divider(height: 1, color: BookpaperPalette.stroke),
                 itemBuilder: (context, index) {
                   final task = sortedTasks[index];
                   final isScheduled = task.startMinute != null && task.endMinute != null;
@@ -183,13 +184,13 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                               decoration: BoxDecoration(
                                 color: task.isCompleted ? accentColor : Colors.transparent,
                                 border: Border.all(
-                                  color: task.isCompleted ? accentColor : Colors.white38,
+                                  color: task.isCompleted ? accentColor : BookpaperPalette.textDim,
                                   width: 1.5,
                                 ),
                                 borderRadius: BorderRadius.circular(2),
                               ),
                               child: task.isCompleted
-                                  ? const Icon(Icons.check, size: 13, color: Colors.black)
+                                  ? const Icon(Icons.check, size: 13, color: BookpaperPalette.text)
                                   : null,
                             ),
                           ),
@@ -201,7 +202,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                               task.title,
                               style: TextStyle(
                                 fontSize: 13,
-                                color: task.isCompleted ? Colors.white30 : Colors.white,
+                                color: task.isCompleted ? BookpaperPalette.textDim : BookpaperPalette.text,
                                 decoration: task.isCompleted ? TextDecoration.lineThrough : null,
                               ),
                             ),
@@ -241,19 +242,19 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.06),
+                                  color: BookpaperPalette.cardHigh,
                                   borderRadius: BorderRadius.circular(2),
                                 ),
                                 child: const Text(
                                   '+ Jam',
-                                  style: TextStyle(fontSize: 10, color: Colors.white38),
+                                  style: TextStyle(fontSize: 10, color: BookpaperPalette.textDim),
                                 ),
                               ),
                             ),
 
                           // Delete task
                           IconButton(
-                            icon: const Icon(Icons.close, size: 14, color: Colors.white24),
+                            icon: const Icon(Icons.close, size: 14, color: BookpaperPalette.stroke),
                             padding: const EdgeInsets.only(left: 6),
                             constraints: const BoxConstraints(),
                             splashRadius: 14,
@@ -295,10 +296,10 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF151E17),
+      backgroundColor: BookpaperPalette.bg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(2),
-        side: const BorderSide(color: Color(0xFF28362B)),
+        side: const BorderSide(color: BookpaperPalette.stroke),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (context, setModalState) {
@@ -326,11 +327,11 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.1,
-                        color: Colors.white,
+                        color: BookpaperPalette.text,
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, size: 18, color: Colors.white54),
+                      icon: const Icon(Icons.close, size: 18, color: BookpaperPalette.textDim),
                       onPressed: () => Navigator.pop(ctx),
                     ),
                   ],
@@ -340,16 +341,16 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                 // Editable Title
                 TextField(
                   controller: titleCtrl,
-                  style: const TextStyle(fontSize: 14, color: Colors.white, fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 14, color: BookpaperPalette.text, fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
                     labelText: 'Nama Task',
-                    labelStyle: const TextStyle(color: Colors.white54, fontSize: 12),
+                    labelStyle: const TextStyle(color: BookpaperPalette.textDim, fontSize: 12),
                     filled: true,
-                    fillColor: const Color(0xFF0F1511),
+                    fillColor: BookpaperPalette.card,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(2),
-                      borderSide: const BorderSide(color: Color(0xFF28362B)),
+                      borderSide: const BorderSide(color: BookpaperPalette.stroke),
                     ),
                   ),
                 ),
@@ -362,7 +363,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: accent,
-                      foregroundColor: Colors.black,
+                      foregroundColor: BookpaperPalette.text,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
                       elevation: 0,
                     ),
@@ -405,7 +406,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                 // ── Custom Time Slot Scheduler ──
                 Text(
                   'Atur Jadwal di Jam Analog (24 Jam):',
-                  style: TextStyle(fontSize: 11, color: Colors.white.withOpacity(0.5), fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 11, color: BookpaperPalette.textDim, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
 
@@ -422,12 +423,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                             context: ctx,
                             initialTime: TimeOfDay(hour: startMinute ~/ 60, minute: startMinute % 60),
                             builder: (context, child) => Theme(
-                              data: ThemeData.dark().copyWith(
-                                colorScheme: ColorScheme.dark(
-                                  primary: accent,
-                                  surface: const Color(0xFF16161B),
-                                ),
-                              ),
+                              data: buildBookpaperTheme(),
                               child: child!,
                             ),
                           );
@@ -441,7 +437,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0F1511),
+                            color: BookpaperPalette.card,
                             borderRadius: BorderRadius.circular(2),
                             border: Border.all(color: accent.withOpacity(0.5), width: 1.2),
                           ),
@@ -451,7 +447,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text('MULAI', style: TextStyle(fontSize: 9, color: Colors.white54, fontWeight: FontWeight.w700)),
+                                  const Text('MULAI', style: TextStyle(fontSize: 9, color: BookpaperPalette.textDim, fontWeight: FontWeight.w700)),
                                   Icon(Icons.touch_app_outlined, size: 11, color: accent.withOpacity(0.7)),
                                 ],
                               ),
@@ -466,7 +462,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(Icons.arrow_forward_rounded, color: Colors.white24, size: 16),
+                    const Icon(Icons.arrow_forward_rounded, color: BookpaperPalette.stroke, size: 16),
                     const SizedBox(width: 8),
 
                     // End Time Box (Tap to pick)
@@ -478,12 +474,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                             context: ctx,
                             initialTime: TimeOfDay(hour: endMinute ~/ 60, minute: endMinute % 60),
                             builder: (context, child) => Theme(
-                              data: ThemeData.dark().copyWith(
-                                colorScheme: ColorScheme.dark(
-                                  primary: accent,
-                                  surface: const Color(0xFF16161B),
-                                ),
-                              ),
+                              data: buildBookpaperTheme(),
                               child: child!,
                             ),
                           );
@@ -502,7 +493,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0F1511),
+                            color: BookpaperPalette.card,
                             borderRadius: BorderRadius.circular(2),
                             border: Border.all(color: accent.withOpacity(0.5), width: 1.2),
                           ),
@@ -512,7 +503,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text('SELESAI', style: TextStyle(fontSize: 9, color: Colors.white54, fontWeight: FontWeight.w700)),
+                                  const Text('SELESAI', style: TextStyle(fontSize: 9, color: BookpaperPalette.textDim, fontWeight: FontWeight.w700)),
                                   Icon(Icons.touch_app_outlined, size: 11, color: accent.withOpacity(0.7)),
                                 ],
                               ),
@@ -533,7 +524,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                 // Quick Start Buttons (Sekarang, +15m, +30m, +1j)
                 Row(
                   children: [
-                    Text('Mulai cepat: ', style: TextStyle(fontSize: 10, color: Colors.white.withOpacity(0.5), fontWeight: FontWeight.w600)),
+                    Text('Mulai cepat: ', style: TextStyle(fontSize: 10, color: BookpaperPalette.textDim, fontWeight: FontWeight.w600)),
                     const SizedBox(width: 4),
                     _buildTimePresetChip(
                       label: 'Sekarang',
@@ -566,7 +557,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                 const SizedBox(height: 12),
 
                 // Duration Preset Chips (15m, 25m Pomo, 45m Deep, 60m, 90m, 120m)
-                Text('Durasi fokus: ', style: TextStyle(fontSize: 10, color: Colors.white.withOpacity(0.5), fontWeight: FontWeight.w600)),
+                Text('Durasi fokus: ', style: TextStyle(fontSize: 10, color: BookpaperPalette.textDim, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 6,
@@ -587,7 +578,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: isSel ? accent.withOpacity(0.2) : Colors.white.withOpacity(0.04),
+                          color: isSel ? accent.withOpacity(0.2) : BookpaperPalette.cardHigh,
                           borderRadius: BorderRadius.circular(2),
                           border: Border.all(
                             color: isSel ? accent : Colors.transparent,
@@ -599,7 +590,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: isSel ? FontWeight.w800 : FontWeight.w600,
-                            color: isSel ? accent : Colors.white70,
+                            color: isSel ? accent : BookpaperPalette.textDim,
                           ),
                         ),
                       ),
@@ -622,8 +613,8 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                     Expanded(
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: Colors.white24),
+                          foregroundColor: BookpaperPalette.text,
+                          side: const BorderSide(color: BookpaperPalette.stroke),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
@@ -644,7 +635,7 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: accent,
-                          foregroundColor: Colors.black,
+                          foregroundColor: BookpaperPalette.text,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
@@ -702,12 +693,12 @@ class _TaskDumpInboxWidgetState extends ConsumerState<TaskDumpInboxWidget> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.06),
+          color: BookpaperPalette.cardHigh,
           borderRadius: BorderRadius.circular(2),
         ),
         child: Text(
           label,
-          style: const TextStyle(fontSize: 10, color: Colors.white70, fontWeight: FontWeight.w600),
+          style: const TextStyle(fontSize: 10, color: BookpaperPalette.textDim, fontWeight: FontWeight.w600),
         ),
       ),
     );

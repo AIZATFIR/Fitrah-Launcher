@@ -1,10 +1,10 @@
 import 'dart:async';
+import '../../../core/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/theme.dart';
 import '../../../widgets/activity_icon.dart';
 import '../../../models/daily_reflection.dart';
 import '../../../models/habit.dart';
@@ -194,7 +194,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                 style: const TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
-                  color: AppPalette.text,
+                  color: BookpaperPalette.text,
                   letterSpacing: -0.6,
                 ),
               ),
@@ -203,7 +203,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                 'How do you want to live today?',
                 style: TextStyle(
                   fontSize: 15,
-                  color: AppPalette.textDim,
+                  color: BookpaperPalette.textDim,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -219,12 +219,12 @@ class _TodayViewState extends ConsumerState<TodayView> {
                       fontSize: 11,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 2.0,
-                      color: AppPalette.accent,
+                      color: BookpaperPalette.accent,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Container(height: 1, color: AppPalette.stroke),
+                    child: Container(height: 1, color: BookpaperPalette.stroke),
                   ),
                 ],
               ),
@@ -243,7 +243,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                             'No things chosen for today yet.',
                             style: TextStyle(
                               fontSize: 13,
-                              color: AppPalette.textDim,
+                              color: BookpaperPalette.textDim,
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -299,12 +299,12 @@ class _TodayViewState extends ConsumerState<TodayView> {
                             icon: const Icon(
                               Icons.add_rounded,
                               size: 18,
-                              color: AppPalette.accent,
+                              color: BookpaperPalette.accent,
                             ),
                             label: const Text(
                               'Add',
                               style: TextStyle(
-                                color: AppPalette.accent,
+                                color: BookpaperPalette.accent,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 13,
                               ),
@@ -316,7 +316,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
-                              color: AppPalette.textDim,
+                              color: BookpaperPalette.textDim,
                             ),
                           ),
                         ],
@@ -332,7 +332,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
               ),
 
               const SizedBox(height: 24),
-              const Divider(color: AppPalette.stroke, height: 1),
+              const Divider(color: BookpaperPalette.stroke, height: 1),
               const SizedBox(height: 24),
 
               // 4. Today's Reflection Card
@@ -350,12 +350,12 @@ class _TodayViewState extends ConsumerState<TodayView> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: AppPalette.card,
+                        color: BookpaperPalette.card,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: hasReflected
-                              ? AppPalette.accent.withValues(alpha: 0.4)
-                              : AppPalette.stroke,
+                              ? BookpaperPalette.accent.withValues(alpha: 0.4)
+                              : BookpaperPalette.stroke,
                         ),
                       ),
                       child: Column(
@@ -366,7 +366,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                               const Icon(
                                 Icons.favorite_border_rounded,
                                 size: 18,
-                                color: AppPalette.accent,
+                                color: BookpaperPalette.accent,
                               ),
                               const SizedBox(width: 8),
                               const Text(
@@ -374,7 +374,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
-                                  color: AppPalette.text,
+                                  color: BookpaperPalette.text,
                                 ),
                               ),
                               const Spacer(),
@@ -383,7 +383,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                                   _feelingLabel(reflection.feeling),
                                   style: const TextStyle(
                                     fontSize: 12,
-                                    color: AppPalette.accent,
+                                    color: BookpaperPalette.accent,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 )
@@ -392,7 +392,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                                   '[ How did today feel? ]',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: AppPalette.textDim,
+                                    color: BookpaperPalette.textDim,
                                   ),
                                 ),
                             ],
@@ -405,7 +405,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontStyle: FontStyle.italic,
-                                color: AppPalette.text,
+                                color: BookpaperPalette.text,
                                 height: 1.4,
                               ),
                             ),
@@ -429,7 +429,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 1.5,
-                    color: AppPalette.textDim,
+                    color: BookpaperPalette.textDim,
                   ),
                 ),
               ),
@@ -474,8 +474,8 @@ class _TodayViewState extends ConsumerState<TodayView> {
         trailingAction = FilledButton.tonalIcon(
           style: FilledButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            backgroundColor: AppPalette.accent.withValues(alpha: 0.18),
-            foregroundColor: AppPalette.accent,
+            backgroundColor: BookpaperPalette.accent.withValues(alpha: 0.18),
+            foregroundColor: BookpaperPalette.accent,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
@@ -599,7 +599,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
               icon: const Icon(
                 Icons.remove_circle_outline_rounded,
                 size: 20,
-                color: Colors.white54,
+                color: BookpaperPalette.textDim,
               ),
               visualDensity: VisualDensity.compact,
               onPressed: currentVal > 0
@@ -611,14 +611,14 @@ class _TodayViewState extends ConsumerState<TodayView> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
-                color: isDone ? const Color(0xFF22C55E) : Colors.white,
+                color: isDone ? const Color(0xFF22C55E) : BookpaperPalette.text,
               ),
             ),
             IconButton(
               icon: const Icon(
                 Icons.add_circle_outline_rounded,
                 size: 20,
-                color: AppPalette.accent,
+                color: BookpaperPalette.accent,
               ),
               visualDensity: VisualDensity.compact,
               onPressed: () => _incrementCount(habit, 1),
@@ -634,7 +634,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
     Color badgeColor = const Color(0xFF3B82F6);
     if (habitType == 'timed') {
       badgeLabel = 'Timer';
-      badgeColor = AppPalette.accent;
+      badgeColor = BookpaperPalette.accent;
     } else if (habitType == 'progression') {
       badgeLabel = 'Latihan';
       badgeColor = const Color(0xFFEAB308);
@@ -652,12 +652,12 @@ class _TodayViewState extends ConsumerState<TodayView> {
         decoration: BoxDecoration(
           color: isDone
               ? const Color(0xFF22C55E).withValues(alpha: 0.08)
-              : AppPalette.card,
+              : BookpaperPalette.card,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isDone
                 ? const Color(0xFF22C55E).withValues(alpha: 0.35)
-                : AppPalette.stroke,
+                : BookpaperPalette.stroke,
           ),
         ),
         child: Row(
@@ -674,7 +674,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                   color: isDone ? const Color(0xFF22C55E) : Colors.transparent,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: isDone ? const Color(0xFF22C55E) : AppPalette.stroke,
+                    color: isDone ? const Color(0xFF22C55E) : BookpaperPalette.stroke,
                     width: 1.8,
                   ),
                 ),
@@ -682,7 +682,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                     ? const Icon(
                         Icons.check_rounded,
                         size: 18,
-                        color: Colors.white,
+                        color: BookpaperPalette.text,
                       )
                     : null,
               ),
@@ -693,7 +693,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
             ActivityIcon(
               iconKey: habit.iconKey,
               size: 20,
-              color: AppPalette.accent,
+              color: BookpaperPalette.accent,
             ),
             const SizedBox(width: 10),
 
@@ -714,12 +714,12 @@ class _TodayViewState extends ConsumerState<TodayView> {
                                 ? FontWeight.w500
                                 : FontWeight.w700,
                             color: isDone
-                                ? AppPalette.textDim
-                                : AppPalette.text,
+                                ? BookpaperPalette.textDim
+                                : BookpaperPalette.text,
                             decoration: isDone
                                 ? TextDecoration.lineThrough
                                 : null,
-                            decorationColor: AppPalette.textDim,
+                            decorationColor: BookpaperPalette.textDim,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -751,7 +751,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                       subtitle,
                       style: const TextStyle(
                         fontSize: 11,
-                        color: AppPalette.textDim,
+                        color: BookpaperPalette.textDim,
                       ),
                     ),
                   ],
@@ -769,7 +769,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
               icon: const Icon(
                 Icons.more_vert_rounded,
                 size: 18,
-                color: Colors.white38,
+                color: BookpaperPalette.textDim,
               ),
               visualDensity: VisualDensity.compact,
               tooltip: 'Ubah Kebiasaan',

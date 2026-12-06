@@ -166,6 +166,20 @@ class _NiagaraUnifiedStreamViewState
     }
   }
 
+  String _nearestAvailableSection(String letter, Set<String> available) {
+    if (available.contains(letter) || available.isEmpty) return letter;
+    final targetIndex = _alphabet.indexOf(letter);
+    if (targetIndex < 0) return letter;
+    return available.reduce((closest, candidate) {
+      final closestIndex = _alphabet.indexOf(closest);
+      final candidateIndex = _alphabet.indexOf(candidate);
+      return (candidateIndex - targetIndex).abs() <
+              (closestIndex - targetIndex).abs()
+          ? candidate
+          : closest;
+    });
+  }
+
   void _launchApp(InstalledApp app) {
     HapticFeedback.lightImpact();
     runLauncherAction(
@@ -233,6 +247,23 @@ class _NiagaraUnifiedStreamViewState
     final appsAsync = ref.watch(installedAppsFutureProvider);
     final favoritePackages = ref.watch(favoritePackagesProvider);
     final hiddenPackages = ref.watch(hiddenPackagesProvider);
+    final availableSections = <String>{};
+    if (ref.read(launcherSettingsProvider.notifier).isLoaded) {
+      for (final app in appsAsync.valueOrNull ?? const <InstalledApp>[]) {
+        if (hiddenPackages.contains(app.packageName) ||
+            (_searchQuery.isNotEmpty &&
+                !app.appName.toLowerCase().contains(
+                  _searchQuery.toLowerCase(),
+                ))) {
+          continue;
+        }
+        availableSections.add(app.firstLetter);
+        if (_searchQuery.isEmpty &&
+            favoritePackages.contains(app.packageName)) {
+          availableSections.add('★');
+        }
+      }
+    }
 
     final timeStr = settings.is24h
         ? DateFormat('HH:mm').format(_currentTime)
@@ -282,7 +313,6 @@ class _NiagaraUnifiedStreamViewState
                   final letter = app.firstLetter;
                   grouped.putIfAbsent(letter, () => []).add(app);
                 }
-
                 return ListView(
                   controller: _scrollCtrl,
                   padding: const EdgeInsets.fromLTRB(20, 16, 44, 100),
@@ -345,35 +375,52 @@ class _NiagaraUnifiedStreamViewState
 
                     // FAVORITES SECTION (Only if not searching)
                     if (_searchQuery.isEmpty && favoriteApps.isNotEmpty) ...[
-                      Container(
-                        key: _sectionKeys['★'],
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.star_rounded,
-                              size: 14,
-                              color: Color(0xFFE5A93C),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'FAVORIT (${favoriteApps.length})',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.5,
-                                color: Color(0xFFE5A93C),
+                      IgnorePointer(
+                        ignoring: _isScrubbing && _selectedLetter != '★',
+                        child: AnimatedOpacity(
+                          opacity: !_isScrubbing || _selectedLetter == '★'
+                              ? 1
+                              : 0,
+                          duration: const Duration(milliseconds: 100),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                key: _sectionKeys['★'],
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.star_rounded,
+                                      size: 14,
+                                      color: Color(0xFFE5A93C),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'FAVORIT (${favoriteApps.length})',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 1.5,
+                                        color: Color(0xFFE5A93C),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                              ...favoriteApps.map(
+                                (app) => _buildAppRow(app, isFavorite: true),
+                              ),
+                              const SizedBox(height: 28),
+                              const Divider(
+                                color: Color(0xFF222226),
+                                height: 1,
+                              ),
+                              const SizedBox(height: 20),
+                            ],
+                          ),
                         ),
                       ),
-                      ...favoriteApps.map(
-                        (app) => _buildAppRow(app, isFavorite: true),
-                      ),
-                      const SizedBox(height: 28),
-                      const Divider(color: Color(0xFF222226), height: 1),
-                      const SizedBox(height: 20),
                     ],
 
                     // ALL APPS (ALPHABETICAL)
@@ -391,22 +438,40 @@ class _NiagaraUnifiedStreamViewState
                         ),
                       ),
                     ] else ...[
-                      for (final entry in grouped.entries) ...[
-                        Container(
-                          key: _sectionKeys[entry.key],
-                          padding: const EdgeInsets.only(top: 14, bottom: 6),
-                          child: Text(
-                            entry.key,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.2,
-                              color: Colors.white.withOpacity(0.4),
+                      for (final entry in grouped.entries)
+                        IgnorePointer(
+                          ignoring:
+                              _isScrubbing && _selectedLetter != entry.key,
+                          child: AnimatedOpacity(
+                            opacity:
+                                !_isScrubbing || _selectedLetter == entry.key
+                                ? 1
+                                : 0,
+                            duration: const Duration(milliseconds: 100),
+                            child: Column(
+                              key: _sectionKeys[entry.key],
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: 14,
+                                    bottom: 6,
+                                  ),
+                                  child: Text(
+                                    entry.key,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.2,
+                                      color: Colors.white.withOpacity(0.4),
+                                    ),
+                                  ),
+                                ),
+                                ...entry.value.map(_buildAppRow),
+                              ],
                             ),
                           ),
                         ),
-                        ...entry.value.map((app) => _buildAppRow(app)),
-                      ],
                     ],
                   ],
                 );
@@ -428,7 +493,9 @@ class _NiagaraUnifiedStreamViewState
               child: NiagaraWaveScrubber(
                 alphabet: _alphabet,
                 selectedLetter: _selectedLetter,
-                onLetterSelected: _scrollToSection,
+                onLetterSelected: (letter) => _scrollToSection(
+                  _nearestAvailableSection(letter, availableSections),
+                ),
                 onScrubStart: () => setState(() => _isScrubbing = true),
                 onScrubEnd: () => setState(() => _isScrubbing = false),
               ),

@@ -12,11 +12,11 @@ The main navigation has three destinations:
 
 Focus sessions, goals, schedules, habits, and backup are available in the app. From Jam's **Menu Fokus**, **Susun langkah tujuan** opens the goal companion with your pinned goal, so it can help you think through a next step. Any schedule proposal stays reviewable before it is applied. The companion needs your own AI provider and API key; its conversation is not saved in the app. Screen-time overlay and waiting features are optional and off by default.
 
-Try [Focus Clock](https://focus-clock-web.vercel.app/), [Fitrah](https://fitrah-web-three.vercel.app/), or [Sadar](https://sadar-web.vercel.app/). Android stores app data on-device. Web stores data in the current browser profile; this is not cloud sync or a backup. The installed-app drawer and default Home role are Android-only. See the [latest checkpoint](docs/ecosystem/2026-11-03/BUILD-CHECKPOINT-2026-11-25-focus-clock-v8163.md), the [owner-preview release downloads](https://github.com/AIZATFIR/Fitrah-Launcher/releases/tag/v0.5.71-v8163), the [single all-platform bundle](https://github.com/AIZATFIR/Fitrah-Launcher/releases/download/v0.5.71-v8163/Focus_Clock_Ecosystem_0.5.71_v8163.zip), and the [ecosystem plan](docs/ecosystem/2026-11-03/README.md) for verified behavior and remaining work.
+Try [Focus Clock](https://focus-clock-web.vercel.app/), [Fitrah Launcher](https://fitrah-web-three-five.vercel.app/?app=fitrah), or [Sadar](https://sadar-web.vercel.app/). Data stays local on Android and in the browser. Login is optional; only data scopes the user approves are sent through Firebase sync. This is not a full backup. The installed-app drawer and default Home role are Android-only. Current versions are Focus Clock `0.4.32+45`, Fitrah `0.6.9+8204`, and Sadar `1.5.18+4039`.
 
 ## Try the owner preview
 
-The current owner preview is v0.5.71 / 8163. Download the [single all-platform ZIP](https://github.com/AIZATFIR/Fitrah-Launcher/releases/download/v0.5.71-v8163/Focus_Clock_Ecosystem_0.5.71_v8163.zip) or choose individual files from the [GitHub release page](https://github.com/AIZATFIR/Fitrah-Launcher/releases/tag/v0.5.71-v8163). The ZIP includes the Android APK, Windows/Linux desktop builds, all three web apps, install notes, and checksums. The Android APK is signed with the stable owner-preview key, not a Play Store distribution key.
+The current owner preview is [R65](docs/ecosystem/2026-11-03/BUILD-CHECKPOINT-2026-12-06-r65.md). Download the [Android and Web bundle](release_dist/Focus-Clock-Ecosystem-Owner-Preview-R65.zip), with all three apps for ARMv7, ARM64, and x86_64 Android, offline Web bundles, install notes, and checksums. R65 carries Fitrah `0.6.9+8204`, Focus Clock `0.4.32+45`, and Sadar `1.5.18+4039`. Native cross-app goal sync was exercised on an Android emulator with local Firebase emulators; physical-phone/OEM and production-account sync are still unverified. Sadar Web uses temporary browser memory, so it is not the only copy of your Sadar data. Windows/Linux desktop builds are not refreshed. The APKs use the stable owner-preview key, not a Play Store distribution key.
 
 ## Run from source
 
@@ -40,6 +40,6 @@ The Android app ID is `com.aizatfir.fitrah_launcher` (minimum Android API 24). T
 
 ## Project status and license
 
-This repository is under active development; v8163 is a usable owner preview, not completion of the ecosystem. Physical-device/OEM verification, sustained daily-use review, public distribution signing, complete web/offline coverage, cross-device sync, live AI provider behavior, and later agent/WhatsApp/MCP milestones remain open. Track implementation gates in the [build roadmap](docs/ecosystem/2026-11-03/BUILD-ROADMAP.md).
+This repository is under active development; R65 is an installable owner preview, not completion of the ecosystem. Physical-device/OEM verification, sustained daily-use review, public distribution signing, desktop refresh, production-account cross-app sync, durable Sadar Web data, and live AI provider behavior remain open. Later agent/WhatsApp/MCP milestones are also open. Track implementation gates in the [build roadmap](docs/ecosystem/2026-11-03/BUILD-ROADMAP.md).
 
 There is currently no `LICENSE` file. Until the owner selects and adds a license, do not assume the source may be redistributed or reused under MIT or another open-source license.

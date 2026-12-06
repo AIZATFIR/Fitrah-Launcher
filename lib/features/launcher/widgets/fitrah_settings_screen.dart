@@ -17,6 +17,7 @@ import '../providers/launcher_settings_provider.dart';
 import '../services/app_launcher_service.dart';
 import '../services/screen_time_service.dart';
 import 'launcher_customization_sheet.dart';
+import 'sync_status_settings_section.dart';
 
 class FitrahSettingsScreen extends ConsumerStatefulWidget {
   const FitrahSettingsScreen({super.key});
@@ -232,15 +233,15 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
     final notifier = ref.read(launcherSettingsProvider.notifier);
 
     return Scaffold(
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       appBar: AppBar(
-        backgroundColor: AppPalette.bg,
+        backgroundColor: BookpaperPalette.bg,
         elevation: 0,
         title: const Text('Pengaturan Launcher'),
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_rounded,
-            color: Colors.white,
+            color: BookpaperPalette.text,
             size: 22,
           ),
           onPressed: () => Navigator.of(context).pop(),
@@ -253,6 +254,8 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               children: [
+                const SyncStatusSettingsSection(),
+                const SizedBox(height: 12),
                 _buildScreenTimeSection(settings),
                 if (_androidOnly) _buildGoalCueSection(settings),
                 const SizedBox(height: 20),
@@ -345,7 +348,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                       'Focus Clock',
                       style: TextStyle(
                         fontSize: 14,
-                        color: Colors.white38,
+                        color: BookpaperPalette.textDim,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -368,10 +371,10 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
         ? 'Overlay aktif'
         : 'Overlay belum diizinkan';
     return Card(
-      color: AppPalette.card,
+      color: BookpaperPalette.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppPalette.stroke),
+        side: const BorderSide(color: BookpaperPalette.stroke),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
@@ -381,7 +384,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
             Text(
               'Waktu layar',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: AppPalette.bookpaperText,
+                color: BookpaperPalette.bookpaperText,
               ),
             ),
             const SizedBox(height: 4),
@@ -389,7 +392,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
               'Cue kecil dan batas harian yang lembut. Keduanya mati secara default.',
               style: Theme.of(
                 context,
-              ).textTheme.bodySmall?.copyWith(color: AppPalette.textDim),
+              ).textTheme.bodySmall?.copyWith(color: BookpaperPalette.textDim),
             ),
             const SizedBox(height: 10),
             if (android) ...[
@@ -453,7 +456,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                 'Aplikasi sistem dan jalur darurat tetap dapat digunakan. Statistik bisa tidak tersedia bila akses dicabut.',
                 style: Theme.of(
                   context,
-                ).textTheme.bodySmall?.copyWith(color: AppPalette.textDim),
+                ).textTheme.bodySmall?.copyWith(color: BookpaperPalette.textDim),
               ),
             ],
           ],
@@ -473,10 +476,10 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
         ? 'Akses notifikasi Android tersedia.'
         : 'Belum aktif.';
     return Card(
-      color: AppPalette.card,
+      color: BookpaperPalette.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppPalette.stroke),
+        side: const BorderSide(color: BookpaperPalette.stroke),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
@@ -486,7 +489,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
             Text(
               'Tujuan di layar kunci',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: AppPalette.bookpaperText,
+                color: BookpaperPalette.bookpaperText,
               ),
             ),
             const SizedBox(height: 4),
@@ -494,7 +497,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
               'Menampilkan tujuan pilihanmu di notifikasi perangkat ini. Teks mengikuti pengaturan privasi layar kunci Android.',
               style: Theme.of(
                 context,
-              ).textTheme.bodySmall?.copyWith(color: AppPalette.textDim),
+              ).textTheme.bodySmall?.copyWith(color: BookpaperPalette.textDim),
             ),
             const SizedBox(height: 8),
             _permissionStatus(status),
@@ -518,12 +521,12 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
     padding: const EdgeInsets.symmetric(vertical: 2),
     child: Row(
       children: [
-        const Icon(Icons.circle, size: 7, color: AppPalette.accent),
+        const Icon(Icons.circle, size: 7, color: BookpaperPalette.accent),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(color: AppPalette.textDim, fontSize: 12),
+            style: const TextStyle(color: BookpaperPalette.textDim, fontSize: 12),
           ),
         ),
       ],
@@ -539,16 +542,16 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
   ) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text('$label ', style: const TextStyle(color: AppPalette.text)),
+      Text('$label ', style: const TextStyle(color: BookpaperPalette.text)),
       Flexible(
         child: DropdownButton<int>(
           isExpanded: true,
           value: choices.contains(value) ? value : null,
           hint: Text(
             '$value',
-            style: const TextStyle(color: AppPalette.bookpaperText),
+            style: const TextStyle(color: BookpaperPalette.bookpaperText),
           ),
-          dropdownColor: AppPalette.cardHigh,
+          dropdownColor: BookpaperPalette.cardHigh,
           items: choices
               .map(
                 (choice) => DropdownMenuItem(
@@ -582,12 +585,12 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
               style: const TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w400,
-                color: Colors.white,
+                color: BookpaperPalette.text,
               ),
             ),
             const Icon(
               Icons.keyboard_arrow_down_rounded,
-              color: Colors.white70,
+              color: BookpaperPalette.textDim,
               size: 22,
             ),
           ],
@@ -607,7 +610,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
           style: const TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w400,
-            color: Colors.white,
+            color: BookpaperPalette.text,
           ),
         ),
       ),
@@ -617,7 +620,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
   void _showMoreSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF161618),
+      backgroundColor: BookpaperPalette.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -654,7 +657,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                   showLicensePage(
                     context: context,
                     applicationName: 'Fitrah Launcher',
-                    applicationVersion: '0.5.3',
+                    applicationVersion: '0.6.0',
                   );
                 },
               ),
@@ -668,7 +671,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
   void _showHomeCustomizationDialog(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF161618),
+      backgroundColor: BookpaperPalette.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -688,13 +691,13 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: BookpaperPalette.text,
                     ),
                   ),
                   const SizedBox(height: 16),
                   const Text(
                     'Widget Utama Layar Depan:',
-                    style: TextStyle(fontSize: 12, color: Colors.white70),
+                    style: TextStyle(fontSize: 12, color: BookpaperPalette.textDim),
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -709,14 +712,14 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
                               color: settings.widgetDisplayMode != 'focus_clock'
-                                  ? Colors.white.withOpacity(0.2)
-                                  : const Color(0xFF222226),
+                                  ? BookpaperPalette.text.withOpacity(0.2)
+                                  : BookpaperPalette.cardHigh,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 color:
                                     settings.widgetDisplayMode != 'focus_clock'
-                                    ? Colors.white
-                                    : Colors.white24,
+                                    ? BookpaperPalette.text
+                                    : BookpaperPalette.stroke,
                               ),
                             ),
                             child: const Center(
@@ -725,7 +728,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                  color: BookpaperPalette.text,
                                 ),
                               ),
                             ),
@@ -743,14 +746,14 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
                               color: settings.widgetDisplayMode == 'focus_clock'
-                                  ? Colors.white.withOpacity(0.2)
-                                  : const Color(0xFF222226),
+                                  ? BookpaperPalette.text.withOpacity(0.2)
+                                  : BookpaperPalette.cardHigh,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 color:
                                     settings.widgetDisplayMode == 'focus_clock'
-                                    ? Colors.white
-                                    : Colors.white24,
+                                    ? BookpaperPalette.text
+                                    : BookpaperPalette.stroke,
                               ),
                             ),
                             child: const Center(
@@ -759,7 +762,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                  color: BookpaperPalette.text,
                                 ),
                               ),
                             ),
@@ -772,10 +775,10 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     value: settings.showPrayerTimes,
-                    activeColor: Colors.white,
+                    activeColor: BookpaperPalette.text,
                     title: const Text(
                       'Tampilkan Baris Waktu Sholat',
-                      style: TextStyle(color: Colors.white, fontSize: 14),
+                      style: TextStyle(color: BookpaperPalette.text, fontSize: 14),
                     ),
                     onChanged: (v) {
                       notifier.togglePrayerTimes(v);
@@ -784,10 +787,10 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     value: settings.showDate,
-                    activeColor: Colors.white,
+                    activeColor: BookpaperPalette.text,
                     title: const Text(
                       'Tampilkan Tanggal & Hijriah',
-                      style: TextStyle(color: Colors.white, fontSize: 14),
+                      style: TextStyle(color: BookpaperPalette.text, fontSize: 14),
                     ),
                     onChanged: (v) {
                       notifier.setClockFormat(showDate: v);
@@ -800,14 +803,14 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                       icon: const Icon(
                         Icons.tune_rounded,
                         size: 16,
-                        color: Colors.white,
+                        color: BookpaperPalette.text,
                       ),
                       label: const Text(
                         'Buka Kustomisasi Lengkap',
-                        style: TextStyle(color: Colors.white),
+                        style: TextStyle(color: BookpaperPalette.text),
                       ),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.white38),
+                        side: const BorderSide(color: BookpaperPalette.textDim),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -835,7 +838,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
   void _showAppDrawerSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF161618),
+      backgroundColor: BookpaperPalette.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -852,7 +855,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: BookpaperPalette.text,
                 ),
               ),
               SizedBox(height: 16),
@@ -860,14 +863,14 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
               SizedBox(height: 12),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.swipe_left_rounded, color: Colors.white70),
+                leading: Icon(Icons.swipe_left_rounded, color: BookpaperPalette.textDim),
                 title: Text(
                   'Cara Akses App Drawer',
-                  style: TextStyle(color: Colors.white, fontSize: 14),
+                  style: TextStyle(color: BookpaperPalette.text, fontSize: 14),
                 ),
                 subtitle: Text(
                   'Geser layar utama ke kiri untuk membuka daftar aplikasi. Gunakan pencarian untuk menemukan aplikasi.',
-                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                  style: TextStyle(color: BookpaperPalette.textDim, fontSize: 12),
                 ),
               ),
             ],
@@ -880,7 +883,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
   void _showInterruptsSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF161618),
+      backgroundColor: BookpaperPalette.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -895,7 +898,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                 children: [
                   Icon(
                     Icons.notifications_off_outlined,
-                    color: Colors.white,
+                    color: BookpaperPalette.text,
                     size: 20,
                   ),
                   SizedBox(width: 10),
@@ -904,7 +907,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: BookpaperPalette.text,
                     ),
                   ),
                 ],
@@ -914,7 +917,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                 'Fitrah Launcher belum menyaring notifikasi. Tombol ini hanya membuka pengaturan akses notifikasi Android; aktifkan akses hanya jika Anda memahami izinnya.',
                 style: TextStyle(
                   fontSize: 13,
-                  color: Colors.white70,
+                  color: BookpaperPalette.textDim,
                   height: 1.4,
                 ),
               ),
@@ -925,17 +928,17 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                   icon: const Icon(
                     Icons.security_rounded,
                     size: 18,
-                    color: Colors.black,
+                    color: BookpaperPalette.text,
                   ),
                   label: const Text(
                     'Buka Pengaturan Akses Notifikasi',
                     style: TextStyle(
-                      color: Colors.black,
+                      color: BookpaperPalette.text,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
+                    backgroundColor: BookpaperPalette.text,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -961,7 +964,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
   void _showFocusModeSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF161618),
+      backgroundColor: BookpaperPalette.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -974,14 +977,14 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
             children: [
               const Row(
                 children: [
-                  Icon(Icons.timer_rounded, color: Colors.white, size: 20),
+                  Icon(Icons.timer_rounded, color: BookpaperPalette.text, size: 20),
                   SizedBox(width: 10),
                   Text(
                     'Mulai Sesi Fokus Sadar (YPT)',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: BookpaperPalette.text,
                     ),
                   ),
                 ],
@@ -989,7 +992,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
               const SizedBox(height: 8),
               const Text(
                 'Kunci layar ke mode fokus penuh layaknya Yeolpumpta (YPT) untuk belajar atau bekerja tanpa distraksi.',
-                style: TextStyle(fontSize: 12, color: Colors.white60),
+                style: TextStyle(fontSize: 12, color: BookpaperPalette.textDim),
               ),
               const SizedBox(height: 16),
               ListTile(
@@ -1001,13 +1004,13 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                 title: const Text(
                   '25 Menit (Pomodoro Sprint)',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: BookpaperPalette.text,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 subtitle: const Text(
                   'Fokus singkat terarah',
-                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                  style: TextStyle(color: BookpaperPalette.textDim, fontSize: 12),
                 ),
                 onTap: () =>
                     _launchFocusSession(context, 25, 'Pomodoro Sprint'),
@@ -1021,13 +1024,13 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                 title: const Text(
                   '50 Menit (Deep Work)',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: BookpaperPalette.text,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 subtitle: const Text(
                   'Ideal untuk belajar / ngoding',
-                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                  style: TextStyle(color: BookpaperPalette.textDim, fontSize: 12),
                 ),
                 onTap: () =>
                     _launchFocusSession(context, 50, 'Deep Work Session'),
@@ -1041,13 +1044,13 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                 title: const Text(
                   '90 Menit (Flow State)',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: BookpaperPalette.text,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 subtitle: const Text(
                   'Siklus ritme ultradian optimal',
-                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                  style: TextStyle(color: BookpaperPalette.textDim, fontSize: 12),
                 ),
                 onTap: () => _launchFocusSession(context, 90, 'Flow State'),
               ),
@@ -1081,7 +1084,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
   void _showGesturesSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF161618),
+      backgroundColor: BookpaperPalette.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -1094,14 +1097,14 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
             children: [
               const Row(
                 children: [
-                  Icon(Icons.gesture_rounded, color: Colors.white, size: 20),
+                  Icon(Icons.gesture_rounded, color: BookpaperPalette.text, size: 20),
                   SizedBox(width: 10),
                   Text(
                     'Panduan Gestur Launcher',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: BookpaperPalette.text,
                     ),
                   ),
                 ],
@@ -1148,10 +1151,10 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.12),
+            color: BookpaperPalette.text.withOpacity(0.12),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, color: Colors.white, size: 18),
+          child: Icon(icon, color: BookpaperPalette.text, size: 18),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -1163,13 +1166,13 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: BookpaperPalette.text,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 desc,
-                style: const TextStyle(fontSize: 12, color: Colors.white60),
+                style: const TextStyle(fontSize: 12, color: BookpaperPalette.textDim),
               ),
             ],
           ),
@@ -1195,7 +1198,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
   ) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF16161B),
+      backgroundColor: BookpaperPalette.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -1211,7 +1214,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: BookpaperPalette.text,
                 ),
               ),
               const SizedBox(height: 6),
@@ -1219,7 +1222,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                 'Ubah suasana visual seluruh launcher',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Colors.white.withOpacity(0.5),
+                  color: BookpaperPalette.text.withOpacity(0.5),
                 ),
               ),
               const SizedBox(height: 18),
@@ -1251,7 +1254,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                 ctx,
                 title: 'Bookpaper',
                 key: 'full_book',
-                color: AppPalette.accent,
+                color: BookpaperPalette.accent,
                 current: settings.themePalette,
                 notifier: notifier,
               ),
@@ -1304,7 +1307,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-                  color: isSelected ? Colors.white : Colors.white70,
+                  color: isSelected ? BookpaperPalette.text : BookpaperPalette.textDim,
                 ),
               ),
             ),

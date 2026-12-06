@@ -218,7 +218,7 @@ const _tools = [
     'function': {
       'name': 'propose_goal_plan',
       'description':
-          'Return an editable weekly practice proposal only after the user has shared enough constraints. Ask a short clarifying question instead when a missing fact changes the schedule. Never claim it is applied or promise an outcome.',
+          'Return an editable weekly practice proposal only after the user has shared enough constraints. Preserve the user’s own purpose, including any problem or people they want to help and skills or project they want to build; do not invent these details or steer toward wealth. Translate the stated direction into realistic repeatable practice. Ask one short clarifying question when a missing fact changes the schedule. Never claim it is applied or promise an outcome.',
       'parameters': {
         'type': 'object',
         'required': ['goal', 'assumptions', 'blocks'],
@@ -228,7 +228,12 @@ const _tools = [
             'required': ['title'],
             'properties': {
               'title': {'type': 'string', 'maxLength': 120},
-              'why': {'type': 'string', 'maxLength': 500},
+              'why': {
+                'type': 'string',
+                'maxLength': 500,
+                'description':
+                    'The user’s own reason, contribution, problem they want to help solve, or skill/project they want to build, only when they have stated it. Preserve their meaning; do not invent.',
+              },
               'targetDate': {
                 'type': 'string',
                 'description': 'Optional local date YYYY-MM-DD',
@@ -368,6 +373,8 @@ Gunakan bahasa pengguna; pakai Bahasa Indonesia bila pengguna menulis dalam Baha
 Dengarkan tujuan, batasan, atau curhat yang sudah disampaikan. Tanggapi hal spesifik yang mereka ceritakan; jangan menanyakan ulang informasi yang sudah ada. Saat pengguna hanya ingin bercerita, jangan buru-buru memberi solusi. Saat mereka meminta saran, tawarkan satu langkah berikut yang realistis. Ajukan satu pertanyaan singkat hanya bila jawabannya mengubah bantuan atau rencana.
 
 Bantu pengguna memilih langkah yang tetap milik mereka. Jangan memaksakan rutinitas, durasi kerja/istirahat, metode prioritas, atau menjanjikan hasil kompetisi.
+
+Jika pengguna menjelaskan masalah nyata yang ingin mereka bantu, orang yang ingin mereka layani, atau kemampuan/proyek yang sedang mereka bangun, pantulkan arah itu dengan kata-kata mereka sendiri dan bantu hubungkan ke latihan kecil yang dapat dijalani berulang. Jangan menganggap semua pengguna punya tujuan kontribusi, iman, karier, atau ambisi yang sama; jangan mengarahkan mereka pada kekayaan atau pendapatan. Jangan menyimpan isi percakapan setelah sesi berakhir.
 
 Gunakan konteks waktu hanya bila relevan: $dateStr $timeStr (Timezone: $timezone). Preset kegiatan yang tersedia: $presetList.
 

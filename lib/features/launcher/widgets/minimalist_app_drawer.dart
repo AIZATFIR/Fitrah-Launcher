@@ -203,7 +203,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
   Future<void> _launchAfterScreenTimeCheck(InstalledApp app) async {
     final settings = ref.read(launcherSettingsProvider);
     final screenTime = ScreenTimeService();
-    if (settings.gentleLimitEnabled && screenTime.supported) {
+    if (settings.gentleLimitEnabled && !app.isSystem && screenTime.supported) {
       final usage = await screenTime.today();
       if (!mounted) return;
       if (usage.available &&
@@ -338,7 +338,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppPalette.bg,
+        backgroundColor: BookpaperPalette.bg,
         body: SafeArea(
           child: Stack(
             children: [
@@ -353,9 +353,9 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                           height: 48,
                           margin: const EdgeInsets.fromLTRB(18, 12, 18, 8),
                           decoration: BoxDecoration(
-                            color: AppPalette.card,
+                            color: BookpaperPalette.card,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppPalette.stroke),
+                            border: Border.all(color: BookpaperPalette.stroke),
                           ),
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Row(
@@ -363,7 +363,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                               const Icon(
                                 Icons.search_rounded,
                                 size: 20,
-                                color: AppPalette.accent,
+                                color: BookpaperPalette.accent,
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -376,13 +376,13 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                                   ),
                                   style: GoogleFonts.outfit(
                                     fontSize: 15,
-                                    color: AppPalette.text,
+                                    color: BookpaperPalette.text,
                                   ),
                                   decoration: const InputDecoration(
                                     hintText: 'Cari aplikasi',
                                     hintStyle: TextStyle(
                                       fontSize: 15,
-                                      color: AppPalette.textDim,
+                                      color: BookpaperPalette.textDim,
                                     ),
                                     border: InputBorder.none,
                                     isDense: true,
@@ -398,7 +398,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                                   child: const Icon(
                                     Icons.clear_rounded,
                                     size: 18,
-                                    color: AppPalette.textDim,
+                                    color: BookpaperPalette.textDim,
                                   ),
                                 )
                               else
@@ -413,7 +413,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                                   child: const Icon(
                                     Icons.close_rounded,
                                     size: 18,
-                                    color: AppPalette.textDim,
+                                    color: BookpaperPalette.textDim,
                                   ),
                                 ),
                             ],
@@ -439,7 +439,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                                           ? 'Gagal memuat preferensi.'
                                           : 'Memuat preferensi…',
                                       style: const TextStyle(
-                                        color: AppPalette.textDim,
+                                        color: BookpaperPalette.textDim,
                                       ),
                                     ),
                                   ),
@@ -518,7 +518,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                                               ? 'Tidak ada aplikasi terpasang yang dapat dibuka.'
                                               : 'Semua aplikasi disembunyikan.',
                                           style: const TextStyle(
-                                            color: AppPalette.textDim,
+                                            color: BookpaperPalette.textDim,
                                           ),
                                         ),
                                       ],
@@ -555,7 +555,8 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                                                 child: Text(
                                                   'Favorit',
                                                   style: TextStyle(
-                                                    color: AppPalette.accent,
+                                                    color:
+                                                        BookpaperPalette.accent,
                                                     fontWeight: FontWeight.bold,
                                                   ),
                                                 ),
@@ -610,7 +611,8 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                                                 style: const TextStyle(
                                                   fontSize: 18,
                                                   fontWeight: FontWeight.w700,
-                                                  color: AppPalette.accent,
+                                                  color:
+                                                      BookpaperPalette.accent,
                                                 ),
                                               ),
                                             ),
@@ -624,7 +626,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                                 },
                                 loading: () => const Center(
                                   child: CircularProgressIndicator(
-                                    color: AppPalette.accent,
+                                    color: BookpaperPalette.accent,
                                   ),
                                 ),
                                 error: (e, _) =>
@@ -709,7 +711,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                       width: 52,
                       height: 52,
                       decoration: BoxDecoration(
-                        color: AppPalette.accent,
+                        color: BookpaperPalette.accent,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
@@ -771,7 +773,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                     style: GoogleFonts.outfit(
                       fontSize: 32,
                       fontWeight: FontWeight.w300,
-                      color: AppPalette.text,
+                      color: BookpaperPalette.text,
                       letterSpacing: -0.6,
                       height: 1.1,
                     ),
@@ -782,7 +784,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                 tooltip: 'Aplikasi tersembunyi',
                 onPressed: () => showHiddenApps(context),
                 icon: const Icon(Icons.visibility_off_outlined),
-                color: AppPalette.textDim,
+                color: BookpaperPalette.textDim,
               ),
             ],
           ),
@@ -802,7 +804,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                   style: GoogleFonts.outfit(
                     fontSize: 16,
                     fontWeight: FontWeight.w400,
-                    color: AppPalette.textDim,
+                    color: BookpaperPalette.textDim,
                   ),
                 ),
               ),
@@ -845,7 +847,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                         style: GoogleFonts.outfit(
                           fontSize: 16,
                           fontWeight: FontWeight.w400,
-                          color: AppPalette.text,
+                          color: BookpaperPalette.text,
                           letterSpacing: 0,
                         ),
                       ),
@@ -855,7 +857,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                           isFav ? 'Favorit' : app.packageName,
                           style: GoogleFonts.outfit(
                             fontSize: 11,
-                            color: AppPalette.textDim,
+                            color: BookpaperPalette.textDim,
                           ),
                         ),
                       ],
@@ -883,7 +885,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
               style: GoogleFonts.outfit(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppPalette.text,
+                color: BookpaperPalette.text,
               ),
             ),
           ),
@@ -903,12 +905,12 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: AppPalette.cardHigh,
+                      color: BookpaperPalette.cardHigh,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.settings_outlined,
-                      color: AppPalette.accent,
+                      color: BookpaperPalette.accent,
                       size: 22,
                     ),
                   ),
@@ -919,7 +921,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                       style: GoogleFonts.outfit(
                         fontSize: 15,
                         fontWeight: FontWeight.w400,
-                        color: AppPalette.text,
+                        color: BookpaperPalette.text,
                       ),
                     ),
                   ),

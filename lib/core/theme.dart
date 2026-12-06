@@ -45,6 +45,25 @@ class AppPalette {
   static const lightAccent = Color(0xFFD49A35);
 }
 
+/// Warm, light Bookpaper colors for Fitrah and the embedded ecosystem screens.
+/// The legacy dark palette stays available to Focus Clock's own theme switcher.
+class BookpaperPalette {
+  static const bg = Color(0xFFF1EEE6);
+  static const card = Color(0xFFF8F5EF);
+  static const cardHigh = Color(0xFFEAE5DA);
+  static const accent = Color(0xFF80613A);
+  static const accentDim = Color(0xFF715633);
+  static const sand = Color(0xFF8F7350);
+  static const sandDim = Color(0xFF806B54);
+  static const text = Color(0xFF332F29);
+  static const textDim = Color(0xFF6A6257);
+  static const stroke = Color(0xFFDED7C9);
+  static const danger = Color(0xFFB42318);
+  static const bookpaperFieldBg = Color(0xFFEDE8DE);
+  static const bookpaperText = Color(0xFF332F29);
+  static const blackBg = Color(0xFFF1EEE6);
+}
+
 class GeminiMotion {
   static const Duration fast = Duration(milliseconds: 180);
   static const Duration medium = Duration(milliseconds: 280);
@@ -318,6 +337,114 @@ ThemeData buildLightTheme() {
           color: sel ? AppPalette.lightAccent : AppPalette.lightTextDim,
         );
       }),
+    ),
+  );
+}
+
+/// Unified warm paper theme used by the Fitrah Launcher ecosystem.
+ThemeData buildBookpaperTheme() {
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: BookpaperPalette.accent,
+        brightness: Brightness.light,
+      ).copyWith(
+        primary: BookpaperPalette.accent,
+        onPrimary: Colors.white,
+        primaryContainer: const Color(0xFFEAD7B8),
+        onPrimaryContainer: BookpaperPalette.text,
+        secondary: BookpaperPalette.sand,
+        surface: BookpaperPalette.bg,
+        onSurface: BookpaperPalette.text,
+        onSurfaceVariant: BookpaperPalette.textDim,
+        outline: BookpaperPalette.textDim,
+        outlineVariant: BookpaperPalette.stroke,
+        error: BookpaperPalette.danger,
+      );
+  final base = ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    brightness: Brightness.light,
+  );
+  final rounded = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(16),
+    side: const BorderSide(color: BookpaperPalette.stroke),
+  );
+  return base.copyWith(
+    scaffoldBackgroundColor: BookpaperPalette.bg,
+    appBarTheme: AppBarTheme(
+      backgroundColor: BookpaperPalette.bg,
+      foregroundColor: BookpaperPalette.text,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      titleTextStyle: GoogleFonts.outfit(
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.3,
+        color: BookpaperPalette.text,
+      ),
+    ),
+    cardTheme: CardThemeData(
+      color: BookpaperPalette.card,
+      elevation: 0,
+      shape: rounded,
+      margin: EdgeInsets.zero,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: BookpaperPalette.card,
+      surfaceTintColor: Colors.transparent,
+      shape: rounded,
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: BookpaperPalette.bg,
+      surfaceTintColor: Colors.transparent,
+      showDragHandle: true,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: BookpaperPalette.card,
+      hintStyle: const TextStyle(color: BookpaperPalette.textDim),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: BookpaperPalette.stroke),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: BookpaperPalette.stroke),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: BookpaperPalette.accent,
+          width: 1.5,
+        ),
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: BookpaperPalette.card,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: BookpaperPalette.accent.withValues(alpha: 0.12),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(
+          fontSize: 12,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w600
+              : FontWeight.w400,
+          color: states.contains(WidgetState.selected)
+              ? BookpaperPalette.accent
+              : BookpaperPalette.textDim,
+        ),
+      ),
+    ),
+    dividerTheme: const DividerThemeData(color: BookpaperPalette.stroke),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: BookpaperPalette.text,
+      contentTextStyle: const TextStyle(color: Colors.white),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    textTheme: GoogleFonts.outfitTextTheme(base.textTheme).apply(
+      bodyColor: BookpaperPalette.text,
+      displayColor: BookpaperPalette.text,
     ),
   );
 }

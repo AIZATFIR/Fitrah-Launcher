@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/theme.dart';
 import '../../../widgets/activity_icon.dart';
 import '../../../models/habit.dart';
 import '../../../models/habit_entry.dart';
@@ -91,7 +91,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
         durationMinutes: widget.habit.target,
         iconKey: widget.habit.iconKey,
         colorValue: widget.habit.colorValue,
-        callbackUrl: 'sadar://completed',
+        callbackUrl: 'fitrah://completed',
       ),
     );
 
@@ -119,7 +119,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
       decoration: const BoxDecoration(
-        color: AppPalette.card,
+        color: BookpaperPalette.card,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -132,7 +132,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: AppPalette.stroke,
+                color: BookpaperPalette.stroke,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -167,7 +167,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                       style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: AppPalette.text,
+                        color: BookpaperPalette.text,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -175,7 +175,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                       '$dateFormatted · Target ${widget.habit.target} ${_formatUnit(widget.habit.unit)}',
                       style: const TextStyle(
                         fontSize: 12,
-                        color: AppPalette.textDim,
+                        color: BookpaperPalette.textDim,
                       ),
                     ),
                   ],
@@ -184,7 +184,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
               IconButton(
                 icon: const Icon(
                   Icons.close_rounded,
-                  color: AppPalette.textDim,
+                  color: BookpaperPalette.textDim,
                   size: 22,
                 ),
                 onPressed: widget.onClose,
@@ -198,8 +198,8 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
           if (widget.habit.timerEnabled) ...[
             FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: AppPalette.accent,
-                foregroundColor: Colors.black,
+                backgroundColor: BookpaperPalette.accent,
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -226,10 +226,10 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                 child: _buildActionButton(
                   icon: Icons.edit_note_rounded,
                   label: hasNote ? 'Catatan ✓' : 'Catatan',
-                  color: hasNote ? const Color(0xFFEAB308) : AppPalette.textDim,
+                  color: hasNote ? const Color(0xFFEAB308) : BookpaperPalette.textDim,
                   bgColor: hasNote
                       ? const Color(0xFFEAB308).withValues(alpha: 0.15)
-                      : AppPalette.bg,
+                      : BookpaperPalette.bg,
                   isSelected: hasNote,
                   onTap: () {
                     HapticFeedback.lightImpact();
@@ -247,7 +247,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                   color: const Color(0xFF22C55E),
                   bgColor: currentStatus == HabitStatus.yes
                       ? const Color(0xFF22C55E).withValues(alpha: 0.25)
-                      : AppPalette.bg,
+                      : BookpaperPalette.bg,
                   isSelected: currentStatus == HabitStatus.yes,
                   onTap: () => _updateStatus(HabitStatus.yes),
                 ),
@@ -262,7 +262,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                   color: const Color(0xFFEF4444),
                   bgColor: currentStatus == HabitStatus.no
                       ? const Color(0xFFEF4444).withValues(alpha: 0.25)
-                      : AppPalette.bg,
+                      : BookpaperPalette.bg,
                   isSelected: currentStatus == HabitStatus.no,
                   onTap: () => _updateStatus(HabitStatus.no),
                 ),
@@ -277,7 +277,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                   color: const Color(0xFF64748B),
                   bgColor: currentStatus == HabitStatus.skip
                       ? const Color(0xFF64748B).withValues(alpha: 0.25)
-                      : AppPalette.bg,
+                      : BookpaperPalette.bg,
                   isSelected: currentStatus == HabitStatus.skip,
                   onTap: () => _updateStatus(HabitStatus.skip),
                 ),
@@ -291,9 +291,9 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppPalette.bg,
+                color: BookpaperPalette.bg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppPalette.stroke),
+                border: Border.all(color: BookpaperPalette.stroke),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -302,7 +302,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                     controller: _noteCtrl,
                     style: const TextStyle(
                       fontSize: 13,
-                      color: AppPalette.text,
+                      color: BookpaperPalette.text,
                     ),
                     decoration: const InputDecoration(
                       border: InputBorder.none,
@@ -334,8 +334,8 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                             horizontal: 14,
                             vertical: 8,
                           ),
-                          backgroundColor: AppPalette.accent,
-                          foregroundColor: Colors.black,
+                          backgroundColor: BookpaperPalette.accent,
+                          foregroundColor: Colors.white,
                         ),
                         onPressed: _saveNote,
                         child: const Text(
@@ -360,7 +360,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                 onPressed: () => _updateStatus(HabitStatus.unmarked),
                 child: const Text(
                   'Hapus Status Hari Ini',
-                  style: TextStyle(color: AppPalette.textDim, fontSize: 12),
+                  style: TextStyle(color: BookpaperPalette.textDim, fontSize: 12),
                 ),
               ),
             ),
@@ -388,7 +388,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
           color: bgColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? color : AppPalette.stroke,
+            color: isSelected ? color : BookpaperPalette.stroke,
             width: isSelected ? 2.0 : 1.0,
           ),
         ),
@@ -402,7 +402,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                color: isSelected ? color : AppPalette.textDim,
+                color: isSelected ? color : BookpaperPalette.textDim,
               ),
             ),
           ],

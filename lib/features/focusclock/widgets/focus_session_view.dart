@@ -168,7 +168,7 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
     final timer = ref.watch(timerEngineProvider);
 
     return Scaffold(
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       body: SafeArea(
         child: Stack(
           children: [
@@ -179,7 +179,7 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
               child: IconButton(
                 icon: const Icon(
                   Icons.close_rounded,
-                  color: AppPalette.textDim,
+                  color: BookpaperPalette.textDim,
                   size: 24,
                 ),
                 tooltip: 'Tutup Fokus',
@@ -237,7 +237,7 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
           Text(
             timerRecoveryNotice,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppPalette.sand, height: 1.4),
+            style: const TextStyle(color: BookpaperPalette.sand, height: 1.4),
           ),
           const SizedBox(height: 16),
         ],
@@ -291,7 +291,7 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
                         value: 1.0,
                         strokeWidth: 5,
                         valueColor: AlwaysStoppedAnimation(
-                          AppPalette.stroke.withValues(alpha: 0.3),
+                          BookpaperPalette.stroke.withValues(alpha: 0.3),
                         ),
                       ),
                     ),
@@ -314,7 +314,7 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
                             fontSize: 52,
                             fontWeight: FontWeight.w300,
                             letterSpacing: -1.0,
-                            color: Colors.white,
+                            color: BookpaperPalette.text,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -324,7 +324,9 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 3.0,
-                            color: timer.isPaused ? AppPalette.textDim : color,
+                            color: timer.isPaused
+                                ? BookpaperPalette.textDim
+                                : color,
                           ),
                         ),
                       ],
@@ -349,7 +351,7 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
                   horizontal: 22,
                   vertical: 14,
                 ),
-                side: const BorderSide(color: AppPalette.stroke),
+                side: const BorderSide(color: BookpaperPalette.stroke),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -357,11 +359,11 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
               icon: Icon(
                 timer.isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
                 size: 20,
-                color: AppPalette.text,
+                color: BookpaperPalette.text,
               ),
               label: Text(
                 timer.isPaused ? 'Lanjutkan' : 'Jeda',
-                style: const TextStyle(color: AppPalette.text),
+                style: const TextStyle(color: BookpaperPalette.text),
               ),
               onPressed: _isBusy
                   ? null
@@ -398,7 +400,7 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
           const SizedBox(height: 12),
           Text(
             _actionError!,
-            style: const TextStyle(color: AppPalette.textDim),
+            style: const TextStyle(color: BookpaperPalette.textDim),
             textAlign: TextAlign.center,
           ),
         ],
@@ -419,9 +421,9 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
   ) => Container(
     padding: const EdgeInsets.all(28),
     decoration: BoxDecoration(
-      color: AppPalette.card,
+      color: BookpaperPalette.card,
       borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: AppPalette.stroke),
+      border: Border.all(color: BookpaperPalette.stroke),
     ),
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -429,7 +431,7 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
         Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppPalette.textDim),
+          style: const TextStyle(color: BookpaperPalette.textDim),
         ),
         const SizedBox(height: 16),
         TextButton(onPressed: onPressed, child: Text(action)),
@@ -447,9 +449,9 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: AppPalette.card,
+        color: BookpaperPalette.card,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppPalette.stroke),
+        border: Border.all(color: BookpaperPalette.stroke),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -478,7 +480,7 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 13,
-              color: AppPalette.textDim,
+              color: BookpaperPalette.textDim,
               height: 1.4,
             ),
           ),
@@ -505,7 +507,7 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
             },
             child: const Text(
               'Tutup',
-              style: TextStyle(color: AppPalette.textDim),
+              style: TextStyle(color: BookpaperPalette.textDim),
             ),
           ),
         ],
@@ -527,11 +529,11 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: selected
-              ? AppPalette.accent.withValues(alpha: 0.2)
-              : AppPalette.bg,
+              ? BookpaperPalette.accent.withValues(alpha: 0.2)
+              : BookpaperPalette.bg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? AppPalette.accent : AppPalette.stroke,
+            color: selected ? BookpaperPalette.accent : BookpaperPalette.stroke,
             width: selected ? 1.5 : 1.0,
           ),
         ),
@@ -541,7 +543,7 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
             Icon(
               icon,
               size: 16,
-              color: selected ? AppPalette.accent : AppPalette.text,
+              color: selected ? BookpaperPalette.accent : BookpaperPalette.text,
             ),
             const SizedBox(width: 6),
             Text(
@@ -549,7 +551,9 @@ class _FocusSessionViewState extends ConsumerState<FocusSessionView>
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: selected ? FontWeight.bold : FontWeight.w500,
-                color: selected ? AppPalette.accent : AppPalette.text,
+                color: selected
+                    ? BookpaperPalette.accent
+                    : BookpaperPalette.text,
               ),
             ),
           ],

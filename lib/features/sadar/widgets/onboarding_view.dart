@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme.dart';
 import '../../../widgets/activity_icon.dart';
 import '../../../models/habit.dart';
 import '../../../providers/sadar_providers.dart';
@@ -69,7 +69,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -86,7 +86,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
                     width: active ? 24 : 8,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: active ? AppPalette.accent : AppPalette.stroke,
+                      color: active ? BookpaperPalette.accent : BookpaperPalette.stroke,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   );
@@ -120,14 +120,14 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: AppPalette.accent.withValues(alpha: 0.15),
+            color: BookpaperPalette.accent.withValues(alpha: 0.15),
             shape: BoxShape.circle,
-            border: Border.all(color: AppPalette.accent.withValues(alpha: 0.4)),
+            border: Border.all(color: BookpaperPalette.accent.withValues(alpha: 0.4)),
           ),
           child: const Icon(
             Icons.spa_rounded,
             size: 54,
-            color: AppPalette.accent,
+            color: BookpaperPalette.accent,
           ),
         ),
         const SizedBox(height: 32),
@@ -137,7 +137,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
             fontSize: 28,
             fontWeight: FontWeight.w900,
             letterSpacing: 4.0,
-            color: AppPalette.text,
+            color: BookpaperPalette.text,
           ),
         ),
         const SizedBox(height: 12),
@@ -146,15 +146,15 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 15,
-            color: AppPalette.textDim,
+            color: BookpaperPalette.textDim,
             height: 1.4,
           ),
         ),
         const Spacer(),
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: AppPalette.accent,
-            foregroundColor: Colors.black,
+            backgroundColor: BookpaperPalette.accent,
+            foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(50),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -180,7 +180,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: AppPalette.text,
+            color: BookpaperPalette.text,
           ),
         ),
         const SizedBox(height: 12),
@@ -188,7 +188,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
           'Pilih hal yang ingin kamu beri ruang dalam hari ini.',
           style: TextStyle(
             fontSize: 14,
-            color: AppPalette.textDim,
+            color: BookpaperPalette.textDim,
             height: 1.5,
           ),
         ),
@@ -211,11 +211,11 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
                   selected: isSel,
                   label: Text(topic),
                   labelStyle: TextStyle(
-                    color: isSel ? Colors.black : AppPalette.text,
+                    color: isSel ? Colors.white : BookpaperPalette.text,
                     fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
                   ),
-                  selectedColor: AppPalette.accent,
-                  backgroundColor: AppPalette.card,
+                  selectedColor: BookpaperPalette.accent,
+                  backgroundColor: BookpaperPalette.card,
                   onSelected: (val) {
                     setState(() {
                       if (val) {
@@ -231,8 +231,8 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
         const Spacer(),
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: AppPalette.accent,
-            foregroundColor: Colors.black,
+            backgroundColor: BookpaperPalette.accent,
+            foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(50),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -258,13 +258,13 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
-            color: AppPalette.text,
+            color: BookpaperPalette.text,
           ),
         ),
         const SizedBox(height: 8),
         const Text(
           'Mulai dari contoh kecil. Target bisa diubah kapan saja.',
-          style: TextStyle(fontSize: 13, color: AppPalette.textDim),
+          style: TextStyle(fontSize: 13, color: BookpaperPalette.textDim),
         ),
         const SizedBox(height: 20),
         Expanded(
@@ -279,16 +279,16 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  color: AppPalette.card,
+                  color: BookpaperPalette.card,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppPalette.stroke),
+                  border: Border.all(color: BookpaperPalette.stroke),
                 ),
                 child: Row(
                   children: [
                     ActivityIcon(
                       iconKey: item.icon,
                       size: 20,
-                      color: AppPalette.accent,
+                      color: BookpaperPalette.accent,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -296,7 +296,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
                         item.title,
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
-                          color: AppPalette.text,
+                          color: BookpaperPalette.text,
                         ),
                       ),
                     ),
@@ -304,7 +304,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
                       '${item.target} min',
                       style: const TextStyle(
                         fontSize: 12,
-                        color: AppPalette.accent,
+                        color: BookpaperPalette.accent,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -316,8 +316,8 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
         ),
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: AppPalette.accent,
-            foregroundColor: Colors.black,
+            backgroundColor: BookpaperPalette.accent,
+            foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(50),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -343,7 +343,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: AppPalette.text,
+            color: BookpaperPalette.text,
           ),
         ),
         const SizedBox(height: 12),
@@ -351,7 +351,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
           'Mulai dengan ringan. Kebiasaan bisa tumbuh seiring waktu.',
           style: TextStyle(
             fontSize: 14,
-            color: AppPalette.textDim,
+            color: BookpaperPalette.textDim,
             height: 1.5,
           ),
         ),
@@ -359,9 +359,9 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: AppPalette.card,
+            color: BookpaperPalette.card,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppPalette.stroke),
+            border: Border.all(color: BookpaperPalette.stroke),
           ),
           child: const Column(
             children: [
@@ -369,10 +369,10 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('Fokus', style: TextStyle(fontWeight: FontWeight.bold)),
-                  Text('45 menit', style: TextStyle(color: AppPalette.accent)),
+                  Text('45 menit', style: TextStyle(color: BookpaperPalette.accent)),
                 ],
               ),
-              Divider(height: 20, color: AppPalette.stroke),
+              Divider(height: 20, color: BookpaperPalette.stroke),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -380,10 +380,10 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
                     'Olahraga',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  Text('30 menit', style: TextStyle(color: AppPalette.accent)),
+                  Text('30 menit', style: TextStyle(color: BookpaperPalette.accent)),
                 ],
               ),
-              Divider(height: 20, color: AppPalette.stroke),
+              Divider(height: 20, color: BookpaperPalette.stroke),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -391,7 +391,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
                     'Membaca',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  Text('20 menit', style: TextStyle(color: AppPalette.accent)),
+                  Text('20 menit', style: TextStyle(color: BookpaperPalette.accent)),
                 ],
               ),
             ],
@@ -400,8 +400,8 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
         const Spacer(),
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: AppPalette.accent,
-            foregroundColor: Colors.black,
+            backgroundColor: BookpaperPalette.accent,
+            foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(50),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -425,7 +425,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
         const Icon(
           Icons.check_circle_outline_rounded,
           size: 64,
-          color: AppPalette.accent,
+          color: BookpaperPalette.accent,
         ),
         const SizedBox(height: 24),
         const Text(
@@ -433,7 +433,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.w900,
-            color: AppPalette.text,
+            color: BookpaperPalette.text,
           ),
         ),
         const SizedBox(height: 12),
@@ -442,15 +442,15 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 15,
-            color: AppPalette.textDim,
+            color: BookpaperPalette.textDim,
             height: 1.5,
           ),
         ),
         const Spacer(),
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: AppPalette.accent,
-            foregroundColor: Colors.black,
+            backgroundColor: BookpaperPalette.accent,
+            foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(52),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),

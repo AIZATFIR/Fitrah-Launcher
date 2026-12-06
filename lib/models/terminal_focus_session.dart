@@ -2,7 +2,7 @@ import 'package:isar_community/isar.dart';
 
 part 'terminal_focus_session.g.dart';
 
-enum TerminalSessionStatus { completed, cancelled }
+enum TerminalSessionStatus { completed, cancelled, interrupted }
 
 @collection
 class TerminalFocusSession {

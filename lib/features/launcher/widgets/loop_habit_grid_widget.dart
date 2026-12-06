@@ -181,7 +181,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                         icon: const Icon(
                           Icons.menu_rounded,
                           size: 22,
-                          color: AppPalette.text,
+                          color: BookpaperPalette.text,
                         ),
                         tooltip: 'Atur kebiasaan',
                         splashRadius: 18,
@@ -209,7 +209,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                             style: GoogleFonts.outfit(
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
-                              color: AppPalette.text,
+                              color: BookpaperPalette.text,
                               letterSpacing: -0.2,
                             ),
                           ),
@@ -222,7 +222,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                         icon: const Icon(
                           Icons.chevron_left_rounded,
                           size: 20,
-                          color: AppPalette.textDim,
+                          color: BookpaperPalette.textDim,
                         ),
                         splashRadius: 16,
                         constraints: const BoxConstraints(
@@ -237,7 +237,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                         icon: const Icon(
                           Icons.chevron_right_rounded,
                           size: 20,
-                          color: AppPalette.textDim,
+                          color: BookpaperPalette.textDim,
                         ),
                         splashRadius: 16,
                         constraints: const BoxConstraints(
@@ -256,7 +256,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                         icon: const Icon(
                           Icons.calendar_today_rounded,
                           size: 18,
-                          color: AppPalette.text,
+                          color: BookpaperPalette.text,
                         ),
                         splashRadius: 18,
                         constraints: const BoxConstraints(
@@ -319,8 +319,8 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                                     color: isToday
                                         ? const Color(0xFFF59E0B)
                                         : (isSelected
-                                              ? AppPalette.text
-                                              : AppPalette.textDim),
+                                              ? BookpaperPalette.text
+                                              : BookpaperPalette.textDim),
                                   ),
                                 ),
                               ),
@@ -333,7 +333,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                   ),
                 ),
 
-                const Divider(height: 1, color: AppPalette.stroke),
+                const Divider(height: 1, color: BookpaperPalette.stroke),
               ],
 
               // ── Habits List with Pure Flat Solid Day Cells ──
@@ -350,7 +350,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                           const Expanded(
                             child: Text(
                               'Belum ada kebiasaan',
-                              style: TextStyle(color: AppPalette.textDim),
+                              style: TextStyle(color: BookpaperPalette.textDim),
                             ),
                           ),
                           OutlinedButton.icon(
@@ -358,8 +358,8 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                             icon: const Icon(Icons.add_rounded, size: 18),
                             label: const Text('Tambah'),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: AppPalette.accent,
-                              side: const BorderSide(color: AppPalette.stroke),
+                              foregroundColor: BookpaperPalette.accent,
+                              side: const BorderSide(color: BookpaperPalette.stroke),
                               minimumSize: const Size(48, 44),
                             ),
                           ),
@@ -406,7 +406,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                                       ActivityIcon(
                                         iconKey: habit.iconKey,
                                         size: 15,
-                                        color: AppPalette.accent,
+                                        color: BookpaperPalette.accent,
                                       ),
                                       const SizedBox(width: 8),
                                     ],
@@ -420,7 +420,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                                           style: GoogleFonts.outfit(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w600,
-                                            color: AppPalette.text,
+                                            color: BookpaperPalette.text,
                                             letterSpacing: -0.2,
                                           ),
                                           maxLines: 2,
@@ -437,7 +437,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                                         icon: const Icon(
                                           Icons.play_circle_outline_rounded,
                                           size: 20,
-                                          color: AppPalette.accent,
+                                          color: BookpaperPalette.accent,
                                         ),
                                         tooltip: 'Mulai di Focus Clock',
                                         splashRadius: 16,
@@ -460,7 +460,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                                       icon: const Icon(
                                         Icons.more_horiz_rounded,
                                         size: 18,
-                                        color: AppPalette.textDim,
+                                        color: BookpaperPalette.textDim,
                                       ),
                                       tooltip: 'Edit Journal',
                                       splashRadius: 16,
@@ -528,11 +528,11 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                                             ), // clean pill like Screenshot 1
                                             border: isTargetCell
                                                 ? Border.all(
-                                                    color: AppPalette.accent,
+                                                    color: BookpaperPalette.accent,
                                                     width: 1.8,
                                                   )
                                                 : Border.all(
-                                                    color: AppPalette.text
+                                                    color: BookpaperPalette.text
                                                         .withOpacity(0.06),
                                                     width: 0.8,
                                                   ),
@@ -546,7 +546,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                                                   child: CustomPaint(
                                                     painter:
                                                         DiagonalStripesPainter(
-                                                          color: AppPalette.text
+                                                          color: BookpaperPalette.text
                                                               .withOpacity(
                                                                 0.35,
                                                               ),
@@ -596,7 +596,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                                                   painter:
                                                       _TriangleCaretPainter(
                                                         color:
-                                                            AppPalette.accent,
+                                                            BookpaperPalette.accent,
                                                       ),
                                                 )
                                               : const SizedBox(height: 7),
@@ -613,10 +613,10 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                                   ),
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: AppPalette.cardHigh,
+                                    color: BookpaperPalette.cardHigh,
                                     borderRadius: BorderRadius.circular(10),
                                     border: Border.all(
-                                      color: AppPalette.accent.withOpacity(0.6),
+                                      color: BookpaperPalette.accent.withOpacity(0.6),
                                       width: 1.2,
                                     ),
                                   ),
@@ -640,7 +640,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                                                 style: GoogleFonts.outfit(
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w600,
-                                                  color: AppPalette.accent,
+                                                  color: BookpaperPalette.accent,
                                                 ),
                                               ),
                                             ),
@@ -659,7 +659,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                                               icon: const Icon(
                                                 Icons.close,
                                                 size: 14,
-                                                color: AppPalette.textDim,
+                                                color: BookpaperPalette.textDim,
                                               ),
                                             ),
                                           ],
@@ -680,7 +680,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                               const SizedBox(height: 6),
                               Divider(
                                 height: 1,
-                                color: AppPalette.text.withOpacity(0.06),
+                                color: BookpaperPalette.text.withOpacity(0.06),
                               ),
                             ],
                           );
@@ -694,7 +694,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                         'Error: $e',
                         style: const TextStyle(
                           fontSize: 10,
-                          color: AppPalette.danger,
+                          color: BookpaperPalette.danger,
                         ),
                       ),
                     ),
@@ -707,7 +707,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                     'Error: $e',
                     style: const TextStyle(
                       fontSize: 10,
-                      color: AppPalette.danger,
+                      color: BookpaperPalette.danger,
                     ),
                   ),
                 ),
@@ -723,13 +723,13 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
   Color _getBlockColor(HabitStatus status, Habit habit) {
     switch (status) {
       case HabitStatus.yes:
-        return AppPalette.accent; // Pure solid green like Screenshot 1
+        return BookpaperPalette.accent; // Pure solid green like Screenshot 1
       case HabitStatus.no:
-        return AppPalette.danger; // Pure solid red like Screenshot 1
+        return BookpaperPalette.danger; // Pure solid red like Screenshot 1
       case HabitStatus.skip:
-        return AppPalette.cardHigh;
+        return BookpaperPalette.cardHigh;
       case HabitStatus.unmarked:
-        return AppPalette.text.withOpacity(0.06);
+        return BookpaperPalette.text.withOpacity(0.06);
     }
   }
 
@@ -762,7 +762,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               _progressionStepLabel(habit.currentStep),
-              style: const TextStyle(color: AppPalette.textDim),
+              style: const TextStyle(color: BookpaperPalette.textDim),
             ),
           ),
         if (progressionSnapshot != null)
@@ -770,7 +770,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               'Tercatat · ${_progressionStepLabel(progressionSnapshot.step)}',
-              style: const TextStyle(color: AppPalette.textDim),
+              style: const TextStyle(color: BookpaperPalette.textDim),
             ),
           ),
         Wrap(
@@ -876,7 +876,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
         ),
         if (_actionBusy) const LinearProgressIndicator(),
         if (_actionError != null)
-          Text(_actionError!, style: const TextStyle(color: AppPalette.danger)),
+          Text(_actionError!, style: const TextStyle(color: BookpaperPalette.danger)),
       ],
     );
   }
@@ -1023,7 +1023,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppPalette.card,
+      backgroundColor: BookpaperPalette.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -1051,7 +1051,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                           IconButton(
                             icon: const Icon(
                               Icons.arrow_back,
-                              color: AppPalette.text,
+                              color: BookpaperPalette.text,
                             ),
                             onPressed: () => Navigator.pop(ctx),
                           ),
@@ -1061,7 +1061,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                             style: GoogleFonts.outfit(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: AppPalette.text,
+                              color: BookpaperPalette.text,
                             ),
                           ),
                           const Spacer(),
@@ -1074,7 +1074,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: AppPalette.textDim,
+                                color: BookpaperPalette.textDim,
                                 letterSpacing: 0.4,
                               ),
                             ),
@@ -1083,7 +1083,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                       ),
                     ),
 
-                    const Divider(height: 1, color: AppPalette.stroke),
+                    const Divider(height: 1, color: BookpaperPalette.stroke),
 
                     // + New Journal button
                     InkWell(
@@ -1100,7 +1100,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                           children: [
                             const Icon(
                               Icons.add_circle,
-                              color: AppPalette.accent,
+                              color: BookpaperPalette.accent,
                               size: 24,
                             ),
                             const SizedBox(width: 14),
@@ -1109,7 +1109,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                               style: GoogleFonts.outfit(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
-                                color: AppPalette.text,
+                                color: BookpaperPalette.text,
                               ),
                             ),
                           ],
@@ -1128,7 +1128,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.8,
-                            color: AppPalette.textDim,
+                            color: BookpaperPalette.textDim,
                           ),
                         ),
                       ),
@@ -1142,7 +1142,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                             return const Center(
                               child: Text(
                                 'Tidak ada habit.',
-                                style: TextStyle(color: AppPalette.textDim),
+                                style: TextStyle(color: BookpaperPalette.textDim),
                               ),
                             );
                           }
@@ -1171,7 +1171,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                                 leading: IconButton(
                                   icon: const Icon(
                                     Icons.remove_circle,
-                                    color: AppPalette.danger,
+                                    color: BookpaperPalette.danger,
                                     size: 22,
                                   ),
                                   tooltip: 'Hapus / Arsipkan',
@@ -1183,14 +1183,14 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                                   style: GoogleFonts.outfit(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
-                                    color: AppPalette.text,
+                                    color: BookpaperPalette.text,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 trailing: const Icon(
                                   Icons.drag_handle,
-                                  color: AppPalette.textDim,
+                                  color: BookpaperPalette.textDim,
                                   size: 22,
                                 ),
                               );
@@ -1202,7 +1202,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                         error: (e, _) => Center(
                           child: Text(
                             'Error: $e',
-                            style: const TextStyle(color: AppPalette.danger),
+                            style: const TextStyle(color: BookpaperPalette.danger),
                           ),
                         ),
                       ),
@@ -1218,7 +1218,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                         'Tekan dan geser untuk mengatur urutan.',
                         style: GoogleFonts.outfit(
                           fontSize: 12,
-                          color: AppPalette.textDim,
+                          color: BookpaperPalette.textDim,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -1250,25 +1250,25 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppPalette.cardHigh,
+        backgroundColor: BookpaperPalette.cardHigh,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Text(
           'Hapus kebiasaan?',
           style: GoogleFonts.outfit(
-            color: AppPalette.text,
+            color: BookpaperPalette.text,
             fontWeight: FontWeight.w700,
           ),
         ),
         content: Text(
           'Pilih apakah ingin mengarsipkan atau menghapus permanen "${habit.name}".',
-          style: const TextStyle(color: AppPalette.textDim, fontSize: 13),
+          style: const TextStyle(color: BookpaperPalette.textDim, fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text(
               'Batal',
-              style: TextStyle(color: AppPalette.textDim),
+              style: TextStyle(color: BookpaperPalette.textDim),
             ),
           ),
           TextButton(
@@ -1280,11 +1280,11 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
             },
             child: const Text(
               'Arsipkan',
-              style: TextStyle(color: AppPalette.accent),
+              style: TextStyle(color: BookpaperPalette.accent),
             ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppPalette.danger),
+            style: ElevatedButton.styleFrom(backgroundColor: BookpaperPalette.danger),
             onPressed: () {
               ref
                   .read(sadarRepoProvider)
@@ -1293,7 +1293,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
             },
             child: const Text(
               'Hapus Permanen',
-              style: TextStyle(color: AppPalette.text),
+              style: TextStyle(color: BookpaperPalette.text),
             ),
           ),
         ],
@@ -1305,7 +1305,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
   void _showArchivedHabitsSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppPalette.card,
+      backgroundColor: BookpaperPalette.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -1328,27 +1328,27 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                         style: GoogleFonts.outfit(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppPalette.text,
+                          color: BookpaperPalette.text,
                         ),
                       ),
                       const Spacer(),
                       IconButton(
                         icon: const Icon(
                           Icons.close,
-                          color: AppPalette.textDim,
+                          color: BookpaperPalette.textDim,
                         ),
                         onPressed: () => Navigator.pop(ctx),
                       ),
                     ],
                   ),
                 ),
-                const Divider(height: 1, color: AppPalette.stroke),
+                const Divider(height: 1, color: BookpaperPalette.stroke),
                 Expanded(
                   child: list.isEmpty
                       ? const Center(
                           child: Text(
                             'Tidak ada jurnal yang diarsipkan.',
-                            style: TextStyle(color: AppPalette.textDim),
+                            style: TextStyle(color: BookpaperPalette.textDim),
                           ),
                         )
                       : ListView.builder(
@@ -1358,7 +1358,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                             return ListTile(
                               title: Text(
                                 h.name,
-                                style: const TextStyle(color: AppPalette.text),
+                                style: const TextStyle(color: BookpaperPalette.text),
                               ),
                               trailing: TextButton(
                                 onPressed: () {
@@ -1368,7 +1368,7 @@ class _LoopHabitGridWidgetState extends ConsumerState<LoopHabitGridWidget> {
                                 },
                                 child: const Text(
                                   'Pulihkan',
-                                  style: TextStyle(color: AppPalette.accent),
+                                  style: TextStyle(color: BookpaperPalette.accent),
                                 ),
                               ),
                             );

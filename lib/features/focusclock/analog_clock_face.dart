@@ -8,6 +8,9 @@ import '../../core/time_math.dart';
 import '../../models/activity.dart';
 import '../../models/task.dart';
 
+Color _clockInkFor(Color surface) =>
+    surface.computeLuminance() > 0.36 ? const Color(0xFF29251F) : Colors.white;
+
 class AnalogClockFace extends StatelessWidget {
   const AnalogClockFace({
     super.key,
@@ -36,6 +39,7 @@ class AnalogClockFace extends StatelessWidget {
     this.hoveredCompassIndex,
     this.activeCompassIndex,
     this.clockFaceTheme = 1,
+    this.hourLabelColor,
   });
 
   final DateTime now;
@@ -75,6 +79,7 @@ class AnalogClockFace extends StatelessWidget {
   final double aimLockProgress;
   final bool isPlanning;
   final int clockFaceTheme;
+  final Color? hourLabelColor;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
@@ -102,6 +107,7 @@ class AnalogClockFace extends StatelessWidget {
       aimLockProgress: aimLockProgress,
       isPlanning: isPlanning,
       clockFaceTheme: clockFaceTheme,
+      hourLabelColor: hourLabelColor,
     ),
   );
 }
@@ -136,6 +142,7 @@ class _ClockPainter extends CustomPainter {
     this.aimLockProgress = 1.0,
     this.isPlanning = false,
     this.clockFaceTheme = 1,
+    this.hourLabelColor,
   });
 
   final DateTime now;
@@ -161,6 +168,7 @@ class _ClockPainter extends CustomPainter {
   final double aimLockProgress;
   final bool isPlanning;
   final int clockFaceTheme;
+  final Color? hourLabelColor;
 
   static final Map<String, TextPainter> _tpCache = {};
 
@@ -562,7 +570,9 @@ class _ClockPainter extends CustomPainter {
         txt,
         11,
         FontWeight.w800,
-        theme >= 5 ? Colors.black : Colors.white,
+        _clockInkFor(
+          theme >= 5 ? themeAccentColor : Colors.black.withValues(alpha: 0.80),
+        ),
       );
       final chipRect = Rect.fromCenter(
         center: txtCenter,
@@ -612,7 +622,7 @@ class _ClockPainter extends CustomPainter {
           label,
           11,
           FontWeight.w600,
-          AppPalette.text,
+          hourLabelColor ?? BookpaperPalette.text,
           letterSpacing: -0.5,
         );
         tp.paint(canvas, pos - Offset(tp.width / 2, tp.height / 2));
@@ -629,7 +639,7 @@ class _ClockPainter extends CustomPainter {
           label,
           14,
           FontWeight.w600,
-          AppPalette.text,
+          hourLabelColor ?? BookpaperPalette.text,
           letterSpacing: -0.5,
         );
         tp.paint(canvas, pos - Offset(tp.width / 2, tp.height / 2));
@@ -808,8 +818,8 @@ class _ClockPainter extends CustomPainter {
           final lp = TextPainter(
             text: TextSpan(
               text: label,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: _clockInkFor(color),
                 fontSize: 9,
                 fontWeight: FontWeight.w600,
               ),
@@ -829,8 +839,8 @@ class _ClockPainter extends CustomPainter {
         final tp = TextPainter(
           text: TextSpan(
             text: label,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: _clockInkFor(color),
               fontSize: 11,
               fontWeight: FontWeight.w600,
             ),
@@ -1015,7 +1025,7 @@ class _ClockPainter extends CustomPainter {
     if (isFloating) {
       textColor = accentColor;
     } else {
-      textColor = clockFaceTheme >= 5 ? Colors.black : Colors.white;
+      textColor = _clockInkFor(accentColor);
     }
 
     final tp = _getPainter(txt, 11, FontWeight.w800, textColor);

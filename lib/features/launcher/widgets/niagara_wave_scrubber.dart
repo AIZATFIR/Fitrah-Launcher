@@ -118,8 +118,8 @@ class _NiagaraWaveScrubberState extends State<NiagaraWaveScrubber> {
 
   Widget _buildLetter(String letter) {
     final color = _activeLetter == letter
-        ? AppPalette.accent
-        : AppPalette.textDim;
+        ? BookpaperPalette.accent
+        : BookpaperPalette.textDim;
     final icon = _markerIcon(letter);
     if (icon != null) return Icon(icon, size: 13, color: color);
     return Text(
@@ -139,11 +139,11 @@ class _NiagaraWaveScrubberState extends State<NiagaraWaveScrubber> {
       height: 36,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppPalette.accent,
+        color: BookpaperPalette.accent,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: AppPalette.blackBg.withOpacity(0.2),
+            color: BookpaperPalette.blackBg.withOpacity(0.2),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -155,10 +155,10 @@ class _NiagaraWaveScrubberState extends State<NiagaraWaveScrubber> {
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: AppPalette.bg,
+                color: BookpaperPalette.bg,
               ),
             )
-          : Icon(icon, size: 18, color: AppPalette.bg),
+          : Icon(icon, size: 18, color: BookpaperPalette.bg),
     );
   }
 

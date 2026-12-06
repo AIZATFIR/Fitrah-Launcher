@@ -4,12 +4,14 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:uuid/uuid.dart';
 
 import '../core/time_math.dart';
 import '../features/launcher/models/launcher_settings.dart';
 import '../models/activity.dart';
 import '../models/app_settings.dart';
 import '../models/daily_reflection.dart';
+import '../models/daily_note.dart';
 import '../models/habit.dart';
 import '../models/habit_entry.dart';
 import '../models/preset.dart';
@@ -32,6 +34,7 @@ class FocusClockBackupData {
     required this.launcherSettings,
     List<FocusIntentDocument> intentDocuments = const [],
     List<TerminalFocusSession> terminalFocusSessions = const [],
+    List<DailyNote> dailyNotes = const [],
   }) : presets = List.unmodifiable(presets),
        activities = List.unmodifiable(activities),
        appSettings = List.unmodifiable(appSettings),
@@ -41,7 +44,8 @@ class FocusClockBackupData {
        dailyReflections = List.unmodifiable(dailyReflections),
        timerSessions = List.unmodifiable(timerSessions),
        intentDocuments = List.unmodifiable(intentDocuments),
-       terminalFocusSessions = List.unmodifiable(terminalFocusSessions);
+       terminalFocusSessions = List.unmodifiable(terminalFocusSessions),
+       dailyNotes = List.unmodifiable(dailyNotes);
 
   final List<Preset> presets;
   final List<Activity> activities;
@@ -54,6 +58,7 @@ class FocusClockBackupData {
   final LauncherSettings launcherSettings;
   final List<FocusIntentDocument> intentDocuments;
   final List<TerminalFocusSession> terminalFocusSessions;
+  final List<DailyNote> dailyNotes;
 
   Map<String, int> get counts => {
     'Presets': presets.length,
@@ -66,6 +71,7 @@ class FocusClockBackupData {
     'Sesi timer': timerSessions.length,
     'Tujuan dan pilihan': intentDocuments.length,
     'Histori sesi fokus': terminalFocusSessions.length,
+    'Catatan harian': dailyNotes.length,
   };
 }
 
@@ -88,7 +94,7 @@ class DecodedFocusClockBackup {
 class FocusClockBackupCodec {
   FocusClockBackupCodec._();
 
-  static const currentFormatVersion = 5;
+  static const currentFormatVersion = 6;
   static const sourceApp = 'focus-clock';
 
   /// Copy an app-owned Isar model before applying installation-only values.
@@ -155,6 +161,9 @@ class FocusClockBackupCodec {
       if (version >= 5 && payload['terminalFocusSessions'] is! List) {
         throw const FormatException('Missing terminal focus sessions');
       }
+      if (version >= 6 && payload['dailyNotes'] is! List) {
+        throw const FormatException('Missing daily notes');
+      }
       final data = _fromJson(payload);
       _validate(data);
       return DecodedFocusClockBackup(
@@ -196,6 +205,8 @@ class FocusClockBackupCodec {
         .map(
           (x) => {
             'id': x.id,
+            'syncId': x.syncId,
+            'syncRevision': x.syncRevision,
             'habitId': x.habitId,
             'presetId': x.presetId,
             'iconKey': x.iconKey,
@@ -351,6 +362,18 @@ class FocusClockBackupCodec {
           },
         )
         .toList(),
+    'dailyNotes': d.dailyNotes
+        .map((x) => {
+          'id': x.id,
+          'dateKey': x.dateKey,
+          'text': x.text,
+          'syncRevision': x.syncRevision,
+          'baseRevision': x.baseRevision,
+          'localOnlyChange': x.localOnlyChange,
+          'isDeleted': x.isDeleted,
+          'updatedAt': _dateString(x.updatedAt),
+        })
+        .toList(),
     'launcherSettings': _launcherSettingsToJson(d.launcherSettings),
   };
 
@@ -478,6 +501,21 @@ class FocusClockBackupCodec {
                 ),
             )
           : const [],
+      dailyNotes: map.containsKey('dailyNotes')
+          ? _list(
+              map,
+              'dailyNotes',
+              (m) => DailyNote()
+                ..id = _int(m['id'], 'dailyNotes.id')
+                ..dateKey = _string(m['dateKey'], 'dailyNotes.dateKey')
+                ..text = _string(m['text'], 'dailyNotes.text')
+                ..syncRevision = _int(m['syncRevision'], 'dailyNotes.syncRevision')
+                ..baseRevision = _int(m['baseRevision'], 'dailyNotes.baseRevision')
+                ..localOnlyChange = _bool(m['localOnlyChange'], 'dailyNotes.localOnlyChange')
+                ..isDeleted = _bool(m['isDeleted'], 'dailyNotes.isDeleted')
+                ..updatedAt = _date(m['updatedAt'], 'dailyNotes.updatedAt'),
+            )
+          : const [],
       launcherSettings: LauncherSettings.fromMap(
         _map(map['launcherSettings'], 'launcherSettings'),
       ),
@@ -592,6 +630,12 @@ class FocusClockBackupCodec {
 
   static Habit _habitFromJson(Map<String, dynamic> m) => Habit()
     ..id = _int(m['id'], 'habits.id')
+    ..syncId = m['syncId'] == null
+        ? const Uuid().v4()
+        : _string(m['syncId'], 'habits.syncId')
+    ..syncRevision = m['syncRevision'] == null
+        ? 0
+        : _int(m['syncRevision'], 'habits.syncRevision')
     ..name = _string(m['name'], 'habits.name')
     ..iconKey = _string(m['iconKey'], 'habits.iconKey')
     ..target = _int(m['target'], 'habits.target')
@@ -638,6 +682,12 @@ class FocusClockBackupCodec {
 
   static HabitEntry _entryFromJson(Map<String, dynamic> m) => HabitEntry()
     ..id = _int(m['id'], 'habitEntries.id')
+    ..syncId = m['syncId'] == null
+        ? const Uuid().v4()
+        : _string(m['syncId'], 'habitEntries.syncId')
+    ..syncRevision = m['syncRevision'] == null
+        ? 0
+        : _int(m['syncRevision'], 'habitEntries.syncRevision')
     ..habitId = _int(m['habitId'], 'habitEntries.habitId')
     ..dateString = _string(m['dateString'], 'habitEntries.dateString')
     ..status = _enumByName(
@@ -785,6 +835,14 @@ class FocusClockBackupCodec {
     _unique(d.habitEntries.map((x) => x.id), 'habitEntries');
     _unique(d.dailyReflections.map((x) => x.id), 'dailyReflections');
     _unique(d.terminalFocusSessions.map((x) => x.id), 'terminalFocusSessions');
+    _unique(d.dailyNotes.map((x) => x.id), 'dailyNotes');
+    final noteDates = d.dailyNotes.map((x) => x.dateKey).toSet();
+    if (noteDates.length != d.dailyNotes.length ||
+        d.dailyNotes.any((x) =>
+            !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(x.dateKey) ||
+            x.syncRevision < 0 || x.baseRevision < 0 || x.text.length > 10000)) {
+      throw const FormatException('Invalid daily notes');
+    }
     final terminalIds = d.terminalFocusSessions.map((x) => x.sessionId).toSet();
     if (terminalIds.length != d.terminalFocusSessions.length) {
       throw const FormatException('Duplicate terminal session IDs.');

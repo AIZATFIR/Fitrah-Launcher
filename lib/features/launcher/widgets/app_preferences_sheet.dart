@@ -11,10 +11,10 @@ Future<void> showAppPreferences(BuildContext context, InstalledApp app) =>
       context: context,
       isScrollControlled: true,
       enableDrag: false,
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        side: BorderSide(color: AppPalette.stroke),
+        side: BorderSide(color: BookpaperPalette.stroke),
       ),
       builder: (_) => AppPreferencesSheet(app: app, feedbackContext: context),
     );
@@ -115,7 +115,7 @@ class _AppPreferencesSheetState extends ConsumerState<AppPreferencesSheet> {
                         Text(
                           app.packageName,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppPalette.textDim,
+                            color: BookpaperPalette.textDim,
                           ),
                         ),
                       ],
@@ -130,7 +130,7 @@ class _AppPreferencesSheetState extends ConsumerState<AppPreferencesSheet> {
                 enabled: !_pending,
                 leading: Icon(
                   favorite ? Icons.star : Icons.star_border,
-                  color: AppPalette.accent,
+                  color: BookpaperPalette.accent,
                 ),
                 title: Text(
                   favorite ? 'Hapus dari Favorit' : 'Tambah ke Favorit',
@@ -145,7 +145,7 @@ class _AppPreferencesSheetState extends ConsumerState<AppPreferencesSheet> {
                 enabled: !_pending,
                 leading: const Icon(
                   Icons.visibility_off_outlined,
-                  color: AppPalette.textDim,
+                  color: BookpaperPalette.textDim,
                 ),
                 title: Text(
                   hidden ? 'Tampilkan Aplikasi' : 'Sembunyikan Aplikasi',
@@ -163,7 +163,7 @@ class _AppPreferencesSheetState extends ConsumerState<AppPreferencesSheet> {
                 enabled: !_pending,
                 leading: const Icon(
                   Icons.info_outline,
-                  color: AppPalette.textDim,
+                  color: BookpaperPalette.textDim,
                 ),
                 title: const Text('Info aplikasi'),
                 onTap: () => _nativeAction(
@@ -176,11 +176,11 @@ class _AppPreferencesSheetState extends ConsumerState<AppPreferencesSheet> {
                   enabled: !_pending,
                   leading: const Icon(
                     Icons.delete_outline,
-                    color: AppPalette.danger,
+                    color: BookpaperPalette.danger,
                   ),
                   title: const Text('Hapus aplikasi'),
-                  textColor: AppPalette.danger,
-                  iconColor: AppPalette.danger,
+                  textColor: BookpaperPalette.danger,
+                  iconColor: BookpaperPalette.danger,
                   onTap: () => _nativeAction(
                     (service) => service.uninstallApp(app.packageName),
                   ),
@@ -191,7 +191,7 @@ class _AppPreferencesSheetState extends ConsumerState<AppPreferencesSheet> {
                   child: Text(
                     'Menyimpan…',
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppPalette.textDim,
+                      color: BookpaperPalette.textDim,
                     ),
                   ),
                 ),
@@ -199,7 +199,7 @@ class _AppPreferencesSheetState extends ConsumerState<AppPreferencesSheet> {
                 Text(
                   _error!,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppPalette.danger,
+                    color: BookpaperPalette.danger,
                   ),
                 ),
                 TextButton(
@@ -258,10 +258,10 @@ Future<void> showHiddenApps(BuildContext context) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   enableDrag: false,
-  backgroundColor: AppPalette.bg,
+  backgroundColor: BookpaperPalette.bg,
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    side: BorderSide(color: AppPalette.stroke),
+    side: BorderSide(color: BookpaperPalette.stroke),
   ),
   builder: (_) => const HiddenAppsSheet(),
 );
@@ -313,7 +313,7 @@ class _HiddenAppsSheetState extends ConsumerState<HiddenAppsSheet> {
                       ? 'Gagal memuat preferensi.'
                       : 'Memuat preferensi…',
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppPalette.textDim,
+                    color: BookpaperPalette.textDim,
                   ),
                 ),
                 if (notifier.loadFailed)
@@ -330,7 +330,7 @@ class _HiddenAppsSheetState extends ConsumerState<HiddenAppsSheet> {
                   child: Text(
                     'Tidak ada aplikasi tersembunyi.',
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppPalette.textDim,
+                      color: BookpaperPalette.textDim,
                     ),
                   ),
                 )
@@ -347,7 +347,7 @@ class _HiddenAppsSheetState extends ConsumerState<HiddenAppsSheet> {
                     Text(
                       'Saat ini tidak terpasang atau tidak tersedia',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppPalette.textDim,
+                        color: BookpaperPalette.textDim,
                       ),
                     ),
                   TextButton(
@@ -367,7 +367,7 @@ class _HiddenAppsSheetState extends ConsumerState<HiddenAppsSheet> {
                     Text(
                       'Gagal menyimpan preferensi.',
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: AppPalette.danger,
+                        color: BookpaperPalette.danger,
                       ),
                     ),
                     TextButton(

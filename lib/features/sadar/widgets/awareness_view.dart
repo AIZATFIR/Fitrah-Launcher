@@ -26,9 +26,9 @@ class AwarenessView extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: AppPalette.card,
+                  color: BookpaperPalette.card,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppPalette.stroke),
+                  border: Border.all(color: BookpaperPalette.stroke),
                 ),
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,7 +37,7 @@ class AwarenessView extends ConsumerWidget {
                       children: [
                         Icon(
                           Icons.remove_red_eye_outlined,
-                          color: AppPalette.accent,
+                          color: BookpaperPalette.accent,
                           size: 20,
                         ),
                         SizedBox(width: 8),
@@ -47,7 +47,7 @@ class AwarenessView extends ConsumerWidget {
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.5,
-                            color: AppPalette.accent,
+                            color: BookpaperPalette.accent,
                           ),
                         ),
                       ],
@@ -58,7 +58,7 @@ class AwarenessView extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontStyle: FontStyle.italic,
-                        color: AppPalette.text,
+                        color: BookpaperPalette.text,
                         height: 1.5,
                       ),
                     ),
@@ -67,7 +67,7 @@ class AwarenessView extends ConsumerWidget {
                       'Aplikasi ini hadir bukan untuk menghakimimu, melainkan untuk menyadarkan pola nyata yang berulang dalam hidupmu.',
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppPalette.textDim,
+                        color: BookpaperPalette.textDim,
                         height: 1.4,
                       ),
                     ),
@@ -84,7 +84,7 @@ class AwarenessView extends ConsumerWidget {
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.2,
-                  color: AppPalette.textDim,
+                  color: BookpaperPalette.textDim,
                 ),
               ),
               const SizedBox(height: 10),
@@ -96,7 +96,7 @@ class AwarenessView extends ConsumerWidget {
                       if (habits.isEmpty) {
                         return const Text(
                           'Belum ada data kebiasaan.',
-                          style: TextStyle(color: AppPalette.textDim),
+                          style: TextStyle(color: BookpaperPalette.textDim),
                         );
                       }
 
@@ -118,16 +118,16 @@ class AwarenessView extends ConsumerWidget {
                             margin: const EdgeInsets.only(bottom: 10),
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: AppPalette.card,
+                              color: BookpaperPalette.card,
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: AppPalette.stroke),
+                              border: Border.all(color: BookpaperPalette.stroke),
                             ),
                             child: Row(
                               children: [
                                 ActivityIcon(
                                   iconKey: h.iconKey,
                                   size: 22,
-                                  color: AppPalette.accent,
+                                  color: BookpaperPalette.accent,
                                 ),
                                 const SizedBox(width: 14),
                                 Expanded(
@@ -140,7 +140,7 @@ class AwarenessView extends ConsumerWidget {
                                         style: const TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.bold,
-                                          color: AppPalette.text,
+                                          color: BookpaperPalette.text,
                                         ),
                                       ),
                                       const SizedBox(height: 4),
@@ -148,7 +148,7 @@ class AwarenessView extends ConsumerWidget {
                                         '$completedSessions sesi terpenuhi (30 hari terakhir)',
                                         style: const TextStyle(
                                           fontSize: 12,
-                                          color: AppPalette.textDim,
+                                          color: BookpaperPalette.textDim,
                                         ),
                                       ),
                                     ],
@@ -198,7 +198,7 @@ class AwarenessView extends ConsumerWidget {
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.2,
-                  color: AppPalette.textDim,
+                  color: BookpaperPalette.textDim,
                 ),
               ),
               const SizedBox(height: 10),
@@ -229,7 +229,7 @@ class AwarenessView extends ConsumerWidget {
                               'Semua kebiasaan berjalan dengan ritme yang stabil minggu ini. Pertahankan ketenanganmu.',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: AppPalette.text,
+                                color: BookpaperPalette.text,
                                 height: 1.4,
                               ),
                             ),
@@ -246,16 +246,16 @@ class AwarenessView extends ConsumerWidget {
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: AppPalette.card,
+                          color: BookpaperPalette.card,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppPalette.stroke),
+                          border: Border.all(color: BookpaperPalette.stroke),
                         ),
                         child: Row(
                           children: [
                             ActivityIcon(
                               iconKey: h.iconKey,
                               size: 20,
-                              color: AppPalette.accent,
+                              color: BookpaperPalette.accent,
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -267,7 +267,7 @@ class AwarenessView extends ConsumerWidget {
                                     style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.bold,
-                                      color: AppPalette.text,
+                                      color: BookpaperPalette.text,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
@@ -277,7 +277,7 @@ class AwarenessView extends ConsumerWidget {
                                         : 'Belum sering dilakukan. Apakah ini masih penting bagimu?',
                                     style: const TextStyle(
                                       fontSize: 11,
-                                      color: AppPalette.textDim,
+                                      color: BookpaperPalette.textDim,
                                     ),
                                   ),
                                 ],

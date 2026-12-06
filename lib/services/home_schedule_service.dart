@@ -1,5 +1,6 @@
 import '../core/time_math.dart';
 import '../data/store/focus_store.dart';
+import '../data/repositories/sync_outbox_repository.dart';
 import '../models/activity.dart';
 import '../models/habit.dart';
 
@@ -7,6 +8,7 @@ import '../models/habit.dart';
 class HomeScheduleService {
   HomeScheduleService(this.store);
   final FocusStore store;
+  final SyncOutboxRepository _outbox = SyncOutboxRepository();
 
   Future<List<Activity>> schedule({
     int? taskId,
@@ -90,6 +92,9 @@ class HomeScheduleService {
           a.groupId = group;
           await store.activitys.put(a);
         }
+        a.syncRevision = 1;
+        await store.activitys.put(a);
+        await _outbox.enqueueActivityInTransaction(store, a, baseRevision: 0);
         created.add(a);
       }
       if (current != null) {

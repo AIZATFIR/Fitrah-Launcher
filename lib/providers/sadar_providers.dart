@@ -6,10 +6,15 @@ import '../models/habit_entry.dart';
 import '../models/daily_reflection.dart';
 import '../models/timer_session.dart';
 import '../models/terminal_focus_session.dart';
+import '../services/firebase_sync_service.dart';
 import 'providers.dart';
 
 final sadarRepoProvider = Provider<SadarRepository>((ref) {
-  return SadarRepository.store(ref.watch(focusStoreProvider));
+  final sync = ref.watch(firebaseSyncServiceProvider);
+  return SadarRepository.store(
+    ref.watch(focusStoreProvider),
+    currentOwnerUid: () => sync.isAuthenticated ? sync.currentUser?.uid : null,
+  );
 });
 
 final habitsStreamProvider = StreamProvider<List<Habit>>((ref) {

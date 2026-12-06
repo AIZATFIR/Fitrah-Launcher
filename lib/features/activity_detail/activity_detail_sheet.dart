@@ -56,13 +56,14 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
   late DetailMode _mode;
   late TextEditingController _titleCtrl;
   late TextEditingController _descCtrl;
+  late TextEditingController _symbolCtrl;
 
   /// Span as absolute datetimes — may cross noon/midnight.
   late DateTime _startDt;
   late DateTime _endDt;
 
   late int _color;
-  late String _iconKey;
+  String? _iconKey;
   late String _recurrence;
   late int _importance;
   late bool _isLocked;
@@ -116,9 +117,12 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
     _startDt = toDateTime(a.date, a.ampmHalf, a.startMinute);
     _endDt = toDateTime(a.date, a.ampmHalf, a.endMinute);
     _color = a.colorValue;
-    _iconKey = (a.iconKey != null && a.iconKey!.isNotEmpty)
-        ? a.iconKey!
-        : 'target';
+    _iconKey = a.iconKey?.trim().isNotEmpty == true
+        ? a.iconKey!.trim()
+        : null;
+    _symbolCtrl = TextEditingController(
+      text: _availableIcons.contains(_iconKey) ? '' : _iconKey,
+    );
     _recurrence = a.recurrence;
     _importance = a.importance;
     _isLocked = a.isLocked;
@@ -170,7 +174,15 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
     _focusNode.dispose();
     _titleCtrl.dispose();
     _descCtrl.dispose();
+    _symbolCtrl.dispose();
     super.dispose();
+  }
+
+  void _setDuration(int minutes) {
+    final clampedMinutes = minutes.clamp(5, 180).toInt();
+    setState(() {
+      _endDt = _startDt.add(Duration(minutes: clampedMinutes));
+    });
   }
 
   void _handleKey(KeyEvent event) {
@@ -248,56 +260,31 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
             const SizedBox(height: 14),
 
             if (!readOnly) ...[
-              // ⚡ QUICK FOCUS PRESET BAR (LARGE BUTTONS & DYNAMIC CUSTOM MINUTES)
               Container(
-                margin: const EdgeInsets.only(bottom: 16),
+                margin: const EdgeInsets.only(bottom: 14),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppPalette.card.withValues(alpha: 0.9),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: AppPalette.accent.withValues(alpha: 0.4),
-                    width: 1.5,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppPalette.accent.withValues(alpha: 0.12),
-                      blurRadius: 10,
-                      spreadRadius: 1,
-                    ),
-                  ],
+                  color: AppPalette.card,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppPalette.stroke),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                    Row(
                       children: [
-                        const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.bolt_rounded,
-                              size: 18,
-                              color: AppPalette.accent,
+                        const Expanded(
+                          child: Text(
+                            'Durasi fokus',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: AppPalette.text,
                             ),
-                            SizedBox(width: 6),
-                            Text(
-                              'Durasi cepat',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: AppPalette.accent,
-                                letterSpacing: 0.8,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                        // Start From Now toggle button
-                        InkWell(
-                          onTap: () {
+                        TextButton.icon(
+                          onPressed: () {
                             SystemSound.play(SystemSoundType.click);
                             HapticFeedback.selectionClick();
                             setState(() {
@@ -311,222 +298,85 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                               );
                             });
                           },
-                          borderRadius: BorderRadius.circular(8),
-                          child: Container(
-                            constraints: const BoxConstraints(minHeight: 48),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppPalette.accent.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: AppPalette.accent.withValues(alpha: 0.5),
-                              ),
-                            ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.play_circle_fill_rounded,
-                                  size: 14,
-                                  color: AppPalette.accent,
-                                ),
-                                SizedBox(width: 4),
-                                Text(
-                                  'Sekarang',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppPalette.accent,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                          label: const Text('Mulai sekarang'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppPalette.accent,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            minimumSize: const Size(48, 48),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-
-                    // Large Preset Buttons (5m, 10m, 14m, 15m, 30m, 45m, 60m, 90m)
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [5, 10, 14, 15, 30, 45, 60, 90].map((mins) {
-                          final durMins = _endDt.difference(_startDt).inMinutes;
-                          final isSelected = durMins == mins;
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                onTap: () {
-                                  SystemSound.play(SystemSoundType.click);
-                                  HapticFeedback.mediumImpact();
-                                  setState(() {
-                                    final now = DateTime.now();
-                                    _startDt = now;
-                                    _endDt = now.add(Duration(minutes: mins));
-                                  });
-                                },
-                                borderRadius: BorderRadius.circular(12),
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 150),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? AppPalette.accent
-                                        : AppPalette.bg,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? AppPalette.accent
-                                          : AppPalette.stroke,
-                                      width: isSelected ? 2 : 1,
-                                    ),
-                                    boxShadow: isSelected
-                                        ? [
-                                            BoxShadow(
-                                              color: AppPalette.accent
-                                                  .withValues(alpha: 0.3),
-                                              blurRadius: 8,
-                                              spreadRadius: 1,
-                                            ),
-                                          ]
-                                        : null,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        '$mins mnt',
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w900,
-                                          color: isSelected
-                                              ? Colors.black
-                                              : AppPalette.text,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        mins == 14
-                                            ? 'Rinci 14 mnt'
-                                            : (mins <= 15
-                                                  ? 'Cepat'
-                                                  : 'Fokus mendalam'),
-                                        style: TextStyle(
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.bold,
-                                          color: isSelected
-                                              ? Colors.black87
-                                              : AppPalette.textDim,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Fine duration adjustment; the start/end fields below
-                    // already show the resulting time range.
+                    const SizedBox(height: 6),
                     Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [15, 25, 45, 60, 90].map((minutes) {
+                        final selected =
+                            _endDt.difference(_startDt).inMinutes == minutes;
+                        return ChoiceChip(
+                          label: Text('$minutes mnt'),
+                          selected: selected,
+                          onSelected: (_) {
+                            SystemSound.play(SystemSoundType.click);
+                            HapticFeedback.selectionClick();
+                            _setDuration(minutes);
+                          },
+                          labelStyle: TextStyle(
+                            color: selected ? Colors.black : AppPalette.text,
+                            fontWeight: selected
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
+                          selectedColor: AppPalette.accent,
+                          backgroundColor: AppPalette.bg,
+                          side: BorderSide(
+                            color: selected
+                                ? AppPalette.accent
+                                : AppPalette.stroke,
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
                       children: [
-                        const Text(
-                          'Durasi',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppPalette.textDim,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
                         IconButton(
-                          tooltip: 'Kurangi 1 menit',
-                          icon: const Icon(
-                            Icons.remove_circle_outline_rounded,
-                            size: 22,
-                            color: AppPalette.accent,
-                          ),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
-                          ),
-                          onPressed: () {
-                            SystemSound.play(SystemSoundType.click);
-                            HapticFeedback.selectionClick();
-                            final currentDur = _endDt
-                                .difference(_startDt)
-                                .inMinutes;
-                            if (currentDur > 1) {
-                              setState(() {
-                                _endDt = _startDt.add(
-                                  Duration(minutes: currentDur - 1),
-                                );
-                              });
-                            }
-                          },
+                          tooltip: 'Kurangi 5 menit',
+                          onPressed: _endDt.difference(_startDt).inMinutes <= 5
+                              ? null
+                              : () {
+                                  HapticFeedback.selectionClick();
+                                  _setDuration(
+                                    _endDt.difference(_startDt).inMinutes - 5,
+                                  );
+                                },
+                          icon: const Icon(Icons.remove_circle_outline_rounded),
                         ),
-                        Container(
-                          margin: EdgeInsets.zero,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppPalette.bg,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: AppPalette.accent.withValues(alpha: 0.6),
-                            ),
-                          ),
+                        Expanded(
                           child: Text(
-                            '${_endDt.difference(_startDt).inMinutes} Menit',
+                            '${_endDt.difference(_startDt).inMinutes} menit',
+                            textAlign: TextAlign.center,
                             style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: AppPalette.accent,
+                              color: AppPalette.text,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Tambah 1 menit',
-                          icon: const Icon(
-                            Icons.add_circle_outline_rounded,
-                            size: 22,
-                            color: AppPalette.accent,
-                          ),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
-                          ),
-                          onPressed: () {
-                            SystemSound.play(SystemSoundType.click);
-                            HapticFeedback.selectionClick();
-                            final currentDur = _endDt
-                                .difference(_startDt)
-                                .inMinutes;
-                            setState(() {
-                              _endDt = _startDt.add(
-                                Duration(minutes: currentDur + 1),
-                              );
-                            });
-                          },
+                          tooltip: 'Tambah 5 menit',
+                          onPressed:
+                              _endDt.difference(_startDt).inMinutes >= 180
+                              ? null
+                              : () {
+                                  HapticFeedback.selectionClick();
+                                  _setDuration(
+                                    _endDt.difference(_startDt).inMinutes + 5,
+                                  );
+                                },
+                          icon: const Icon(Icons.add_circle_outline_rounded),
                         ),
                       ],
                     ),
@@ -619,11 +469,55 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
             if (!readOnly) ...[
               const SizedBox(height: 12),
               const Text(
-                'Ikon kegiatan',
+                'Simbol atau emoji',
                 style: TextStyle(
                   color: AppPalette.textDim,
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                controller: _symbolCtrl,
+                textCapitalization: TextCapitalization.none,
+                textInputAction: TextInputAction.done,
+                onChanged: (value) {
+                  setState(() {
+                    _iconKey = value.trim().isEmpty ? null : value.trim();
+                  });
+                },
+                decoration: InputDecoration(
+                  hintText: 'Ketik atau tempel simbol apa saja',
+                  prefixIcon: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: ActivityIcon(
+                      iconKey: _symbolCtrl.text.trim().isEmpty
+                          ? _iconKey
+                          : _symbolCtrl.text.trim(),
+                      size: 22,
+                      color: AppPalette.text,
+                    ),
+                  ),
+                  suffixIcon: _iconKey == null
+                      ? null
+                      : IconButton(
+                          tooltip: 'Hapus simbol pilihan',
+                          onPressed: () {
+                            _symbolCtrl.clear();
+                            setState(() => _iconKey = null);
+                          },
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Pilihan cepat',
+                style: TextStyle(
+                  color: AppPalette.textDim,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
               const SizedBox(height: 6),
@@ -636,6 +530,7 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                       onTap: () {
                         SystemSound.play(SystemSoundType.click);
                         HapticFeedback.selectionClick();
+                        _symbolCtrl.clear();
                         setState(() => _iconKey = iconKey);
                       },
                       child: Container(

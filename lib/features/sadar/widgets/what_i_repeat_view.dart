@@ -32,9 +32,9 @@ class WhatIRepeatView extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: AppPalette.card,
+                  color: BookpaperPalette.card,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppPalette.stroke),
+                  border: Border.all(color: BookpaperPalette.stroke),
                 ),
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,7 +43,7 @@ class WhatIRepeatView extends ConsumerWidget {
                       children: [
                         Icon(
                           Icons.repeat_rounded,
-                          color: AppPalette.accent,
+                          color: BookpaperPalette.accent,
                           size: 22,
                         ),
                         SizedBox(width: 8),
@@ -53,7 +53,7 @@ class WhatIRepeatView extends ConsumerWidget {
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 2.0,
-                            color: AppPalette.accent,
+                            color: BookpaperPalette.accent,
                           ),
                         ),
                       ],
@@ -65,7 +65,7 @@ class WhatIRepeatView extends ConsumerWidget {
                         fontSize: 14,
                         fontStyle: FontStyle.italic,
                         fontWeight: FontWeight.w600,
-                        color: AppPalette.text,
+                        color: BookpaperPalette.text,
                       ),
                     ),
                     SizedBox(height: 4),
@@ -73,7 +73,7 @@ class WhatIRepeatView extends ConsumerWidget {
                       'Satu sesi tampak kecil. Ratusan sesi yang diulang menjadi pola hidupmu yang sesungguhnya.',
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppPalette.textDim,
+                        color: BookpaperPalette.textDim,
                         height: 1.4,
                       ),
                     ),
@@ -89,7 +89,7 @@ class WhatIRepeatView extends ConsumerWidget {
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.5,
-                  color: AppPalette.textDim,
+                  color: BookpaperPalette.textDim,
                 ),
               ),
               const SizedBox(height: 14),
@@ -99,7 +99,7 @@ class WhatIRepeatView extends ConsumerWidget {
                   if (stats.isEmpty) {
                     return const Text(
                       'Belum ada repetisi yang tercatat.',
-                      style: TextStyle(color: AppPalette.textDim),
+                      style: TextStyle(color: BookpaperPalette.textDim),
                     );
                   }
 
@@ -121,9 +121,9 @@ class WhatIRepeatView extends ConsumerWidget {
                         margin: const EdgeInsets.only(bottom: 14),
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: AppPalette.card,
+                          color: BookpaperPalette.card,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppPalette.stroke),
+                          border: Border.all(color: BookpaperPalette.stroke),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,7 +133,7 @@ class WhatIRepeatView extends ConsumerWidget {
                                 ActivityIcon(
                                   iconKey: habit.iconKey,
                                   size: 18,
-                                  color: AppPalette.accent,
+                                  color: BookpaperPalette.accent,
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -142,7 +142,7 @@ class WhatIRepeatView extends ConsumerWidget {
                                     style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.bold,
-                                      color: AppPalette.text,
+                                      color: BookpaperPalette.text,
                                     ),
                                   ),
                                 ),
@@ -160,7 +160,7 @@ class WhatIRepeatView extends ConsumerWidget {
                                     '(${_formatDuration(stat.totalMinutes)})',
                                     style: const TextStyle(
                                       fontSize: 11,
-                                      color: AppPalette.textDim,
+                                      color: BookpaperPalette.textDim,
                                     ),
                                   ),
                                 ],
@@ -172,7 +172,7 @@ class WhatIRepeatView extends ConsumerWidget {
                               child: LinearProgressIndicator(
                                 value: ratio,
                                 minHeight: 8,
-                                backgroundColor: AppPalette.bg,
+                                backgroundColor: BookpaperPalette.bg,
                                 valueColor: AlwaysStoppedAnimation(habitColor),
                               ),
                             ),

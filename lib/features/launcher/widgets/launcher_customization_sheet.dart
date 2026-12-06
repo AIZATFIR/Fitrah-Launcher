@@ -65,10 +65,10 @@ class _LauncherCustomizationSheetState
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppPalette.card,
+      backgroundColor: BookpaperPalette.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        side: BorderSide(color: AppPalette.stroke),
+        side: BorderSide(color: BookpaperPalette.stroke),
       ),
       builder: (ctx) => Consumer(
         builder: (context, ref, child) {
@@ -86,7 +86,7 @@ class _LauncherCustomizationSheetState
                     height: 4,
                     margin: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
-                      color: AppPalette.stroke,
+                      color: BookpaperPalette.stroke,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -97,23 +97,23 @@ class _LauncherCustomizationSheetState
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: AppPalette.text,
+                        color: BookpaperPalette.text,
                       ),
                     ),
                   ),
-                  const Divider(color: AppPalette.stroke, height: 1),
+                  const Divider(color: BookpaperPalette.stroke, height: 1),
                   Expanded(
                     child: appsAsync.when(
                       skipLoadingOnRefresh: false,
                       data: (apps) {
                         if (apps.isEmpty) {
-                          return const Center(child: Text('Tidak ada aplikasi terpasang yang dapat dibuka.', style: TextStyle(color: Colors.white70)));
+                          return const Center(child: Text('Tidak ada aplikasi terpasang yang dapat dibuka.', style: TextStyle(color: BookpaperPalette.textDim)));
                         }
                         return ListView.separated(
                           controller: scrollCtrl,
                           itemCount: apps.length,
                           separatorBuilder: (_, __) =>
-                              const Divider(color: AppPalette.stroke, height: 1),
+                              const Divider(color: BookpaperPalette.stroke, height: 1),
                           itemBuilder: (context, i) {
                             final app = apps[i];
                             final isSelected = app.packageName == currentPkg;
@@ -122,16 +122,16 @@ class _LauncherCustomizationSheetState
                                 width: 34,
                                 height: 34,
                                 decoration: BoxDecoration(
-                                  color: AppPalette.bg,
+                                  color: BookpaperPalette.bg,
                                   borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: AppPalette.stroke),
+                                  border: Border.all(color: BookpaperPalette.stroke),
                                 ),
                                 child: Center(
                                   child: Text(
                                     app.appName.isNotEmpty ? app.appName[0].toUpperCase() : '?',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
-                                      color: AppPalette.accent,
+                                      color: BookpaperPalette.accent,
                                     ),
                                   ),
                                 ),
@@ -141,17 +141,17 @@ class _LauncherCustomizationSheetState
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                  color: isSelected ? AppPalette.accent : AppPalette.text,
+                                  color: isSelected ? BookpaperPalette.accent : BookpaperPalette.text,
                                 ),
                               ),
                               subtitle: Text(
                                 app.packageName,
-                                style: const TextStyle(fontSize: 10, color: AppPalette.textDim),
+                                style: const TextStyle(fontSize: 10, color: BookpaperPalette.textDim),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               trailing: isSelected
-                                  ? const Icon(Icons.check_circle_rounded, color: AppPalette.accent, size: 18)
+                                  ? const Icon(Icons.check_circle_rounded, color: BookpaperPalette.accent, size: 18)
                                   : null,
                               onTap: () {
                                 HapticFeedback.lightImpact();
@@ -184,9 +184,9 @@ class _LauncherCustomizationSheetState
 
     return Container(
       decoration: const BoxDecoration(
-        color: AppPalette.card,
+        color: BookpaperPalette.card,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border(top: BorderSide(color: AppPalette.stroke, width: 1.5)),
+        border: Border(top: BorderSide(color: BookpaperPalette.stroke, width: 1.5)),
       ),
       child: SafeArea(
         child: SingleChildScrollView(
@@ -201,7 +201,7 @@ class _LauncherCustomizationSheetState
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 20),
                   decoration: BoxDecoration(
-                    color: AppPalette.stroke,
+                    color: BookpaperPalette.stroke,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -210,7 +210,7 @@ class _LauncherCustomizationSheetState
               // Title
               Row(
                 children: [
-                  const Icon(Icons.tune_rounded, color: AppPalette.accent, size: 22),
+                  const Icon(Icons.tune_rounded, color: BookpaperPalette.accent, size: 22),
                   const SizedBox(width: 10),
                   const Expanded(child: Text(
                     'PENGATURAN FITRAH LAUNCHER',
@@ -218,11 +218,11 @@ class _LauncherCustomizationSheetState
                       fontSize: 14,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 1.5,
-                      color: AppPalette.text,
+                      color: BookpaperPalette.text,
                     ),
                   )),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: AppPalette.textDim, size: 20),
+                    icon: const Icon(Icons.close_rounded, color: BookpaperPalette.textDim, size: 20),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -233,35 +233,35 @@ class _LauncherCustomizationSheetState
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppPalette.bg,
+                  color: BookpaperPalette.bg,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppPalette.accent.withValues(alpha: 0.3)),
+                  border: Border.all(color: BookpaperPalette.accent.withValues(alpha: 0.3)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Row(
                       children: [
-                        Icon(Icons.home_filled, size: 18, color: AppPalette.accent),
+                        Icon(Icons.home_filled, size: 18, color: BookpaperPalette.accent),
                         SizedBox(width: 8),
                         Expanded(child: Text(
                           'Aplikasi Beranda Utama',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppPalette.text),
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: BookpaperPalette.text),
                         )),
                       ],
                     ),
                     const SizedBox(height: 6),
                     const Text(
                       'Jadikan Fitrah Launcher sebagai launcher default HP Android agar aktif setiap menekan tombol Home.',
-                      style: TextStyle(fontSize: 12, color: AppPalette.textDim, height: 1.3),
+                      style: TextStyle(fontSize: 12, color: BookpaperPalette.textDim, height: 1.3),
                     ),
                     const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppPalette.accent,
-                          foregroundColor: const Color(0xFF0F0F1A),
+                          backgroundColor: BookpaperPalette.accent,
+                          foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
@@ -289,7 +289,7 @@ class _LauncherCustomizationSheetState
                   fontSize: 11,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.5,
-                  color: AppPalette.textDim,
+                  color: BookpaperPalette.textDim,
                 ),
               ),
               const SizedBox(height: 12),
@@ -319,13 +319,13 @@ class _LauncherCustomizationSheetState
                           color: color,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: isSelected ? AppPalette.accent : AppPalette.stroke,
+                            color: isSelected ? BookpaperPalette.accent : BookpaperPalette.stroke,
                             width: isSelected ? 2 : 1,
                           ),
                           boxShadow: isSelected
                               ? [
                                   BoxShadow(
-                                    color: AppPalette.accent.withValues(alpha: 0.25),
+                                    color: BookpaperPalette.accent.withValues(alpha: 0.25),
                                     blurRadius: 8,
                                     spreadRadius: 1,
                                   )
@@ -336,15 +336,15 @@ class _LauncherCustomizationSheetState
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             if (isSelected)
-                              const Icon(Icons.check_circle_rounded, color: AppPalette.accent, size: 20)
+                              const Icon(Icons.check_circle_rounded, color: BookpaperPalette.accent, size: 20)
                             else
                               Container(
                                 width: 14,
                                 height: 14,
                                 decoration: BoxDecoration(
-                                  color: Colors.white24,
+                                  color: BookpaperPalette.stroke,
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white30),
+                                  border: Border.all(color: BookpaperPalette.stroke),
                                 ),
                               ),
                             const SizedBox(height: 8),
@@ -353,7 +353,7 @@ class _LauncherCustomizationSheetState
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                color: isSelected ? AppPalette.accent : AppPalette.text,
+                                color: isSelected ? BookpaperPalette.accent : BookpaperPalette.text,
                               ),
                               textAlign: TextAlign.center,
                               maxLines: 2,
@@ -373,22 +373,22 @@ class _LauncherCustomizationSheetState
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: AppPalette.bg,
+                  color: BookpaperPalette.bg,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: settings.wallpaperType == 'custom_image'
-                        ? AppPalette.accent
-                        : AppPalette.stroke,
+                        ? BookpaperPalette.accent
+                        : BookpaperPalette.stroke,
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.image_outlined, size: 18, color: AppPalette.accent),
+                    const Icon(Icons.image_outlined, size: 18, color: BookpaperPalette.accent),
                     const SizedBox(width: 10),
                     const Expanded(
                       child: Text(
                         'Wallpaper Gambar Kustom',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppPalette.text),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: BookpaperPalette.text),
                       ),
                     ),
                     Flexible(child: TextButton(
@@ -397,7 +397,7 @@ class _LauncherCustomizationSheetState
                       },
                       child: Text(
                         settings.wallpaperType == 'custom_image' ? 'Ubah URL / Gambar' : 'Pilih Gambar',
-                        style: const TextStyle(fontSize: 12, color: AppPalette.accent, fontWeight: FontWeight.bold),
+                        style: const TextStyle(fontSize: 12, color: BookpaperPalette.accent, fontWeight: FontWeight.bold),
                       ),
                     )),
                   ],
@@ -411,20 +411,20 @@ class _LauncherCustomizationSheetState
                 children: [
                   const Expanded(child: Text(
                     'Kegelapan Wallpaper (Dimming)',
-                    style: TextStyle(fontSize: 12, color: AppPalette.textDim),
+                    style: TextStyle(fontSize: 12, color: BookpaperPalette.textDim),
                   )),
                   Text(
                     '${(settings.wallpaperDimming * 100).round()}%',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppPalette.accent),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: BookpaperPalette.accent),
                   ),
                 ],
               ),
               SliderTheme(
                 data: SliderTheme.of(context).copyWith(
-                  activeTrackColor: AppPalette.accent,
-                  inactiveTrackColor: AppPalette.stroke,
-                  thumbColor: AppPalette.accent,
-                  overlayColor: AppPalette.accent.withValues(alpha: 0.2),
+                  activeTrackColor: BookpaperPalette.accent,
+                  inactiveTrackColor: BookpaperPalette.stroke,
+                  thumbColor: BookpaperPalette.accent,
+                  overlayColor: BookpaperPalette.accent.withValues(alpha: 0.2),
                 ),
                 child: Slider(
                   value: settings.wallpaperDimming,
@@ -438,20 +438,20 @@ class _LauncherCustomizationSheetState
                 children: [
                   const Expanded(child: Text(
                     'Efek Blur Wallpaper',
-                    style: TextStyle(fontSize: 12, color: AppPalette.textDim),
+                    style: TextStyle(fontSize: 12, color: BookpaperPalette.textDim),
                   )),
                   Text(
                     '${settings.wallpaperBlur.round()}px',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppPalette.accent),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: BookpaperPalette.accent),
                   ),
                 ],
               ),
               SliderTheme(
                 data: SliderTheme.of(context).copyWith(
-                  activeTrackColor: AppPalette.accent,
-                  inactiveTrackColor: AppPalette.stroke,
-                  thumbColor: AppPalette.accent,
-                  overlayColor: AppPalette.accent.withValues(alpha: 0.2),
+                  activeTrackColor: BookpaperPalette.accent,
+                  inactiveTrackColor: BookpaperPalette.stroke,
+                  thumbColor: BookpaperPalette.accent,
+                  overlayColor: BookpaperPalette.accent.withValues(alpha: 0.2),
                 ),
                 child: Slider(
                   value: settings.wallpaperBlur,
@@ -470,7 +470,7 @@ class _LauncherCustomizationSheetState
                   fontSize: 11,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.5,
-                  color: AppPalette.textDim,
+                  color: BookpaperPalette.textDim,
                 ),
               ),
               const SizedBox(height: 10),
@@ -491,22 +491,22 @@ class _LauncherCustomizationSheetState
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
                           decoration: BoxDecoration(
-                            color: AppPalette.bg,
+                            color: BookpaperPalette.bg,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppPalette.stroke),
+                            border: Border.all(color: BookpaperPalette.stroke),
                           ),
                           child: Column(
                             children: [
                               Text(
                                 'Slot ${index + 1}',
-                                style: const TextStyle(fontSize: 9, color: AppPalette.textDim),
+                                style: const TextStyle(fontSize: 9, color: BookpaperPalette.textDim),
                               ),
                               const SizedBox(height: 4),
-                              Icon(_getSlotIcon(pkg, index), size: 20, color: AppPalette.accent),
+                              Icon(_getSlotIcon(pkg, index), size: 20, color: BookpaperPalette.accent),
                               const SizedBox(height: 4),
                               Text(
                                 slotLabel,
-                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppPalette.text),
+                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: BookpaperPalette.text),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -528,7 +528,7 @@ class _LauncherCustomizationSheetState
                   fontSize: 11,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.5,
-                  color: AppPalette.textDim,
+                  color: BookpaperPalette.textDim,
                 ),
               ),
               const SizedBox(height: 8),
@@ -538,16 +538,16 @@ class _LauncherCustomizationSheetState
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppPalette.bg,
+                  color: BookpaperPalette.bg,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppPalette.stroke),
+                  border: Border.all(color: BookpaperPalette.stroke),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
                       'Tampilan Widget Utama Beranda:',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppPalette.textDim),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: BookpaperPalette.textDim),
                     ),
                     const SizedBox(height: 10),
                     Row(
@@ -560,13 +560,13 @@ class _LauncherCustomizationSheetState
                               padding: const EdgeInsets.symmetric(vertical: 9),
                               decoration: BoxDecoration(
                                 color: settings.widgetDisplayMode != 'focus_clock'
-                                    ? AppPalette.accent.withValues(alpha: 0.15)
+                                    ? BookpaperPalette.accent.withValues(alpha: 0.15)
                                     : Colors.transparent,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
                                   color: settings.widgetDisplayMode != 'focus_clock'
-                                      ? AppPalette.accent
-                                      : AppPalette.stroke,
+                                      ? BookpaperPalette.accent
+                                      : BookpaperPalette.stroke,
                                 ),
                               ),
                               child: Center(
@@ -578,8 +578,8 @@ class _LauncherCustomizationSheetState
                                         ? FontWeight.bold
                                         : FontWeight.normal,
                                     color: settings.widgetDisplayMode != 'focus_clock'
-                                        ? AppPalette.accent
-                                        : AppPalette.textDim,
+                                        ? BookpaperPalette.accent
+                                        : BookpaperPalette.textDim,
                                   ),
                                 ),
                               ),
@@ -595,13 +595,13 @@ class _LauncherCustomizationSheetState
                               padding: const EdgeInsets.symmetric(vertical: 9),
                               decoration: BoxDecoration(
                                 color: settings.widgetDisplayMode == 'focus_clock'
-                                    ? AppPalette.accent.withValues(alpha: 0.15)
+                                    ? BookpaperPalette.accent.withValues(alpha: 0.15)
                                     : Colors.transparent,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
                                   color: settings.widgetDisplayMode == 'focus_clock'
-                                      ? AppPalette.accent
-                                      : AppPalette.stroke,
+                                      ? BookpaperPalette.accent
+                                      : BookpaperPalette.stroke,
                                 ),
                               ),
                               child: Center(
@@ -613,8 +613,8 @@ class _LauncherCustomizationSheetState
                                         ? FontWeight.bold
                                         : FontWeight.normal,
                                     color: settings.widgetDisplayMode == 'focus_clock'
-                                        ? AppPalette.accent
-                                        : AppPalette.textDim,
+                                        ? BookpaperPalette.accent
+                                        : BookpaperPalette.textDim,
                                   ),
                                 ),
                               ),
@@ -629,36 +629,36 @@ class _LauncherCustomizationSheetState
 
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                activeColor: AppPalette.accent,
-                title: const Text('Format Jam 24 Jam', style: TextStyle(fontSize: 13, color: AppPalette.text)),
+                activeColor: BookpaperPalette.accent,
+                title: const Text('Format Jam 24 Jam', style: TextStyle(fontSize: 13, color: BookpaperPalette.text)),
                 value: settings.is24h,
                 onChanged: (val) => notifier.setClockFormat(is24h: val),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                activeColor: AppPalette.accent,
-                title: const Text('Tampilkan Detik', style: TextStyle(fontSize: 13, color: AppPalette.text)),
+                activeColor: BookpaperPalette.accent,
+                title: const Text('Tampilkan Detik', style: TextStyle(fontSize: 13, color: BookpaperPalette.text)),
                 value: settings.showSeconds,
                 onChanged: (val) => notifier.setClockFormat(showSeconds: val),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                activeColor: AppPalette.accent,
-                title: const Text('Kartu Event Sedang Berlangsung', style: TextStyle(fontSize: 13, color: AppPalette.text)),
+                activeColor: BookpaperPalette.accent,
+                title: const Text('Kartu Event Sedang Berlangsung', style: TextStyle(fontSize: 13, color: BookpaperPalette.text)),
                 value: settings.showHeroEvent,
                 onChanged: (val) => notifier.toggleWidget(showHero: val),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                activeColor: AppPalette.accent,
-                title: const Text('Daftar Agenda Focus Clock Hari Ini', style: TextStyle(fontSize: 13, color: AppPalette.text)),
+                activeColor: BookpaperPalette.accent,
+                title: const Text('Daftar Agenda Focus Clock Hari Ini', style: TextStyle(fontSize: 13, color: BookpaperPalette.text)),
                 value: settings.showAgendaWidget,
                 onChanged: (val) => notifier.toggleWidget(showAgenda: val),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                activeColor: AppPalette.accent,
-                title: const Text('Daftar Kebiasaan Fitrah / Sadar', style: TextStyle(fontSize: 13, color: AppPalette.text)),
+                activeColor: BookpaperPalette.accent,
+                title: const Text('Daftar Kebiasaan Fitrah / Sadar', style: TextStyle(fontSize: 13, color: BookpaperPalette.text)),
                 value: settings.showHabitsWidget,
                 onChanged: (val) => notifier.toggleWidget(showHabits: val),
               ),
@@ -673,16 +673,16 @@ class _LauncherCustomizationSheetState
                   fontSize: 11,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.5,
-                  color: AppPalette.textDim,
+                  color: BookpaperPalette.textDim,
                 ),
               ),
               const SizedBox(height: 8),
 
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                activeColor: AppPalette.accent,
-                title: const Text('Tampilkan Waktu Sholat di Garis Waktu', style: TextStyle(fontSize: 13, color: AppPalette.text)),
-                subtitle: const Text('Menyelaraskan kegiatan harian dengan waktu sholat 5 waktu', style: TextStyle(fontSize: 11, color: AppPalette.textDim)),
+                activeColor: BookpaperPalette.accent,
+                title: const Text('Tampilkan Waktu Sholat di Garis Waktu', style: TextStyle(fontSize: 13, color: BookpaperPalette.text)),
+                subtitle: const Text('Menyelaraskan kegiatan harian dengan waktu sholat 5 waktu', style: TextStyle(fontSize: 11, color: BookpaperPalette.textDim)),
                 value: settings.showPrayerTimes,
                 onChanged: (val) => notifier.togglePrayerTimes(val),
               ),
@@ -690,7 +690,7 @@ class _LauncherCustomizationSheetState
                 const SizedBox(height: 8),
                 const Text(
                   'Nilai awal hanya contoh, bukan hasil lokasi otomatis. Cocokkan dengan sumber waktu di wilayahmu:',
-                  style: TextStyle(fontSize: 11, color: AppPalette.textDim),
+                  style: TextStyle(fontSize: 11, color: BookpaperPalette.textDim),
                 ),
                 const SizedBox(height: 10),
                 Wrap(
@@ -708,14 +708,14 @@ class _LauncherCustomizationSheetState
                 const SizedBox(height: 8),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  activeColor: AppPalette.accent,
+                  activeColor: BookpaperPalette.accent,
                   title: const Text(
                     'Saya sudah mencocokkan semua waktu ini',
-                    style: TextStyle(fontSize: 13, color: AppPalette.text),
+                    style: TextStyle(fontSize: 13, color: BookpaperPalette.text),
                   ),
                   subtitle: const Text(
                     'Waktu salat akan tampil setelah kamu mengonfirmasi.',
-                    style: TextStyle(fontSize: 11, color: AppPalette.textDim),
+                    style: TextStyle(fontSize: 11, color: BookpaperPalette.textDim),
                   ),
                   value: settings.prayerTimesVerified,
                   onChanged: notifier.setPrayerTimesVerified,
@@ -736,33 +736,33 @@ class _LauncherCustomizationSheetState
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppPalette.card,
+        backgroundColor: BookpaperPalette.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppPalette.stroke),
+          side: const BorderSide(color: BookpaperPalette.stroke),
         ),
         title: const Text(
           'URL Wallpaper Gambar',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppPalette.text),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: BookpaperPalette.text),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
               'Masukkan URL gambar atau path wallpaper yang ingin dijadikan latar belakang:',
-              style: TextStyle(fontSize: 12, color: AppPalette.textDim),
+              style: TextStyle(fontSize: 12, color: BookpaperPalette.textDim),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _urlCtrl,
-              style: const TextStyle(fontSize: 13, color: AppPalette.text),
+              style: const TextStyle(fontSize: 13, color: BookpaperPalette.text),
               decoration: InputDecoration(
-                hintStyle: const TextStyle(color: AppPalette.textDim),
+                hintStyle: const TextStyle(color: BookpaperPalette.textDim),
                 filled: true,
-                fillColor: AppPalette.bg,
+                fillColor: BookpaperPalette.bg,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppPalette.stroke),
+                  borderSide: const BorderSide(color: BookpaperPalette.stroke),
                 ),
               ),
             ),
@@ -771,10 +771,10 @@ class _LauncherCustomizationSheetState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Batal', style: TextStyle(color: AppPalette.textDim)),
+            child: const Text('Batal', style: TextStyle(color: BookpaperPalette.textDim)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppPalette.accent),
+            style: ElevatedButton.styleFrom(backgroundColor: BookpaperPalette.accent),
             onPressed: () {
               final url = _urlCtrl.text.trim();
               if (url.isNotEmpty) {
@@ -813,9 +813,9 @@ class _LauncherCustomizationSheetState
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: AppPalette.bg,
+          color: BookpaperPalette.bg,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppPalette.stroke),
+          border: Border.all(color: BookpaperPalette.stroke),
         ),
         child: Wrap(
           spacing: 8,
@@ -824,17 +824,17 @@ class _LauncherCustomizationSheetState
           children: [
             Text(
               name,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppPalette.text),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: BookpaperPalette.text),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: AppPalette.accent.withValues(alpha: 0.15),
+                color: BookpaperPalette.accent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
                 time,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppPalette.accent),
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: BookpaperPalette.accent),
               ),
             ),
           ],
@@ -855,12 +855,7 @@ class _LauncherCustomizationSheetState
       initialTime: initialTime,
       builder: (context, child) {
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: AppPalette.accent,
-              surface: AppPalette.card,
-            ),
-          ),
+          data: buildBookpaperTheme(),
           child: child!,
         );
       },

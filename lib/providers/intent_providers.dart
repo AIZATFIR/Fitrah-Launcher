@@ -1,18 +1,45 @@
 import 'dart:async';
 import 'package:flutter/widgets.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../models/activity.dart';
 import '../models/habit.dart';
 import '../models/task.dart';
 import '../models/habit_entry.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/repositories/intent_repository.dart';
+import '../data/repositories/sync_outbox_repository.dart';
 import '../domain/focus_intent.dart';
 import '../features/launcher/providers/launcher_settings_provider.dart';
+import '../services/firebase_sync_service.dart';
+import '../services/goal_sync_coordinator.dart';
 import 'providers.dart';
 
-final intentRepositoryProvider = Provider<IntentRepository>(
-  (ref) => IntentRepository(ref.watch(focusStoreProvider)),
-);
+final intentRepositoryProvider = Provider<IntentRepository>((ref) {
+  return IntentRepository(
+    ref.watch(focusStoreProvider),
+    currentOwnerUid: () {
+      // Local goal editing must remain available in tests, offline builds,
+      // and before Firebase initialization.
+      try {
+        final user = FirebaseAuth.instance.currentUser;
+        return user == null || user.isAnonymous ? null : user.uid;
+      } on Object {
+        return null;
+      }
+    },
+  );
+});
+
+final goalSyncCoordinatorProvider = Provider<GoalSyncCoordinator>((ref) {
+  final store = ref.watch(focusStoreProvider);
+  if (store == null) throw StateError('Penyimpanan lokal tidak tersedia.');
+  return GoalSyncCoordinator(
+    service: ref.watch(firebaseSyncServiceProvider),
+    store: store,
+    intents: ref.watch(intentRepositoryProvider),
+    outbox: SyncOutboxRepository(),
+  );
+});
 final intentInitializationProvider = FutureProvider<void>((ref) async {
   final store = ref.watch(focusStoreProvider);
   if (store == null || !store.isDurable) {

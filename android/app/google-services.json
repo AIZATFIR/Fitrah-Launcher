@@ -1,0 +1,121 @@
+{
+  "project_info": {
+    "project_number": "607666586504",
+    "project_id": "rync432",
+    "storage_bucket": "rync432.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:607666586504:android:e52eda610a3601fb58303d",
+        "android_client_info": {
+          "package_name": "com.aizatfir.fitrah_launcher"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "607666586504-nlo9gvlp3jmne0k2ktlegncq49eidj2i.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aizatfir.fitrah_launcher",
+            "certificate_hash": "61843168ba2c6aa8499180e7bae832f72075320e"
+          }
+        },
+        {
+          "client_id": "607666586504-2somn7b2p1mrfbflls09st7ovh1hi9r8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBwl3JlTDzbdCEpHlBM-jb6_k1KZ7SO1tY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "607666586504-2somn7b2p1mrfbflls09st7ovh1hi9r8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:607666586504:android:e1b67edc1c08371558303d",
+        "android_client_info": {
+          "package_name": "com.aizatfir.focus_clock"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "607666586504-s5acpv89b341iu8500aapcalcp00ulpi.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aizatfir.focus_clock",
+            "certificate_hash": "61843168ba2c6aa8499180e7bae832f72075320e"
+          }
+        },
+        {
+          "client_id": "607666586504-2somn7b2p1mrfbflls09st7ovh1hi9r8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBwl3JlTDzbdCEpHlBM-jb6_k1KZ7SO1tY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "607666586504-2somn7b2p1mrfbflls09st7ovh1hi9r8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:607666586504:android:6c69928bc956b3b258303d",
+        "android_client_info": {
+          "package_name": "com.aizatfir.sadar"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "607666586504-10al4dnn8lbroatusnhlkr44cuif1uaj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aizatfir.sadar",
+            "certificate_hash": "61843168ba2c6aa8499180e7bae832f72075320e"
+          }
+        },
+        {
+          "client_id": "607666586504-2somn7b2p1mrfbflls09st7ovh1hi9r8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBwl3JlTDzbdCEpHlBM-jb6_k1KZ7SO1tY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "607666586504-2somn7b2p1mrfbflls09st7ovh1hi9r8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

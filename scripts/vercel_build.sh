@@ -24,4 +24,10 @@ for ((i = 0; i < ${#args[@]}; i++)); do
 done
 
 flutter build web --release --pwa-strategy=offline-first --no-wasm-dry-run "$@"
+app_variant="${APP_VARIANT:-fitrah}"
+if [[ "$app_variant" == "fitrah" ]]; then
+  cp version.json "$bundle_dir/version.json"
+else
+  python3 scripts/prepare_web_variant.py "$app_variant" "$bundle_dir"
+fi
 bash scripts/verify_web_bundle.sh "$bundle_dir"

@@ -2,6 +2,7 @@ import 'package:uuid/uuid.dart';
 
 import '../core/time_math.dart';
 import '../data/store/focus_store.dart';
+import '../data/repositories/sync_outbox_repository.dart';
 import '../domain/focus_intent.dart';
 import '../domain/goal_plan_proposal.dart';
 import '../models/activity.dart';
@@ -32,6 +33,7 @@ class GoalPlanApplicationService {
   GoalPlanApplicationService(this.store, {DateTime Function()? now})
     : now = now ?? DateTime.now;
   final FocusStore store;
+  final SyncOutboxRepository _syncOutbox = SyncOutboxRepository();
   final DateTime Function() now;
 
   Future<List<String>> previewConflicts(
@@ -167,7 +169,15 @@ class GoalPlanApplicationService {
         ..preferredTime = _formatMinute(proposal.blocks.first.startMinute)
         ..colorValue = 0xffd8bd74
         ..createdAt = storedHabit?.createdAt ?? currentTime;
+      final baseHabitRevision = habit.syncRevision;
+      habit.syncRevision = baseHabitRevision + 1;
+      habit.updatedAt = currentTime;
       final habitId = await store.habits.put(habit);
+      await _syncOutbox.enqueueHabitInTransaction(
+        store,
+        habit,
+        baseRevision: baseHabitRevision,
+      );
       final source =
           state.sources
               .where(
@@ -201,9 +211,22 @@ class GoalPlanApplicationService {
             terminalActivityIds.contains(id)) {
           old.recurrence = 'none';
           old.updatedAt = currentTime;
+          final baseRevision = old.syncRevision;
+          old.syncRevision = baseRevision + 1;
           await store.activitys.put(old);
+          await _syncOutbox.enqueueActivityInTransaction(
+            store,
+            old,
+            baseRevision: baseRevision,
+          );
           retainedEvidence.add(old);
         } else {
+          await _syncOutbox.enqueueActivityInTransaction(
+            store,
+            old,
+            baseRevision: old.syncRevision,
+            tombstone: true,
+          );
           await store.activitys.delete(id);
         }
       }
@@ -249,6 +272,13 @@ class GoalPlanApplicationService {
             activity.groupId = groupId;
             await store.activitys.put(activity);
           }
+          activity.syncRevision = 1;
+          await store.activitys.put(activity);
+          await _syncOutbox.enqueueActivityInTransaction(
+            store,
+            activity,
+            baseRevision: 0,
+          );
           activities.add(activity);
         }
       }

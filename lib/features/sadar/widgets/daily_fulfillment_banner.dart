@@ -32,9 +32,9 @@ class DailyFulfillmentBanner extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
-        color: AppPalette.card,
+        color: BookpaperPalette.card,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppPalette.stroke),
+        border: Border.all(color: BookpaperPalette.stroke),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,7 +52,7 @@ class DailyFulfillmentBanner extends ConsumerWidget {
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: AppPalette.text,
+                          color: BookpaperPalette.text,
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -64,10 +64,10 @@ class DailyFulfillmentBanner extends ConsumerWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: AppPalette.accent.withValues(alpha: 0.15),
+                            color: BookpaperPalette.accent.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: AppPalette.accent.withValues(alpha: 0.5),
+                              color: BookpaperPalette.accent.withValues(alpha: 0.5),
                             ),
                           ),
                           child: const Text(
@@ -75,7 +75,7 @@ class DailyFulfillmentBanner extends ConsumerWidget {
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w900,
-                              color: AppPalette.accent,
+                              color: BookpaperPalette.accent,
                               letterSpacing: 1.0,
                             ),
                           ),
@@ -89,7 +89,7 @@ class DailyFulfillmentBanner extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontStyle: FontStyle.italic,
-                      color: AppPalette.textDim,
+                      color: BookpaperPalette.textDim,
                     ),
                   ),
                 ],
@@ -99,17 +99,17 @@ class DailyFulfillmentBanner extends ConsumerWidget {
               IconButton.filledTonal(
                 style: IconButton.styleFrom(
                   backgroundColor: isShowingAwareness
-                      ? AppPalette.accent.withValues(alpha: 0.25)
-                      : AppPalette.bg,
+                      ? BookpaperPalette.accent.withValues(alpha: 0.25)
+                      : BookpaperPalette.bg,
                   foregroundColor: isShowingAwareness
-                      ? AppPalette.accent
-                      : AppPalette.textDim,
+                      ? BookpaperPalette.accent
+                      : BookpaperPalette.textDim,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                     side: BorderSide(
                       color: isShowingAwareness
-                          ? AppPalette.accent
-                          : AppPalette.stroke,
+                          ? BookpaperPalette.accent
+                          : BookpaperPalette.stroke,
                     ),
                   ),
                 ),
@@ -149,7 +149,7 @@ class DailyFulfillmentBanner extends ConsumerWidget {
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppPalette.text,
+                          color: BookpaperPalette.text,
                         ),
                       ),
                       Text(
@@ -163,7 +163,7 @@ class DailyFulfillmentBanner extends ConsumerWidget {
                           fontWeight: FontWeight.w500,
                           color: summary.isFulfilled
                               ? const Color(0xFF22C55E)
-                              : AppPalette.textDim,
+                              : BookpaperPalette.textDim,
                         ),
                       ),
                     ],
@@ -174,11 +174,11 @@ class DailyFulfillmentBanner extends ConsumerWidget {
                     child: LinearProgressIndicator(
                       value: total > 0 ? ratio : 0.0,
                       minHeight: 6,
-                      backgroundColor: AppPalette.bg,
+                      backgroundColor: BookpaperPalette.bg,
                       valueColor: AlwaysStoppedAnimation(
                         summary.isFulfilled
                             ? const Color(0xFF22C55E)
-                            : AppPalette.accent,
+                            : BookpaperPalette.accent,
                       ),
                     ),
                   ),

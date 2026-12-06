@@ -1,17 +1,14 @@
 import 'dart:convert';
 import 'package:isar_community/isar.dart';
+import 'package:uuid/uuid.dart';
 
 part 'habit.g.dart';
 
-enum HabitUnit {
-  min,
-  count,
-  binary,
-}
+enum HabitUnit { min, count, binary }
 
 enum ThingType {
-  habit,    // Repeated action
-  task,     // One-time action
+  habit, // Repeated action
+  task, // One-time action
   practice, // Time-based intentional activity
 }
 
@@ -38,28 +35,78 @@ class ProgressionStep {
     'isRest': isRest,
   };
 
-  factory ProgressionStep.fromJson(Map<String, dynamic> json) => ProgressionStep(
-    dayName: json['dayName'] as String? ?? 'Hari',
-    title: json['title'] as String? ?? 'Latihan',
-    target: (json['target'] as num?)?.toInt() ?? 20,
-    unit: json['unit'] as String? ?? 'reps',
-    isRest: json['isRest'] as bool? ?? false,
-  );
+  factory ProgressionStep.fromJson(Map<String, dynamic> json) =>
+      ProgressionStep(
+        dayName: json['dayName'] as String? ?? 'Hari',
+        title: json['title'] as String? ?? 'Latihan',
+        target: (json['target'] as num?)?.toInt() ?? 20,
+        unit: json['unit'] as String? ?? 'reps',
+        isRest: json['isRest'] as bool? ?? false,
+      );
 }
 
 final List<ProgressionStep> defaultBodybuildingSteps = [
-  const ProgressionStep(dayName: 'Senin', title: 'Push Up', target: 20, unit: 'reps', isRest: false),
-  const ProgressionStep(dayName: 'Selasa', title: 'Pull Up', target: 15, unit: 'reps', isRest: false),
-  const ProgressionStep(dayName: 'Rabu', title: 'Rest & Recovery', target: 0, unit: '', isRest: true),
-  const ProgressionStep(dayName: 'Kamis', title: 'Squat', target: 30, unit: 'reps', isRest: false),
-  const ProgressionStep(dayName: 'Jumat', title: 'Dips / Triceps', target: 25, unit: 'reps', isRest: false),
-  const ProgressionStep(dayName: 'Sabtu', title: 'Core / Plank', target: 3, unit: 'sets', isRest: false),
-  const ProgressionStep(dayName: 'Minggu', title: 'Rest Day', target: 0, unit: '', isRest: true),
+  const ProgressionStep(
+    dayName: 'Senin',
+    title: 'Push Up',
+    target: 20,
+    unit: 'reps',
+    isRest: false,
+  ),
+  const ProgressionStep(
+    dayName: 'Selasa',
+    title: 'Pull Up',
+    target: 15,
+    unit: 'reps',
+    isRest: false,
+  ),
+  const ProgressionStep(
+    dayName: 'Rabu',
+    title: 'Rest & Recovery',
+    target: 0,
+    unit: '',
+    isRest: true,
+  ),
+  const ProgressionStep(
+    dayName: 'Kamis',
+    title: 'Squat',
+    target: 30,
+    unit: 'reps',
+    isRest: false,
+  ),
+  const ProgressionStep(
+    dayName: 'Jumat',
+    title: 'Dips / Triceps',
+    target: 25,
+    unit: 'reps',
+    isRest: false,
+  ),
+  const ProgressionStep(
+    dayName: 'Sabtu',
+    title: 'Core / Plank',
+    target: 3,
+    unit: 'sets',
+    isRest: false,
+  ),
+  const ProgressionStep(
+    dayName: 'Minggu',
+    title: 'Rest Day',
+    target: 0,
+    unit: '',
+    isRest: true,
+  ),
 ];
 
 @collection
 class Habit {
   Id id = Isar.autoIncrement;
+
+  /// Stable cross-device identity. The Isar integer ID remains device-local.
+  @Index()
+  String syncId = const Uuid().v4();
+
+  /// Monotonic revision for opt-in cross-device sync.
+  int syncRevision = 0;
 
   late String name;
   String iconKey = 'target'; // emoji symbol
@@ -115,7 +162,9 @@ class Habit {
     }
     try {
       final decoded = jsonDecode(progressionPlanJson!) as List<dynamic>;
-      return decoded.map((e) => ProgressionStep.fromJson(e as Map<String, dynamic>)).toList();
+      return decoded
+          .map((e) => ProgressionStep.fromJson(e as Map<String, dynamic>))
+          .toList();
     } catch (_) {
       return defaultBodybuildingSteps;
     }
@@ -125,7 +174,12 @@ class Habit {
   ProgressionStep get currentStep {
     final steps = progressionSteps;
     if (steps.isEmpty) {
-      return ProgressionStep(dayName: 'Hari 1', title: name, target: target, isRest: false);
+      return ProgressionStep(
+        dayName: 'Hari 1',
+        title: name,
+        target: target,
+        isRest: false,
+      );
     }
     final idx = currentProgressionIndex.clamp(0, steps.length - 1);
     return steps[idx];

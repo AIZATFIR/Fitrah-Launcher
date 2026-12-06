@@ -2,7 +2,7 @@
 title: Focus Clock ecosystem
 status: draft-for-owner-review
 created: 2026-11-03
-updated: 2026-11-21
+updated: 2026-12-04
 ---
 
 # PRD: Focus Clock ecosystem
@@ -12,6 +12,10 @@ updated: 2026-11-21
 Rencana ini memberi Fahim dan builder berikutnya satu pengertian tentang produk yang harus selesai. [OWNER-INTENT](OWNER-INTENT.md) merekam asal kebutuhan; [EVIDENCE](EVIDENCE.md) menunjukkan celah implementasi saat ini. Detail teknis berada di ARCHITECTURE, tampilan di DESIGN, alur di EXPERIENCE, dan urutan kerja di BUILD-ROADMAP.
 
 Hasil yang dicari: Fahim membuka layar, mengingat sesuatu yang berarti, tahu keadaan harinya, dan dapat mulai atau melanjutkan tindakan tanpa membuka beberapa aplikasi untuk memahami konteksnya.
+
+Nilai inti produk: Focus Clock menjaga hubungan antara **tujuan yang dipilih sendiri → tindakan hari ini → waktu yang sungguh dijalani → refleksi jujur**. Ia membantu saat tujuan mudah tenggelam oleh hari yang terpecah dan saat niat sulit berubah menjadi langkah pertama. Ia tidak menjamin hasil eksternal, menilai nilai diri, atau mengisi tujuan pengguna dengan ambisi bawaan.
+
+Nilai yang harus terasa saat dipakai: pengguna dapat melihat hal yang ia anggap penting, memilih langkah nyata berikutnya, menaruhnya ke waktu yang masuk akal, lalu melihat waktu yang benar-benar ia jalani. Ini menyelesaikan jarak antara niat dan hari yang mudah terpecah; Focus Clock bukan sekadar tempat menulis tujuan, task list, atau timer. Bagi Fahim, arah pribadinya ialah membangun keterampilan dan proyek yang memecahkan masalah bernilai serta memperbaiki hidup orang lain. Pengguna lain menentukan arah mereka sendiri, dan boleh membiarkannya kosong.
 
 **[ASSUMPTION A1]** Satu aplikasi Flutter Android menjadi produk utama pertama. Pemilik sudah memakai penggabungan fungsi sebagai solusi praktis; penetapan repo dan bentuk distribusi jangka panjang masih usulan. Aplikasi boleh dipakai sebagai companion biasa sebelum dijadikan launcher.
 
@@ -25,7 +29,7 @@ Orang lain dapat memakai tujuan dan kegiatan berbeda. Produk membantu keputusan 
 
 | ID | Situasi dan hasil yang diharapkan |
 |---|---|
-| UJ-1 | Fahim membuka HP saat jam kosong. Home menampilkan tujuan, habit LKS yang belum disentuh, dan sesi aktif bila ada. Ia memilih LKS, melihat petunjuk miliknya “Buka laptop”, lalu memulai sesi. |
+| UJ-1 | Fahim membuka HP saat ada jeda. Home mengingatkan tujuan pilihannya untuk membangun keterampilan dan solusi yang bermanfaat, menunjukkan langkah miliknya yang belum dimulai, lalu memberinya cara langsung untuk mulai mencatat waktu fokus. Tujuan dan tindakan tetap dapat diubah atau dikosongkan. |
 | UJ-2 | Fahim pindah ke aplikasi lain, mengunci HP, lalu membuka Fitrah kembali. Judul dan sisa sesi tetap sama; ia dapat pause atau lanjut dari status yang sama. |
 | UJ-3 | Fahim hanya mempunyai sedikit tenaga. Ia memilih tindakan kecil atau istirahat, mengubah rencana tanpa kehilangan catatan sebelumnya atau mendapat hukuman. |
 | UJ-4 | Fahim selesai membaca tanpa timer. Ia mencatat jumlah/selesai secara manual. Riwayat membedakan catatan itu dari menit yang diukur timer. |
@@ -55,7 +59,7 @@ UJ-1 sampai UJ-6 diturunkan dari konteks pemilik, bukan wawancara observasi baru
 
 ### Niat dan kejelasan
 
-**FR-01 — Tujuan milik user.** User dapat membuat, mengedit, mengarsipkan dan memilih cue Goal. Habit/Task dapat terhubung ke Goal; hubungan opsional. Kosong tetap boleh. Mengarsipkan Goal tidak menghapus bukti pelaksanaan.
+**FR-01 — Tujuan milik user.** User dapat membuat, mengedit, mengarsipkan dan memilih cue Goal. Home menampilkan alasan/kontribusi di bawah judul hanya bila user menuliskannya; kolom itu kosong secara default. Habit/Task dapat terhubung ke Goal; hubungan opsional. Kosong tetap boleh. Mengarsipkan Goal tidak menghapus bukti pelaksanaan.
 
 **FR-02 — Tindakan fisik yang jelas.** Habit/Task dapat menyimpan petunjuk singkat seperti “Buka laptop”. Home memakai teks milik user dan menyediakan aksi yang benar-benar dapat app lakukan, misalnya “Mulai fokus”.
 
@@ -127,6 +131,12 @@ Nilai berikut adalah **[ASSUMPTION A2] target evaluasi usulan**, bukan hasil pen
 | NFR-08 | Upgrade dan backup round-trip mempertahankan ID, status, target snapshot serta total durasi; jumlah kehilangan/duplikasi pada fixture yang disepakati harus nol. |
 
 Keberhasilan pemakaian: Fahim memakai build pribadi setidaknya tujuh hari, membuat/melanjutkan sesi dan mencatat habits miliknya tanpa kembali ke mock/rekonstruksi data. Ukur juga keluhan, aksi yang membingungkan dan kebutuhan membuka settings. Durasi menatap app, jumlah notifikasi dan panjang streak bukan sasaran keberhasilan.
+
+### Uji nilai produk
+
+Masalah inti yang produk bantu pecahkan: arah yang bermakna mudah tenggelam dalam hari yang terpecah, lalu niat sulit menjadi latihan yang realistis dan berulang. Setiap perubahan produk harus memperbaiki setidaknya satu hubungan ini: **arah pilihan user → langkah nyata → waktu yang dialokasikan → bukti yang benar-benar dijalani → keputusan langkah berikutnya**. Jangan menambah fitur hanya karena dapat dibuat.
+
+Pada evaluasi pemakaian, user harus dapat menunjukkan kemajuan konkret pada arah yang ia pilih—misalnya skill yang dilatih, proyek yang dibangun, orang/masalah yang ingin dibantu, atau bidang hidup lain—serta tahu langkah berikutnya tanpa perlu mengartikan dashboard. Kemajuan tidak dipaksakan menjadi pendapatan, menit fokus, skor produktivitas, atau ukuran iman. Produk memberi struktur dan bukti; nilai solusi dan manfaatnya ditentukan oleh user di kehidupan nyata.
 
 ## 6. Scope build pertama dan arah lanjutan
 

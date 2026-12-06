@@ -26,7 +26,7 @@ import 'analog_clock_face.dart';
 Future<Object?> _showPresetPicker(BuildContext context) async {
   return showModalBottomSheet<Object>(
     context: context,
-    backgroundColor: AppPalette.card,
+    backgroundColor: BookpaperPalette.card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
@@ -86,7 +86,7 @@ class _PresetPickerSheetState extends ConsumerState<_PresetPickerSheet> {
             const SizedBox(height: 4),
             const Text(
               'Pilih preset atau buat sendiri',
-              style: TextStyle(fontSize: 13, color: AppPalette.textDim),
+              style: TextStyle(fontSize: 13, color: BookpaperPalette.textDim),
             ),
             const SizedBox(height: 14),
             if (presets.isEmpty)
@@ -94,7 +94,7 @@ class _PresetPickerSheetState extends ConsumerState<_PresetPickerSheet> {
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: Text(
                   'Belum ada preset.',
-                  style: TextStyle(color: AppPalette.textDim),
+                  style: TextStyle(color: BookpaperPalette.textDim),
                 ),
               )
             else
@@ -140,7 +140,7 @@ class _PresetPickerSheetState extends ConsumerState<_PresetPickerSheet> {
                                 style: const TextStyle(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w700,
-                                  color: Colors.white,
+                                  color: BookpaperPalette.text,
                                 ),
                               ),
                             ),
@@ -177,8 +177,10 @@ class _PresetPickerSheetState extends ConsumerState<_PresetPickerSheet> {
               children: [
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppPalette.accent.withValues(alpha: 0.15),
-                    foregroundColor: AppPalette.accent,
+                    backgroundColor: BookpaperPalette.accent.withValues(
+                      alpha: 0.15,
+                    ),
+                    foregroundColor: BookpaperPalette.accent,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 24,
                       vertical: 16,
@@ -236,10 +238,10 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        side: BorderSide(color: AppPalette.stroke),
+        side: BorderSide(color: BookpaperPalette.stroke),
       ),
       builder: (_) => FractionallySizedBox(
         heightFactor: 0.92,
@@ -637,7 +639,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                                             );
                                           } else {
                                             themeAccentColor =
-                                                AppPalette.accent;
+                                                BookpaperPalette.accent;
                                           }
                                           _onInstantModeTap(
                                             date,
@@ -717,7 +719,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                                                   null &&
                                               _dragEndNotifier.value != null) {
                                             final themeAccentColor =
-                                                AppPalette.accent;
+                                                BookpaperPalette.accent;
                                             _onInstantModeTap(
                                               date,
                                               themeAccentColor,
@@ -805,16 +807,16 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                                   vertical: 12,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppPalette.card,
+                                  color: BookpaperPalette.card,
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
-                                    color: AppPalette.accent.withValues(
+                                    color: BookpaperPalette.accent.withValues(
                                       alpha: 0.6,
                                     ),
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: AppPalette.accent.withValues(
+                                      color: BookpaperPalette.accent.withValues(
                                         alpha: 0.2,
                                       ),
                                       blurRadius: 12,
@@ -826,7 +828,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                                     const Icon(
                                       Icons.info_outline,
                                       size: 20,
-                                      color: AppPalette.accent,
+                                      color: BookpaperPalette.accent,
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
@@ -834,7 +836,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                                         'Tap an activity to schedule "${schedulingTask.title}"',
                                         style: const TextStyle(
                                           fontSize: 13,
-                                          color: AppPalette.accent,
+                                          color: BookpaperPalette.accent,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -843,7 +845,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                                       icon: const Icon(
                                         Icons.close,
                                         size: 18,
-                                        color: AppPalette.textDim,
+                                        color: BookpaperPalette.textDim,
                                       ),
                                       onPressed: () =>
                                           ref
@@ -881,10 +883,10 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                     // App Title & Contextual Menu (Routines & Reflection)
                     PopupMenuButton<String>(
                       tooltip: 'Menu Fokus',
-                      color: AppPalette.card,
+                      color: BookpaperPalette.card,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
-                        side: const BorderSide(color: AppPalette.stroke),
+                        side: const BorderSide(color: BookpaperPalette.stroke),
                       ),
                       onSelected: (val) {
                         HapticFeedback.mediumImpact();
@@ -926,7 +928,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                               Icon(
                                 Icons.view_agenda_outlined,
                                 size: 16,
-                                color: AppPalette.accent,
+                                color: BookpaperPalette.accent,
                               ),
                               SizedBox(width: 10),
                               Text('Jadwal', style: TextStyle(fontSize: 13)),
@@ -940,7 +942,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                               Icon(
                                 Icons.auto_stories_rounded,
                                 size: 16,
-                                color: AppPalette.accent,
+                                color: BookpaperPalette.accent,
                               ),
                               SizedBox(width: 10),
                               Text('Rutinitas', style: TextStyle(fontSize: 13)),
@@ -954,7 +956,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                               Icon(
                                 Icons.copy_rounded,
                                 size: 16,
-                                color: AppPalette.accent,
+                                color: BookpaperPalette.accent,
                               ),
                               SizedBox(width: 10),
                               Text(
@@ -972,7 +974,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                                 Icon(
                                   Icons.auto_awesome_outlined,
                                   size: 16,
-                                  color: AppPalette.accent,
+                                  color: BookpaperPalette.accent,
                                 ),
                                 SizedBox(width: 10),
                                 Text(
@@ -990,7 +992,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                               Icon(
                                 Icons.terminal_rounded,
                                 size: 16,
-                                color: AppPalette.textDim,
+                                color: BookpaperPalette.textDim,
                               ),
                               SizedBox(width: 10),
                               Text('Perintah', style: TextStyle(fontSize: 13)),
@@ -1004,7 +1006,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                               Icon(
                                 Icons.help_outline_rounded,
                                 size: 16,
-                                color: AppPalette.textDim,
+                                color: BookpaperPalette.textDim,
                               ),
                               SizedBox(width: 10),
                               Text('Pintasan', style: TextStyle(fontSize: 13)),
@@ -1021,15 +1023,15 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                         ),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: AppPalette.card,
+                          color: BookpaperPalette.card,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppPalette.stroke),
+                          border: Border.all(color: BookpaperPalette.stroke),
                         ),
                         child: isCompactHeader
                             ? const Icon(
                                 Icons.menu_book_outlined,
                                 size: 20,
-                                color: AppPalette.accent,
+                                color: BookpaperPalette.accent,
                               )
                             : const Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -1040,7 +1042,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                                       fontSize: 11,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: 2,
-                                      color: AppPalette.text,
+                                      color: BookpaperPalette.text,
                                     ),
                                   ),
                                   Text(
@@ -1049,14 +1051,14 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                                       fontSize: 11,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: 2,
-                                      color: AppPalette.accent,
+                                      color: BookpaperPalette.accent,
                                     ),
                                   ),
                                   SizedBox(width: 4),
                                   Icon(
                                     Icons.keyboard_arrow_down_rounded,
                                     size: 14,
-                                    color: AppPalette.textDim,
+                                    color: BookpaperPalette.textDim,
                                   ),
                                 ],
                               ),
@@ -1085,10 +1087,10 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                                 vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: AppPalette.card,
+                                color: BookpaperPalette.card,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: AppPalette.accent.withValues(
+                                  color: BookpaperPalette.accent.withValues(
                                     alpha: 0.4,
                                   ),
                                 ),
@@ -1099,7 +1101,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                                   const Icon(
                                     Icons.calendar_month_rounded,
                                     size: 13,
-                                    color: AppPalette.accent,
+                                    color: BookpaperPalette.accent,
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
@@ -1109,7 +1111,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                                     style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: AppPalette.text,
+                                      color: BookpaperPalette.text,
                                     ),
                                   ),
                                 ],
@@ -1129,7 +1131,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: AppPalette.accent,
+                            color: BookpaperPalette.accent,
                             letterSpacing: 0.5,
                           ),
                         ),
@@ -1196,11 +1198,11 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
             constraints: const BoxConstraints(maxWidth: 720),
             child: Container(
               decoration: BoxDecoration(
-                color: AppPalette.card,
+                color: BookpaperPalette.card,
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(20),
                 ),
-                border: Border.all(color: AppPalette.stroke),
+                border: Border.all(color: BookpaperPalette.stroke),
               ),
               child: Column(
                 children: [
@@ -1224,7 +1226,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                                 '${date.day} ${_monthName(date.month)} ${date.year}',
                                 style: const TextStyle(
                                   fontSize: 13,
-                                  color: AppPalette.textDim,
+                                  color: BookpaperPalette.textDim,
                                 ),
                               ),
                             ],
@@ -1238,7 +1240,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                       ],
                     ),
                   ),
-                  const Divider(height: 1, color: AppPalette.stroke),
+                  const Divider(height: 1, color: BookpaperPalette.stroke),
                   Expanded(
                     child: hasError
                         ? const Center(child: Text('Jadwal belum bisa dimuat.'))
@@ -1248,7 +1250,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                         ? const Center(
                             child: Text(
                               'Belum ada jadwal untuk tanggal ini.',
-                              style: TextStyle(color: AppPalette.textDim),
+                              style: TextStyle(color: BookpaperPalette.textDim),
                             ),
                           )
                         : ListView.separated(
@@ -1258,7 +1260,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                               height: 1,
                               indent: 20,
                               endIndent: 20,
-                              color: AppPalette.stroke,
+                              color: BookpaperPalette.stroke,
                             ),
                             itemBuilder: (context, index) {
                               final activity = sorted[index];
@@ -1483,10 +1485,10 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
               dateOnly(selectedDates.first) == dateOnly(DateTime.now());
 
           return Dialog(
-            backgroundColor: AppPalette.card,
+            backgroundColor: BookpaperPalette.card,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24),
-              side: const BorderSide(color: AppPalette.stroke),
+              side: const BorderSide(color: BookpaperPalette.stroke),
             ),
             child: Container(
               width: 480,
@@ -1498,7 +1500,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                     children: [
                       const Icon(
                         Icons.calendar_month_rounded,
-                        color: AppPalette.accent,
+                        color: BookpaperPalette.accent,
                         size: 20,
                       ),
                       const SizedBox(width: 8),
@@ -1519,12 +1521,12 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: AppPalette.bg,
+                          color: BookpaperPalette.bg,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: isBatchMode
-                                ? AppPalette.accent.withValues(alpha: 0.5)
-                                : AppPalette.stroke,
+                                ? BookpaperPalette.accent.withValues(alpha: 0.5)
+                                : BookpaperPalette.stroke,
                           ),
                         ),
                         child: Row(
@@ -1536,8 +1538,8 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                                 color: isBatchMode
-                                    ? AppPalette.accent
-                                    : AppPalette.text,
+                                    ? BookpaperPalette.accent
+                                    : BookpaperPalette.text,
                               ),
                             ),
                             const SizedBox(width: 4),
@@ -1545,7 +1547,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                               scale: 0.75,
                               child: Switch(
                                 value: isBatchMode,
-                                activeTrackColor: AppPalette.accent,
+                                activeTrackColor: BookpaperPalette.accent,
                                 onChanged: (val) {
                                   setDialogState(() {
                                     isBatchMode = val;
@@ -1566,7 +1568,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                       IconButton(
                         icon: const Icon(
                           Icons.close_rounded,
-                          color: AppPalette.textDim,
+                          color: BookpaperPalette.textDim,
                         ),
                         onPressed: () => Navigator.pop(ctx),
                       ),
@@ -1603,9 +1605,9 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppPalette.bg,
+                      color: BookpaperPalette.bg,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppPalette.stroke),
+                      border: Border.all(color: BookpaperPalette.stroke),
                     ),
                     child: Row(
                       children: [
@@ -1614,7 +1616,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                               ? Icons.copy_rounded
                               : Icons.today_rounded,
                           size: 16,
-                          color: AppPalette.accent,
+                          color: BookpaperPalette.accent,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -1648,9 +1650,11 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                                 today;
                           },
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppPalette.accent,
+                            foregroundColor: BookpaperPalette.accent,
                             side: BorderSide(
-                              color: AppPalette.accent.withValues(alpha: 0.5),
+                              color: BookpaperPalette.accent.withValues(
+                                alpha: 0.5,
+                              ),
                             ),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
@@ -1671,7 +1675,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                       const SizedBox(width: 8),
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppPalette.accent,
+                          backgroundColor: BookpaperPalette.accent,
                           foregroundColor: Colors.black,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 18,
@@ -1823,12 +1827,10 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
       final is24h = _is24h;
       final start = _snap(offsetToMinute(centered, is24h: is24h));
       final half = ref.read(ampmHalfProvider);
-      final start24 = is24h
-          ? start
-          : start + (half == AmPmHalf.pm ? 720 : 0);
-      final startDate = dateOnly(ref.read(currentDateProvider)).add(
-        Duration(days: start24 ~/ 1440),
-      );
+      final start24 = is24h ? start : start + (half == AmPmHalf.pm ? 720 : 0);
+      final startDate = dateOnly(
+        ref.read(currentDateProvider),
+      ).add(Duration(days: start24 ~/ 1440));
       final startMinute = start24 % 1440;
       final endMinute = startMinute + 30;
       final dbHalf = toDbHalf(startMinute);
@@ -2046,7 +2048,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
     final result = await showDialog<List<DateTime>>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppPalette.card,
+        backgroundColor: BookpaperPalette.card,
         title: const Text(
           'Copy Day Schedule',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -2057,13 +2059,15 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
           children: [
             const Text(
               'Copy this day\'s activities to other dates. Existing activities on those target dates will be overwritten.',
-              style: TextStyle(fontSize: 12, color: AppPalette.textDim),
+              style: TextStyle(fontSize: 12, color: BookpaperPalette.textDim),
             ),
             const SizedBox(height: 16),
             FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: AppPalette.accent.withValues(alpha: 0.15),
-                foregroundColor: AppPalette.accent,
+                backgroundColor: BookpaperPalette.accent.withValues(
+                  alpha: 0.15,
+                ),
+                foregroundColor: BookpaperPalette.accent,
                 alignment: Alignment.centerLeft,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -2079,8 +2083,10 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
             const SizedBox(height: 8),
             FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: AppPalette.accent.withValues(alpha: 0.15),
-                foregroundColor: AppPalette.accent,
+                backgroundColor: BookpaperPalette.accent.withValues(
+                  alpha: 0.15,
+                ),
+                foregroundColor: BookpaperPalette.accent,
                 alignment: Alignment.centerLeft,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -2100,8 +2106,10 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
             const SizedBox(height: 8),
             FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: AppPalette.accent.withValues(alpha: 0.15),
-                foregroundColor: AppPalette.accent,
+                backgroundColor: BookpaperPalette.accent.withValues(
+                  alpha: 0.15,
+                ),
+                foregroundColor: BookpaperPalette.accent,
                 alignment: Alignment.centerLeft,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -2123,8 +2131,10 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
             const SizedBox(height: 8),
             FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: AppPalette.accent.withValues(alpha: 0.15),
-                foregroundColor: AppPalette.accent,
+                backgroundColor: BookpaperPalette.accent.withValues(
+                  alpha: 0.15,
+                ),
+                foregroundColor: BookpaperPalette.accent,
                 alignment: Alignment.centerLeft,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -2152,7 +2162,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
             onPressed: () => Navigator.pop(ctx),
             child: const Text(
               'Cancel',
-              style: TextStyle(color: AppPalette.textDim),
+              style: TextStyle(color: BookpaperPalette.textDim),
             ),
           ),
         ],
@@ -2175,9 +2185,11 @@ class _AmPmMini extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppPalette.card,
+        color: BookpaperPalette.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppPalette.accent.withValues(alpha: 0.4)),
+        border: Border.all(
+          color: BookpaperPalette.accent.withValues(alpha: 0.4),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -2199,7 +2211,7 @@ class _AmPmMini extends StatelessWidget {
         curve: Curves.easeOut,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: active ? AppPalette.accent : Colors.transparent,
+          color: active ? BookpaperPalette.accent : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(
@@ -2207,7 +2219,7 @@ class _AmPmMini extends StatelessWidget {
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w900,
-            color: active ? Colors.black : AppPalette.textDim,
+            color: active ? Colors.black : BookpaperPalette.textDim,
           ),
         ),
       ),
@@ -2260,15 +2272,15 @@ class _FocusToolsControlBarState extends ConsumerState<_FocusToolsControlBar> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         constraints: const BoxConstraints(maxWidth: 350),
         decoration: BoxDecoration(
-          color: AppPalette.card.withValues(alpha: 0.92),
+          color: BookpaperPalette.card.withValues(alpha: 0.92),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: AppPalette.accent.withValues(alpha: 0.4),
+            color: BookpaperPalette.accent.withValues(alpha: 0.4),
             width: 1.2,
           ),
           boxShadow: [
             BoxShadow(
-              color: AppPalette.accent.withValues(alpha: 0.18),
+              color: BookpaperPalette.accent.withValues(alpha: 0.18),
               blurRadius: 16,
               spreadRadius: 1,
             ),
@@ -2294,7 +2306,7 @@ class _FocusToolsControlBarState extends ConsumerState<_FocusToolsControlBar> {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: AppPalette.accent,
+                        color: BookpaperPalette.accent,
                       ),
                     ),
                     const SizedBox(width: 2),
@@ -2302,7 +2314,7 @@ class _FocusToolsControlBarState extends ConsumerState<_FocusToolsControlBar> {
                       scale: 0.75,
                       child: Switch(
                         value: isInstantActive,
-                        activeTrackColor: AppPalette.accent,
+                        activeTrackColor: BookpaperPalette.accent,
                         onChanged: (val) {
                           HapticFeedback.selectionClick();
                           ref.read(isInstantModeProvider.notifier).state = val;
@@ -2332,10 +2344,10 @@ class _FocusToolsControlBarState extends ConsumerState<_FocusToolsControlBar> {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: AppPalette.accent.withValues(alpha: 0.2),
+                      color: BookpaperPalette.accent.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: AppPalette.accent.withValues(alpha: 0.6),
+                        color: BookpaperPalette.accent.withValues(alpha: 0.6),
                       ),
                     ),
                     child: Text(
@@ -2343,7 +2355,7 @@ class _FocusToolsControlBarState extends ConsumerState<_FocusToolsControlBar> {
                       style: const TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
-                        color: AppPalette.accent,
+                        color: BookpaperPalette.accent,
                       ),
                     ),
                   ),
@@ -2358,7 +2370,7 @@ class _FocusToolsControlBarState extends ConsumerState<_FocusToolsControlBar> {
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
-                    color: AppPalette.text,
+                    color: BookpaperPalette.text,
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -2374,9 +2386,9 @@ class _FocusToolsControlBarState extends ConsumerState<_FocusToolsControlBar> {
                       overlayShape: const RoundSliderOverlayShape(
                         overlayRadius: 12,
                       ),
-                      activeTrackColor: AppPalette.accent,
-                      inactiveTrackColor: AppPalette.stroke,
-                      thumbColor: AppPalette.accent,
+                      activeTrackColor: BookpaperPalette.accent,
+                      inactiveTrackColor: BookpaperPalette.stroke,
+                      thumbColor: BookpaperPalette.accent,
                     ),
                     child: Slider(
                       value: _sliderValue.clamp(
@@ -2491,15 +2503,15 @@ class _QuickPresetChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
         decoration: BoxDecoration(
-          color: AppPalette.bg,
+          color: BookpaperPalette.bg,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: AppPalette.stroke),
+          border: Border.all(color: BookpaperPalette.stroke),
         ),
         child: Text(
           label,
           style: const TextStyle(
             fontSize: 9,
-            color: AppPalette.textDim,
+            color: BookpaperPalette.textDim,
             fontWeight: FontWeight.w600,
           ),
         ),

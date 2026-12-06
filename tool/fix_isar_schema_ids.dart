@@ -18,6 +18,8 @@ const _preservedPropertyIds = <String, Map<String, int>>{
     'updatedAt': 10,
     'valueCompleted': 11,
     'progressionCompletionSnapshotJson': 12,
+    'syncId': 13,
+    'syncRevision': 14,
   },
   'timer_session.g.dart': {
     'accumulatedDurationSeconds': 0,

@@ -4,11 +4,11 @@
   "private": true,
   "scripts": {
     "build": "bash scripts/vercel_build.sh",
-    "build:sadar": "bash scripts/vercel_build.sh -t lib/main_sadar.dart",
-    "build:fitrah": "bash scripts/vercel_build.sh -t lib/main.dart",
-    "deploy:fitrah": "npm run build:fitrah && npx -y vercel deploy build/web --project fitrah-web --prod --yes",
+    "build:sadar": "APP_VARIANT=sadar bash scripts/vercel_build.sh -t lib/main_sadar.dart",
+    "build:fitrah": "APP_VARIANT=fitrah bash scripts/vercel_build.sh -t lib/main.dart",
+    "deploy:fitrah": "npx -y vercel deploy --project fitrah-web-three --prod --yes",
     "deploy:sadar": "npm run build:sadar && npx -y vercel deploy build/web --project sadar-web --prod --yes",
     "deploy:focus": "npm run build:focus && npx -y vercel deploy build/web --project focus-clock-web --prod --yes",
-    "build:focus": "bash scripts/vercel_build.sh -t lib/main.dart --dart-define=APP_MODE=focus"
+    "build:focus": "APP_VARIANT=focus_clock bash scripts/vercel_build.sh -t lib/main.dart --dart-define=APP_MODE=focus"
   }
 }

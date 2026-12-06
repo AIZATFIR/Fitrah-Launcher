@@ -118,6 +118,17 @@ class ActivityIcon extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      Icon(dataFor(iconKey), size: size, color: color);
+  Widget build(BuildContext context) {
+    final normalized = iconKey?.trim() ?? '';
+    if (normalized.isNotEmpty && !_icons.containsKey(normalized)) {
+      return Text(
+        normalized,
+        maxLines: 1,
+        textAlign: TextAlign.center,
+        textScaler: TextScaler.noScaling,
+        style: TextStyle(fontSize: size, color: color, height: 1),
+      );
+    }
+    return Icon(dataFor(iconKey), size: size, color: color);
+  }
 }

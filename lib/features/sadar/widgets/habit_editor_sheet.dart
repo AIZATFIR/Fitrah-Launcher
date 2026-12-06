@@ -1,9 +1,9 @@
 import 'dart:convert';
+import '../../../core/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme.dart';
 import '../../../models/habit.dart';
 import '../../../providers/sadar_providers.dart';
 import '../../../widgets/activity_icon.dart';
@@ -180,7 +180,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
         MediaQuery.of(context).viewInsets.bottom + 32,
       ),
       decoration: const BoxDecoration(
-        color: AppPalette.card,
+        color: BookpaperPalette.card,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SingleChildScrollView(
@@ -194,7 +194,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppPalette.stroke,
+                  color: BookpaperPalette.stroke,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -209,7 +209,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
-                    color: AppPalette.text,
+                    color: BookpaperPalette.text,
                   ),
                 ),
                 const Spacer(),
@@ -231,19 +231,19 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
             TextField(
               controller: _nameCtrl,
               autofocus: !isEditing,
-              style: const TextStyle(fontSize: 15, color: AppPalette.text),
+              style: const TextStyle(fontSize: 15, color: BookpaperPalette.text),
               decoration: InputDecoration(
                 labelText: 'Nama Kebiasaan',
-                labelStyle: const TextStyle(color: AppPalette.textDim),
+                labelStyle: const TextStyle(color: BookpaperPalette.textDim),
                 filled: true,
-                fillColor: AppPalette.bg,
+                fillColor: BookpaperPalette.bg,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppPalette.stroke),
+                  borderSide: const BorderSide(color: BookpaperPalette.stroke),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppPalette.stroke),
+                  borderSide: const BorderSide(color: BookpaperPalette.stroke),
                 ),
               ),
             ),
@@ -254,7 +254,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: AppPalette.textDim,
+                color: BookpaperPalette.textDim,
               ),
             ),
             const SizedBox(height: 8),
@@ -274,13 +274,13 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                     height: 48,
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppPalette.accent.withValues(alpha: 0.25)
-                          : AppPalette.bg,
+                          ? BookpaperPalette.accent.withValues(alpha: 0.25)
+                          : BookpaperPalette.bg,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: isSelected
-                            ? AppPalette.accent
-                            : AppPalette.stroke,
+                            ? BookpaperPalette.accent
+                            : BookpaperPalette.stroke,
                         width: isSelected ? 2 : 1,
                       ),
                     ),
@@ -288,8 +288,8 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                     child: ActivityIcon(
                       iconKey: icon,
                       color: isSelected
-                          ? AppPalette.accent
-                          : AppPalette.textDim,
+                          ? BookpaperPalette.accent
+                          : BookpaperPalette.textDim,
                     ),
                   ),
                 );
@@ -305,7 +305,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: AppPalette.textDim,
+                color: BookpaperPalette.textDim,
               ),
             ),
             const SizedBox(height: 8),
@@ -336,17 +336,17 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                       keyboardType: TextInputType.number,
                       style: const TextStyle(
                         fontSize: 14,
-                        color: AppPalette.text,
+                        color: BookpaperPalette.text,
                       ),
                       decoration: InputDecoration(
                         labelText: 'Durasi Fokus (Menit)',
-                        labelStyle: const TextStyle(color: AppPalette.textDim),
+                        labelStyle: const TextStyle(color: BookpaperPalette.textDim),
                         filled: true,
-                        fillColor: AppPalette.bg,
+                        fillColor: BookpaperPalette.bg,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide: const BorderSide(
-                            color: AppPalette.stroke,
+                            color: BookpaperPalette.stroke,
                           ),
                         ),
                       ),
@@ -375,16 +375,16 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: AppPalette.bg,
+                    color: BookpaperPalette.bg,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppPalette.stroke),
+                    border: Border.all(color: BookpaperPalette.stroke),
                   ),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.shield_outlined,
                         size: 18,
-                        color: AppPalette.accent,
+                        color: BookpaperPalette.accent,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -394,14 +394,14 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                               : '${_allowedPackages.length} Aplikasi Diizinkan selama Fokus',
                           style: const TextStyle(
                             fontSize: 13,
-                            color: Colors.white,
+                            color: BookpaperPalette.text,
                           ),
                         ),
                       ),
                       const Icon(
                         Icons.chevron_right_rounded,
                         size: 18,
-                        color: Colors.white54,
+                        color: BookpaperPalette.textDim,
                       ),
                     ],
                   ),
@@ -412,22 +412,22 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
               TextField(
                 controller: _targetCtrl,
                 keyboardType: TextInputType.number,
-                style: const TextStyle(fontSize: 14, color: AppPalette.text),
+                style: const TextStyle(fontSize: 14, color: BookpaperPalette.text),
                 decoration: InputDecoration(
                   labelText: 'Target Jumlah / Repetisi',
-                  labelStyle: const TextStyle(color: AppPalette.textDim),
+                  labelStyle: const TextStyle(color: BookpaperPalette.textDim),
                   filled: true,
-                  fillColor: AppPalette.bg,
+                  fillColor: BookpaperPalette.bg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppPalette.stroke),
+                    borderSide: const BorderSide(color: BookpaperPalette.stroke),
                   ),
                 ),
               ),
               const SizedBox(height: 6),
               const Text(
                 'Cocok untuk target repetisi, 1 course Kalaam, atau checklist kegiatan harian.',
-                style: TextStyle(fontSize: 11, color: Colors.white38),
+                style: TextStyle(fontSize: 11, color: BookpaperPalette.textDim),
               ),
             ] else if (_habitType == 'progression') ...[
               // Progression / Bodybuilding Mode
@@ -450,10 +450,10 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                     vertical: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: AppPalette.bg,
+                    color: BookpaperPalette.bg,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: AppPalette.accent.withValues(alpha: 0.5),
+                      color: BookpaperPalette.accent.withValues(alpha: 0.5),
                     ),
                   ),
                   child: Row(
@@ -461,7 +461,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                       const Icon(
                         Icons.fitness_center_rounded,
                         size: 20,
-                        color: AppPalette.accent,
+                        color: BookpaperPalette.accent,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -473,7 +473,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: Colors.white,
+                                color: BookpaperPalette.text,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -481,7 +481,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                               'Target tidak berubah jika hari ini belum di-accomplish.',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: Colors.white54,
+                                color: BookpaperPalette.textDim,
                               ),
                             ),
                           ],
@@ -490,7 +490,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                       const Icon(
                         Icons.edit_note_rounded,
                         size: 20,
-                        color: AppPalette.accent,
+                        color: BookpaperPalette.accent,
                       ),
                     ],
                   ),
@@ -506,17 +506,17 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                       keyboardType: TextInputType.number,
                       style: const TextStyle(
                         fontSize: 14,
-                        color: AppPalette.text,
+                        color: BookpaperPalette.text,
                       ),
                       decoration: InputDecoration(
                         labelText: 'Jumlah Set',
-                        labelStyle: const TextStyle(color: AppPalette.textDim),
+                        labelStyle: const TextStyle(color: BookpaperPalette.textDim),
                         filled: true,
-                        fillColor: AppPalette.bg,
+                        fillColor: BookpaperPalette.bg,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide: const BorderSide(
-                            color: AppPalette.stroke,
+                            color: BookpaperPalette.stroke,
                           ),
                         ),
                       ),
@@ -529,17 +529,17 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                       keyboardType: TextInputType.number,
                       style: const TextStyle(
                         fontSize: 14,
-                        color: AppPalette.text,
+                        color: BookpaperPalette.text,
                       ),
                       decoration: InputDecoration(
                         labelText: 'Detik per Set',
-                        labelStyle: const TextStyle(color: AppPalette.textDim),
+                        labelStyle: const TextStyle(color: BookpaperPalette.textDim),
                         filled: true,
-                        fillColor: AppPalette.bg,
+                        fillColor: BookpaperPalette.bg,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide: const BorderSide(
-                            color: AppPalette.stroke,
+                            color: BookpaperPalette.stroke,
                           ),
                         ),
                       ),
@@ -557,7 +557,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: AppPalette.textDim,
+                color: BookpaperPalette.textDim,
               ),
             ),
             const SizedBox(height: 8),
@@ -579,7 +579,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                         color: Color(c),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: isSelected ? Colors.white : Colors.transparent,
+                          color: isSelected ? BookpaperPalette.text : Colors.transparent,
                           width: 2.5,
                         ),
                         boxShadow: isSelected
@@ -596,7 +596,7 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
                           ? const Icon(
                               Icons.check,
                               size: 16,
-                              color: Colors.white,
+                              color: BookpaperPalette.text,
                             )
                           : null,
                     ),
@@ -610,14 +610,14 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
               Text(
                 _validationMessage!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppPalette.danger, fontSize: 13),
+                style: const TextStyle(color: BookpaperPalette.danger, fontSize: 13),
               ),
               const SizedBox(height: 12),
             ],
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: AppPalette.accent,
-                foregroundColor: Colors.black,
+                backgroundColor: BookpaperPalette.accent,
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -650,12 +650,12 @@ class _HabitEditorSheetState extends ConsumerState<HabitEditorSheet> {
         style: TextStyle(
           fontSize: 12,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-          color: isSelected ? Colors.black : Colors.white70,
+          color: isSelected ? Colors.white : BookpaperPalette.textDim,
         ),
       ),
       selected: isSelected,
-      selectedColor: AppPalette.accent,
-      backgroundColor: const Color(0xFF1E1E22),
+      selectedColor: BookpaperPalette.accent,
+      backgroundColor: BookpaperPalette.card,
       onSelected: (val) {
         if (val) setState(() => _habitType = type);
       },

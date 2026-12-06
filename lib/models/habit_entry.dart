@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:isar_community/isar.dart';
+import 'package:uuid/uuid.dart';
 
 import 'habit.dart';
 
@@ -83,6 +84,13 @@ class ProgressionCompletionSnapshot {
 @collection
 class HabitEntry {
   Id id = Isar.autoIncrement;
+
+  /// Stable identity for one habit/date record across devices.
+  @Index()
+  String syncId = const Uuid().v4();
+
+  /// Monotonic revision for opt-in cross-device sync.
+  int syncRevision = 0;
 
   @Index()
   late int habitId;

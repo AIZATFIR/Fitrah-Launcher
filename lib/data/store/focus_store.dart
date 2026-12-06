@@ -5,12 +5,14 @@ import 'dart:typed_data';
 import '../../models/activity.dart';
 import '../../models/app_settings.dart';
 import '../../models/daily_reflection.dart';
+import '../../models/daily_note.dart';
 import '../../models/habit.dart';
 import '../../models/habit_entry.dart';
 import '../../models/preset.dart';
 import '../../models/task.dart';
 import '../../models/timer_session.dart';
 import '../../models/terminal_focus_session.dart';
+import '../../models/sync_outbox_record.dart';
 
 /// Callers own transactions; collection writes never open nested transactions.
 abstract class FocusStore {
@@ -19,6 +21,30 @@ abstract class FocusStore {
   Future<T?> get<T>(int id);
   Future<int> put<T>(T row);
   Future<bool> delete<T>(int id);
+  Future<void> enqueueSyncRecord(SyncOutboxRecord record) async {}
+  Future<List<SyncOutboxRecord>> pendingSyncRecords({int limit = 100}) async =>
+      const [];
+  Future<void> bindUnassignedSyncRecords(
+    String ownerUid, {
+    required Set<String> entityTypes,
+  }) async {}
+  Future<List<SyncOutboxRecord>> pendingSyncRecordsFor(
+    String ownerUid, {
+    int limit = 100,
+  }) async => const [];
+  Future<bool> removeSyncRecord(String operationId) async => false;
+  Future<void> saveSyncConflict(SyncOutboxRecord record) async {}
+  Future<List<SyncOutboxRecord>> syncConflictsFor(
+    String ownerUid, {
+    int limit = 100,
+  }) async => const [];
+  Future<bool> removeSyncConflict(String operationId) async => false;
+  Future<bool> resolveSyncConflict(String ownerUid, String operationId) async =>
+      false;
+  Future<bool> hasResolvedSyncConflict(
+    String ownerUid,
+    String operationId,
+  ) async => false;
   Future<void> clear();
   Future<R> txn<R>(Future<R> Function() action);
   Future<R> writeTxn<R>(Future<R> Function() action);
@@ -34,6 +60,7 @@ abstract class FocusStore {
   FocusCollection<Habit> get habits => collection();
   FocusCollection<HabitEntry> get habitEntrys => collection();
   FocusCollection<DailyReflection> get dailyReflections => collection();
+  FocusCollection<DailyNote> get dailyNotes => collection();
   FocusCollection<TimerSession> get timerSessions => collection();
   FocusCollection<TerminalFocusSession> get terminalFocusSessions =>
       collection();

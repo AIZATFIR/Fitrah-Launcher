@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fitrah_launcher/core/theme.dart';
 import '../services/app_launcher_service.dart';
 
 class AppIconWidget extends ConsumerWidget {
@@ -50,15 +51,15 @@ class AppIconWidget extends ConsumerWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.12),
+          color: BookpaperPalette.cardHigh,
           borderRadius: BorderRadius.circular(size * 0.22),
-          border: Border.all(color: Colors.white24, width: 1.0),
+          border: Border.all(color: BookpaperPalette.stroke, width: 1.0),
         ),
         child: Center(
           child: Icon(
             fallbackIcon,
             size: size * 0.55,
-            color: Colors.white,
+            color: BookpaperPalette.accent,
           ),
         ),
       );
@@ -68,9 +69,9 @@ class AppIconWidget extends ConsumerWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.12),
+        color: BookpaperPalette.cardHigh,
         borderRadius: BorderRadius.circular(size * 0.22),
-        border: Border.all(color: Colors.white24, width: 1.0),
+        border: Border.all(color: BookpaperPalette.stroke, width: 1.0),
       ),
       child: Center(
         child: Text(
@@ -78,7 +79,7 @@ class AppIconWidget extends ConsumerWidget {
           style: TextStyle(
             fontSize: size * 0.45,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: BookpaperPalette.accent,
           ),
         ),
       ),

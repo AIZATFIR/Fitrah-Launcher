@@ -222,10 +222,12 @@ P _terminalFocusSessionDeserializeProp<P>(
 const _TerminalFocusSessionstatusEnumValueMap = {
   'completed': 0,
   'cancelled': 1,
+  'interrupted': 2,
 };
 const _TerminalFocusSessionstatusValueEnumMap = {
   0: TerminalSessionStatus.completed,
   1: TerminalSessionStatus.cancelled,
+  2: TerminalSessionStatus.interrupted,
 };
 
 Id _terminalFocusSessionGetId(TerminalFocusSession object) {

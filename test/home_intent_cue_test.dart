@@ -94,7 +94,6 @@ void main() {
                 onHabitTimer: habitAction ?? (_) {},
                 onAttributedHabitTimer: attributedHabitAction,
                 onHabitSchedule: habitSchedule,
-                onAssistant: assistantAction,
                 onTaskAction:
                     taskAction ??
                     (task, {String? goalId, String? goalTitle}) async {},

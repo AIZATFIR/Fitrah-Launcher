@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme.dart';
 import '../../../widgets/activity_icon.dart';
 import '../../../models/habit.dart';
 import '../../../models/habit_entry.dart';
@@ -237,9 +237,9 @@ class _HorizontalTimelineGridState
 
     return Container(
       decoration: BoxDecoration(
-        color: AppPalette.card,
+        color: BookpaperPalette.card,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppPalette.stroke),
+        border: Border.all(color: BookpaperPalette.stroke),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -253,7 +253,7 @@ class _HorizontalTimelineGridState
                 IconButton(
                   icon: const Icon(
                     Icons.chevron_left_rounded,
-                    color: AppPalette.text,
+                    color: BookpaperPalette.text,
                     size: 26,
                   ),
                   tooltip: 'Minggu Kemarin',
@@ -275,7 +275,7 @@ class _HorizontalTimelineGridState
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            color: AppPalette.text,
+                            color: BookpaperPalette.text,
                             letterSpacing: 0.2,
                           ),
                         ),
@@ -285,7 +285,7 @@ class _HorizontalTimelineGridState
                             '(${_formatWeekRange()})',
                             style: const TextStyle(
                               fontSize: 12,
-                              color: AppPalette.textDim,
+                              color: BookpaperPalette.textDim,
                             ),
                           ),
                         ] else ...[
@@ -296,10 +296,10 @@ class _HorizontalTimelineGridState
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: AppPalette.accent.withValues(alpha: 0.15),
+                              color: BookpaperPalette.accent.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: AppPalette.accent.withValues(alpha: 0.4),
+                                color: BookpaperPalette.accent.withValues(alpha: 0.4),
                               ),
                             ),
                             child: const Text(
@@ -307,7 +307,7 @@ class _HorizontalTimelineGridState
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: AppPalette.accent,
+                                color: BookpaperPalette.accent,
                               ),
                             ),
                           ),
@@ -319,7 +319,7 @@ class _HorizontalTimelineGridState
                 IconButton(
                   icon: const Icon(
                     Icons.chevron_right_rounded,
-                    color: AppPalette.text,
+                    color: BookpaperPalette.text,
                     size: 26,
                   ),
                   tooltip: 'Minggu Depan',
@@ -329,7 +329,7 @@ class _HorizontalTimelineGridState
             ),
           ),
 
-          const Divider(height: 1, color: AppPalette.stroke),
+          const Divider(height: 1, color: BookpaperPalette.stroke),
 
           // ── 7-Day Column Header Row (Senin - Minggu) ───────────────────
           Padding(
@@ -367,12 +367,12 @@ class _HorizontalTimelineGridState
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppPalette.stroke.withValues(alpha: 0.45)
+                            ? BookpaperPalette.stroke.withValues(alpha: 0.45)
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(10),
                         border: isSelected
                             ? Border.all(
-                                color: AppPalette.accent.withValues(alpha: 0.6),
+                                color: BookpaperPalette.accent.withValues(alpha: 0.6),
                                 width: 1.2,
                               )
                             : null,
@@ -388,10 +388,10 @@ class _HorizontalTimelineGridState
                                   ? FontWeight.w800
                                   : FontWeight.w600,
                               color: isToday
-                                  ? AppPalette.accent
+                                  ? BookpaperPalette.accent
                                   : (isSelected
-                                        ? AppPalette.text
-                                        : AppPalette.textDim),
+                                        ? BookpaperPalette.text
+                                        : BookpaperPalette.textDim),
                             ),
                           ),
                           const SizedBox(height: 3),
@@ -402,7 +402,7 @@ class _HorizontalTimelineGridState
                             ),
                             decoration: isToday
                                 ? BoxDecoration(
-                                    color: AppPalette.accent,
+                                    color: BookpaperPalette.accent,
                                     borderRadius: BorderRadius.circular(8),
                                   )
                                 : null,
@@ -414,10 +414,10 @@ class _HorizontalTimelineGridState
                                     ? FontWeight.w900
                                     : FontWeight.w600,
                                 color: isToday
-                                    ? Colors.black
+                                    ? Colors.white
                                     : (isSelected
-                                          ? Colors.white
-                                          : AppPalette.textDim),
+                                          ? BookpaperPalette.text
+                                          : BookpaperPalette.textDim),
                               ),
                             ),
                           ),
@@ -430,7 +430,7 @@ class _HorizontalTimelineGridState
             ),
           ),
 
-          const Divider(height: 1, color: AppPalette.stroke),
+          const Divider(height: 1, color: BookpaperPalette.stroke),
 
           // ── Habits List ─────────────────────────────────────────────────
           if (widget.habits.isEmpty)
@@ -439,7 +439,7 @@ class _HorizontalTimelineGridState
               child: Center(
                 child: Text(
                   'Belum ada kebiasaan. Tambah kebiasaan pertama Anda.',
-                  style: TextStyle(color: AppPalette.textDim),
+                  style: TextStyle(color: BookpaperPalette.textDim),
                 ),
               ),
             )
@@ -449,7 +449,7 @@ class _HorizontalTimelineGridState
               physics: const NeverScrollableScrollPhysics(),
               itemCount: widget.habits.length,
               separatorBuilder: (_, __) =>
-                  const Divider(height: 1, color: AppPalette.stroke),
+                  const Divider(height: 1, color: BookpaperPalette.stroke),
               itemBuilder: (context, idx) {
                 final habit = widget.habits[idx];
                 final isHabitActive = _activeHabitId == habit.id;
@@ -470,7 +470,7 @@ class _HorizontalTimelineGridState
                           ActivityIcon(
                             iconKey: habit.iconKey,
                             size: 16,
-                            color: AppPalette.accent,
+                            color: BookpaperPalette.accent,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -479,7 +479,7 @@ class _HorizontalTimelineGridState
                               style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: AppPalette.text,
+                                color: BookpaperPalette.text,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -491,16 +491,16 @@ class _HorizontalTimelineGridState
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: AppPalette.bg,
+                                color: BookpaperPalette.bg,
                                 borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: AppPalette.stroke),
+                                border: Border.all(color: BookpaperPalette.stroke),
                               ),
                               child: Text(
                                 '${habit.target}${_formatUnit(habit.unit)}',
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: AppPalette.textDim,
+                                  color: BookpaperPalette.textDim,
                                 ),
                               ),
                             ),
@@ -510,7 +510,7 @@ class _HorizontalTimelineGridState
                             icon: const Icon(
                               Icons.more_horiz_rounded,
                               size: 18,
-                              color: AppPalette.textDim,
+                              color: BookpaperPalette.textDim,
                             ),
                             tooltip: 'Opsi Kebiasaan',
                             padding: EdgeInsets.zero,
@@ -572,13 +572,13 @@ class _HorizontalTimelineGridState
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: isSelectedCell
-                                        ? Colors.white
+                                        ? BookpaperPalette.text
                                         : (isTodayCell &&
                                                   status == HabitStatus.unmarked
-                                              ? AppPalette.accent.withValues(
+                                              ? BookpaperPalette.accent.withValues(
                                                   alpha: 0.5,
                                                 )
-                                              : AppPalette.stroke.withValues(
+                                              : BookpaperPalette.stroke.withValues(
                                                   alpha: 0.4,
                                                 )),
                                     width: isSelectedCell ? 2.0 : 1.0,
@@ -586,7 +586,7 @@ class _HorizontalTimelineGridState
                                   boxShadow: isSelectedCell
                                       ? [
                                           BoxShadow(
-                                            color: Colors.white.withValues(
+                                            color: BookpaperPalette.text.withValues(
                                               alpha: 0.2,
                                             ),
                                             blurRadius: 6,
@@ -646,9 +646,9 @@ class _HorizontalTimelineGridState
       margin: const EdgeInsets.only(left: 12, right: 12, bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppPalette.bg,
+        color: BookpaperPalette.bg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppPalette.stroke),
+        border: Border.all(color: BookpaperPalette.stroke),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -661,7 +661,7 @@ class _HorizontalTimelineGridState
                 children: [
                   const Icon(
                     Icons.arrow_drop_up_rounded,
-                    color: AppPalette.accent,
+                    color: BookpaperPalette.accent,
                     size: 20,
                   ),
                   Text(
@@ -669,7 +669,7 @@ class _HorizontalTimelineGridState
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: AppPalette.accent,
+                      color: BookpaperPalette.accent,
                     ),
                   ),
                 ],
@@ -684,10 +684,10 @@ class _HorizontalTimelineGridState
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: AppPalette.accent.withValues(alpha: 0.15),
+                      color: BookpaperPalette.accent.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: AppPalette.accent.withValues(alpha: 0.3),
+                        color: BookpaperPalette.accent.withValues(alpha: 0.3),
                       ),
                     ),
                     child: const Row(
@@ -696,7 +696,7 @@ class _HorizontalTimelineGridState
                         Icon(
                           Icons.timer_outlined,
                           size: 14,
-                          color: AppPalette.accent,
+                          color: BookpaperPalette.accent,
                         ),
                         SizedBox(width: 4),
                         Text(
@@ -704,7 +704,7 @@ class _HorizontalTimelineGridState
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: AppPalette.accent,
+                            color: BookpaperPalette.accent,
                           ),
                         ),
                       ],
@@ -793,9 +793,9 @@ class _HorizontalTimelineGridState
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: AppPalette.card,
+                color: BookpaperPalette.card,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppPalette.stroke),
+                border: Border.all(color: BookpaperPalette.stroke),
               ),
               child: Row(
                 children: [
@@ -805,7 +805,7 @@ class _HorizontalTimelineGridState
                       autofocus: true,
                       style: const TextStyle(
                         fontSize: 13,
-                        color: AppPalette.text,
+                        color: BookpaperPalette.text,
                       ),
                       decoration: const InputDecoration(
                         border: InputBorder.none,
@@ -820,7 +820,7 @@ class _HorizontalTimelineGridState
                     icon: const Icon(
                       Icons.check_rounded,
                       size: 18,
-                      color: AppPalette.accent,
+                      color: BookpaperPalette.accent,
                     ),
                     tooltip: 'Simpan Catatan',
                     onPressed: () =>
@@ -848,10 +848,10 @@ class _HorizontalTimelineGridState
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
-          color: isActive ? color.withValues(alpha: 0.22) : AppPalette.card,
+          color: isActive ? color.withValues(alpha: 0.22) : BookpaperPalette.card,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isActive ? color : AppPalette.stroke,
+            color: isActive ? color : BookpaperPalette.stroke,
             width: isActive ? 1.5 : 1.0,
           ),
         ),
@@ -869,7 +869,7 @@ class _HorizontalTimelineGridState
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
-                color: isActive ? color : AppPalette.textDim,
+                color: isActive ? color : BookpaperPalette.textDim,
               ),
             ),
           ],
@@ -887,18 +887,18 @@ class _HorizontalTimelineGridState
       case HabitStatus.skip:
         return const Color(0xFF0EA5E9); // Blue
       case HabitStatus.unmarked:
-        return isToday ? const Color(0xFF1E293B) : const Color(0xFF0F172A);
+        return isToday ? const Color(0xFFEAD7B8) : const Color(0xFF0F172A);
     }
   }
 
   Widget _buildCellIcon(HabitStatus status) {
     switch (status) {
       case HabitStatus.yes:
-        return const Icon(Icons.check_rounded, color: Colors.white, size: 20);
+        return const Icon(Icons.check_rounded, color: BookpaperPalette.text, size: 20);
       case HabitStatus.no:
-        return const Icon(Icons.close_rounded, color: Colors.white, size: 18);
+        return const Icon(Icons.close_rounded, color: BookpaperPalette.text, size: 18);
       case HabitStatus.skip:
-        return const Icon(Icons.redo_rounded, color: Colors.white, size: 16);
+        return const Icon(Icons.redo_rounded, color: BookpaperPalette.text, size: 16);
       case HabitStatus.unmarked:
         return const SizedBox.shrink();
     }
@@ -942,7 +942,7 @@ class DogEarPainter extends CustomPainter {
       ..lineTo(size.width, foldSize);
 
     final linePaint = Paint()
-      ..color = Colors.black.withValues(alpha: 0.3)
+      ..color = Colors.white.withValues(alpha: 0.3)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8;
 

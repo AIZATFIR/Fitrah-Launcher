@@ -6,12 +6,14 @@ import '../core/time_math.dart';
 import '../data/store/focus_store.dart';
 import '../data/store/native_focus_store.dart';
 import '../data/repositories/activity_repository.dart';
+import '../data/repositories/daily_note_sync_repository.dart';
 import '../data/repositories/blueprint_repository.dart';
 import '../data/repositories/preset_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/task_repository.dart';
 import '../models/activity.dart';
 import '../models/app_settings.dart';
+import '../models/daily_note.dart';
 import '../models/preset.dart';
 import '../models/routine_blueprint.dart';
 import '../models/task.dart';
@@ -74,6 +76,24 @@ final settingsRepoProvider = Provider<SettingsRepository>(
 final settingsProvider = StreamProvider<AppSettings>(
   (ref) => ref.watch(settingsRepoProvider).watch(),
 );
+
+final dailyNoteSyncRepositoryProvider = Provider<DailyNoteSyncRepository>((ref) {
+  final store = ref.watch(focusStoreProvider);
+  if (store == null) throw StateError('Local storage is unavailable.');
+  return DailyNoteSyncRepository(store);
+});
+
+final dailyNotesProvider = StreamProvider<List<DailyNote>>((ref) {
+  final store = ref.watch(focusStoreProvider);
+  if (store == null) return const Stream.empty();
+  return store.watch().asyncMap((_) async {
+    final notes = (await store.dailyNotes.all())
+        .where((note) => !note.isDeleted)
+        .toList()
+      ..sort((a, b) => a.dateKey.compareTo(b.dateKey));
+    return notes;
+  });
+});
 
 final presetsProvider = StreamProvider<List<Preset>>(
   (ref) => ref.watch(presetRepoProvider).watchAll(),

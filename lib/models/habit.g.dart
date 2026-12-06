@@ -89,26 +89,32 @@ const HabitSchema = CollectionSchema(
       name: r'recurrence',
       type: IsarType.string,
     ),
-    r'target': PropertySchema(id: 16, name: r'target', type: IsarType.long),
-    r'thingType': PropertySchema(
+    r'syncId': PropertySchema(id: 16, name: r'syncId', type: IsarType.string),
+    r'syncRevision': PropertySchema(
       id: 17,
+      name: r'syncRevision',
+      type: IsarType.long,
+    ),
+    r'target': PropertySchema(id: 18, name: r'target', type: IsarType.long),
+    r'thingType': PropertySchema(
+      id: 19,
       name: r'thingType',
       type: IsarType.byte,
       enumMap: _HabitthingTypeEnumValueMap,
     ),
     r'timerEnabled': PropertySchema(
-      id: 18,
+      id: 20,
       name: r'timerEnabled',
       type: IsarType.bool,
     ),
     r'unit': PropertySchema(
-      id: 19,
+      id: 21,
       name: r'unit',
       type: IsarType.byte,
       enumMap: _HabitunitEnumValueMap,
     ),
     r'updatedAt': PropertySchema(
-      id: 20,
+      id: 22,
       name: r'updatedAt',
       type: IsarType.dateTime,
     ),
@@ -119,7 +125,21 @@ const HabitSchema = CollectionSchema(
   deserialize: _habitDeserialize,
   deserializeProp: _habitDeserializeProp,
   idName: r'id',
-  indexes: {},
+  indexes: {
+    r'syncId': IndexSchema(
+      id: 753859347980182 * 10000 + 7566,
+      name: r'syncId',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'syncId',
+          type: IndexType.hash,
+          caseSensitive: true,
+        ),
+      ],
+    ),
+  },
   links: {},
   embeddedSchemas: {},
 
@@ -159,6 +179,7 @@ int _habitEstimateSize(
     }
   }
   bytesCount += 3 + object.recurrence.length * 3;
+  bytesCount += 3 + object.syncId.length * 3;
   return bytesCount;
 }
 
@@ -184,11 +205,13 @@ void _habitSerialize(
   writer.writeString(offsets[13], object.preferredTime);
   writer.writeString(offsets[14], object.progressionPlanJson);
   writer.writeString(offsets[15], object.recurrence);
-  writer.writeLong(offsets[16], object.target);
-  writer.writeByte(offsets[17], object.thingType.index);
-  writer.writeBool(offsets[18], object.timerEnabled);
-  writer.writeByte(offsets[19], object.unit.index);
-  writer.writeDateTime(offsets[20], object.updatedAt);
+  writer.writeString(offsets[16], object.syncId);
+  writer.writeLong(offsets[17], object.syncRevision);
+  writer.writeLong(offsets[18], object.target);
+  writer.writeByte(offsets[19], object.thingType.index);
+  writer.writeBool(offsets[20], object.timerEnabled);
+  writer.writeByte(offsets[21], object.unit.index);
+  writer.writeDateTime(offsets[22], object.updatedAt);
 }
 
 Habit _habitDeserialize(
@@ -215,15 +238,17 @@ Habit _habitDeserialize(
   object.preferredTime = reader.readStringOrNull(offsets[13]);
   object.progressionPlanJson = reader.readStringOrNull(offsets[14]);
   object.recurrence = reader.readString(offsets[15]);
-  object.target = reader.readLong(offsets[16]);
+  object.syncId = reader.readString(offsets[16]);
+  object.syncRevision = reader.readLong(offsets[17]);
+  object.target = reader.readLong(offsets[18]);
   object.thingType =
-      _HabitthingTypeValueEnumMap[reader.readByteOrNull(offsets[17])] ??
+      _HabitthingTypeValueEnumMap[reader.readByteOrNull(offsets[19])] ??
       ThingType.habit;
-  object.timerEnabled = reader.readBool(offsets[18]);
+  object.timerEnabled = reader.readBool(offsets[20]);
   object.unit =
-      _HabitunitValueEnumMap[reader.readByteOrNull(offsets[19])] ??
+      _HabitunitValueEnumMap[reader.readByteOrNull(offsets[21])] ??
       HabitUnit.min;
-  object.updatedAt = reader.readDateTimeOrNull(offsets[20]);
+  object.updatedAt = reader.readDateTimeOrNull(offsets[22]);
   return object;
 }
 
@@ -267,18 +292,22 @@ P _habitDeserializeProp<P>(
     case 15:
       return (reader.readString(offset)) as P;
     case 16:
-      return (reader.readLong(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 17:
+      return (reader.readLong(offset)) as P;
+    case 18:
+      return (reader.readLong(offset)) as P;
+    case 19:
       return (_HabitthingTypeValueEnumMap[reader.readByteOrNull(offset)] ??
               ThingType.habit)
           as P;
-    case 18:
+    case 20:
       return (reader.readBool(offset)) as P;
-    case 19:
+    case 21:
       return (_HabitunitValueEnumMap[reader.readByteOrNull(offset)] ??
               HabitUnit.min)
           as P;
-    case 20:
+    case 22:
       return (reader.readDateTimeOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -384,6 +413,58 @@ extension HabitQueryWhere on QueryBuilder<Habit, Habit, QWhereClause> {
           includeUpper: includeUpper,
         ),
       );
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterWhereClause> syncIdEqualTo(String syncId) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'syncId', value: [syncId]),
+      );
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterWhereClause> syncIdNotEqualTo(
+    String syncId,
+  ) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'syncId',
+                lower: [],
+                upper: [syncId],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'syncId',
+                lower: [syncId],
+                includeLower: false,
+                upper: [],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'syncId',
+                lower: [syncId],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'syncId',
+                lower: [],
+                upper: [syncId],
+                includeUpper: false,
+              ),
+            );
+      }
     });
   }
 }
@@ -2124,6 +2205,211 @@ extension HabitQueryFilter on QueryBuilder<Habit, Habit, QFilterCondition> {
     });
   }
 
+  QueryBuilder<Habit, Habit, QAfterFilterCondition> syncIdEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'syncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterFilterCondition> syncIdGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'syncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterFilterCondition> syncIdLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'syncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterFilterCondition> syncIdBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'syncId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterFilterCondition> syncIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'syncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterFilterCondition> syncIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'syncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterFilterCondition> syncIdContains(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'syncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterFilterCondition> syncIdMatches(
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'syncId',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterFilterCondition> syncIdIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'syncId', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterFilterCondition> syncIdIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'syncId', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterFilterCondition> syncRevisionEqualTo(
+    int value,
+  ) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'syncRevision', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterFilterCondition> syncRevisionGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'syncRevision',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterFilterCondition> syncRevisionLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'syncRevision',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterFilterCondition> syncRevisionBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'syncRevision',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
   QueryBuilder<Habit, Habit, QAfterFilterCondition> targetEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -2570,6 +2856,30 @@ extension HabitQuerySortBy on QueryBuilder<Habit, Habit, QSortBy> {
     });
   }
 
+  QueryBuilder<Habit, Habit, QAfterSortBy> sortBySyncId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'syncId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterSortBy> sortBySyncIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'syncId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterSortBy> sortBySyncRevision() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'syncRevision', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterSortBy> sortBySyncRevisionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'syncRevision', Sort.desc);
+    });
+  }
+
   QueryBuilder<Habit, Habit, QAfterSortBy> sortByTarget() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'target', Sort.asc);
@@ -2824,6 +3134,30 @@ extension HabitQuerySortThenBy on QueryBuilder<Habit, Habit, QSortThenBy> {
     });
   }
 
+  QueryBuilder<Habit, Habit, QAfterSortBy> thenBySyncId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'syncId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterSortBy> thenBySyncIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'syncId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterSortBy> thenBySyncRevision() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'syncRevision', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QAfterSortBy> thenBySyncRevisionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'syncRevision', Sort.desc);
+    });
+  }
+
   QueryBuilder<Habit, Habit, QAfterSortBy> thenByTarget() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'target', Sort.asc);
@@ -3002,6 +3336,20 @@ extension HabitQueryWhereDistinct on QueryBuilder<Habit, Habit, QDistinct> {
     });
   }
 
+  QueryBuilder<Habit, Habit, QDistinct> distinctBySyncId({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'syncId', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Habit, Habit, QDistinct> distinctBySyncRevision() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'syncRevision');
+    });
+  }
+
   QueryBuilder<Habit, Habit, QDistinct> distinctByTarget() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'target');
@@ -3134,6 +3482,18 @@ extension HabitQueryProperty on QueryBuilder<Habit, Habit, QQueryProperty> {
   QueryBuilder<Habit, String, QQueryOperations> recurrenceProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'recurrence');
+    });
+  }
+
+  QueryBuilder<Habit, String, QQueryOperations> syncIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'syncId');
+    });
+  }
+
+  QueryBuilder<Habit, int, QQueryOperations> syncRevisionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'syncRevision');
     });
   }
 

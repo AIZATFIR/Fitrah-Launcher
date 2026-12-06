@@ -2,14 +2,17 @@ import 'dart:async';
 import '../store/focus_store.dart';
 import '../store/native_focus_store.dart';
 import 'package:isar_community/isar.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../models/task.dart';
+import 'sync_outbox_repository.dart';
 
 class TaskRepository {
   TaskRepository(Isar? isar)
     : isar = isar == null ? null : NativeFocusStore(isar);
   TaskRepository.store(this.isar);
   final FocusStore? isar;
+  final SyncOutboxRepository _syncOutbox = SyncOutboxRepository();
 
   final List<Task> _memoryTasks = [];
   int _nextMemoryId = 1;
@@ -74,8 +77,13 @@ class TaskRepository {
       return task.id;
     }
     return isar!.writeTxn(() async {
-      task.createdAt = DateTime.now();
-      return await isar!.tasks.put(task);
+      task
+        ..syncId = task.syncId.isEmpty ? const Uuid().v4() : task.syncId
+        ..createdAt = DateTime.now()
+        ..syncRevision = 1;
+      final id = await isar!.tasks.put(task);
+      await _syncOutbox.enqueueTaskInTransaction(isar!, task, baseRevision: 0);
+      return id;
     });
   }
 
@@ -88,8 +96,20 @@ class TaskRepository {
       return true;
     }
     return isar!.writeTxn(() async {
-      task.updatedAt = DateTime.now();
+      final existing = await isar!.tasks.get(task.id);
+      if (existing == null) return false;
+      final baseRevision = existing.syncRevision;
+      task
+        ..syncId = existing.syncId
+        ..syncRevision = baseRevision + 1
+        ..createdAt = existing.createdAt
+        ..updatedAt = DateTime.now();
       await isar!.tasks.put(task);
+      await _syncOutbox.enqueueTaskInTransaction(
+        isar!,
+        task,
+        baseRevision: baseRevision,
+      );
       return true;
     });
   }
@@ -101,6 +121,16 @@ class TaskRepository {
       return true;
     }
     return isar!.writeTxn(() async {
+      final task = await isar!.tasks.get(id);
+      if (task == null) return false;
+      final baseRevision = task.syncRevision;
+      task.updatedAt = DateTime.now();
+      await _syncOutbox.enqueueTaskInTransaction(
+        isar!,
+        task,
+        baseRevision: baseRevision,
+        tombstone: true,
+      );
       return await isar!.tasks.delete(id);
     });
   }
@@ -121,9 +151,16 @@ class TaskRepository {
     await isar!.writeTxn(() async {
       final task = await isar!.tasks.get(id);
       if (task != null) {
+        final baseRevision = task.syncRevision;
         task.isCompleted = !task.isCompleted;
         task.updatedAt = DateTime.now();
+        task.syncRevision = baseRevision + 1;
         await isar!.tasks.put(task);
+        await _syncOutbox.enqueueTaskInTransaction(
+          isar!,
+          task,
+          baseRevision: baseRevision,
+        );
       }
     });
   }
@@ -151,6 +188,7 @@ class TaskRepository {
     await isar!.writeTxn(() async {
       final task = await isar!.tasks.get(id);
       if (task != null) {
+        final baseRevision = task.syncRevision;
         task.importance = (quadrant == 0 || quadrant == 1) ? 1 : 0;
         if (quadrant == 0 || quadrant == 2) {
           if (!task.isUrgent) {
@@ -160,7 +198,13 @@ class TaskRepository {
           task.deadline = null;
         }
         task.updatedAt = DateTime.now();
+        task.syncRevision = baseRevision + 1;
         await isar!.tasks.put(task);
+        await _syncOutbox.enqueueTaskInTransaction(
+          isar!,
+          task,
+          baseRevision: baseRevision,
+        );
       }
     });
   }

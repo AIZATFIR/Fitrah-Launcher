@@ -66,7 +66,7 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
               ActivityIcon(
                 iconKey: activity.iconKey,
                 size: 16,
-                color: AppPalette.accent,
+                color: BookpaperPalette.accent,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -128,9 +128,9 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppPalette.card.withValues(alpha: 0.92),
+        color: BookpaperPalette.card.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppPalette.stroke.withValues(alpha: 0.7)),
+        border: Border.all(color: BookpaperPalette.stroke.withValues(alpha: 0.7)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.25),
@@ -202,7 +202,7 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
                     _isExpanded
                         ? Icons.keyboard_arrow_down_rounded
                         : Icons.keyboard_arrow_up_rounded,
-                    color: AppPalette.accent,
+                    color: BookpaperPalette.accent,
                     size: 22,
                   ),
                   tooltip: _isExpanded ? 'Sembunyikan Niat' : 'Buka Input Niat',
@@ -223,20 +223,20 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
                   const Icon(
                     Icons.arrow_forward_rounded,
                     size: 12,
-                    color: AppPalette.textDim,
+                    color: BookpaperPalette.textDim,
                   ),
                   const SizedBox(width: 6),
                   ActivityIcon(
                     iconKey: nextActivity.iconKey,
                     size: 14,
-                    color: AppPalette.textDim,
+                    color: BookpaperPalette.textDim,
                   ),
                   const SizedBox(width: 4),
                   Text(
                     'Berikutnya: ${nextActivity.title} (${formatMinuteOfHalf(nextActivity.startMinute, nextActivity.ampmHalf, is24h: is24h)})',
                     style: const TextStyle(
                       fontSize: 11,
-                      color: AppPalette.textDim,
+                      color: BookpaperPalette.textDim,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -245,7 +245,7 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
             ],
 
             const SizedBox(height: 12),
-            const Divider(height: 1, color: AppPalette.stroke),
+            const Divider(height: 1, color: BookpaperPalette.stroke),
             const SizedBox(height: 12),
 
             // Keep the intent field open for the user's own wording.
@@ -257,7 +257,7 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
                     focusNode: _focusNode,
                     style: const TextStyle(
                       fontSize: 13,
-                      color: AppPalette.text,
+                      color: BookpaperPalette.text,
                     ),
                     onSubmitted: _submitIntent,
                     decoration: InputDecoration(
@@ -267,24 +267,24 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
                         vertical: 10,
                       ),
                       filled: true,
-                      fillColor: AppPalette.bg,
+                      fillColor: BookpaperPalette.bg,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppPalette.stroke),
+                        borderSide: const BorderSide(color: BookpaperPalette.stroke),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppPalette.stroke),
+                        borderSide: const BorderSide(color: BookpaperPalette.stroke),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppPalette.accent),
+                        borderSide: const BorderSide(color: BookpaperPalette.accent),
                       ),
                       suffixIcon: IconButton(
                         icon: const Icon(
                           Icons.arrow_forward_rounded,
                           size: 16,
-                          color: AppPalette.accent,
+                          color: BookpaperPalette.accent,
                         ),
                         onPressed: () => _submitIntent(_intentCtrl.text),
                       ),
@@ -329,7 +329,7 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: AppPalette.text,
+                  color: BookpaperPalette.text,
                 ),
               ),
               const SizedBox(height: 2),
@@ -355,15 +355,15 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: AppPalette.accent.withValues(alpha: 0.12),
+            color: BookpaperPalette.accent.withValues(alpha: 0.12),
             shape: BoxShape.circle,
-            border: Border.all(color: AppPalette.accent.withValues(alpha: 0.3)),
+            border: Border.all(color: BookpaperPalette.accent.withValues(alpha: 0.3)),
           ),
           alignment: Alignment.center,
           child: const Icon(
             Icons.wb_sunny_outlined,
             size: 18,
-            color: AppPalette.accent,
+            color: BookpaperPalette.accent,
           ),
         ),
         const SizedBox(width: 10),
@@ -377,7 +377,7 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: AppPalette.text,
+                  color: BookpaperPalette.text,
                 ),
               ),
               const SizedBox(height: 2),
@@ -385,7 +385,7 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
                 next != null
                     ? 'Berikutnya: ${next.title}'
                     : 'Tidak ada jadwal tersisa',
-                style: const TextStyle(fontSize: 11, color: AppPalette.textDim),
+                style: const TextStyle(fontSize: 11, color: BookpaperPalette.textDim),
               ),
             ],
           ),

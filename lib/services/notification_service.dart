@@ -131,8 +131,9 @@ class NotificationService {
   /// Reconcile one persistent, public-visibility notification after opt-in.
   /// This method never prompts; permission is requested by the explicit setting.
   Future<bool> showPinnedGoal(String goal) async {
-    if (!_ready || defaultTargetPlatform != TargetPlatform.android)
+    if (!_ready || defaultTargetPlatform != TargetPlatform.android) {
       return false;
+    }
     if (!await goalCuePermissionGranted()) {
       await cancelPinnedGoal();
       return false;

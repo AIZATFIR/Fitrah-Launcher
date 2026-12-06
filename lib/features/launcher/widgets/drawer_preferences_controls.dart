@@ -31,10 +31,10 @@ class DrawerPreferencesControls extends ConsumerWidget {
       );
     }
     return Card(
-      color: AppPalette.card,
+      color: BookpaperPalette.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppPalette.stroke),
+        side: const BorderSide(color: BookpaperPalette.stroke),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

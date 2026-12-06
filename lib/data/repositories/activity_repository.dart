@@ -1,11 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 import '../store/focus_store.dart';
 import '../store/native_focus_store.dart';
 
 import 'package:isar_community/isar.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../core/time_math.dart';
 import '../../models/activity.dart';
+import '../../domain/activity_sync_codec.dart';
+import '../../domain/sync_operation.dart';
+import '../../models/sync_outbox_record.dart';
 import '../../services/notification_service.dart';
 
 class ActivityRepository {
@@ -200,6 +205,9 @@ class ActivityRepository {
     a.date = dateOnly(a.date);
     a.updatedAt = DateTime.now();
     if (_isar == null) {
+      final existing = a.id <= 0 ? null : _memStore[a.id];
+      if (existing != null) a.syncId = existing.syncId;
+      if (a.syncId.isEmpty) a.syncId = const Uuid().v4();
       if (a.id == Isar.autoIncrement || a.id <= 0) {
         a.id = _memIdCounter++;
       }
@@ -207,9 +215,49 @@ class ActivityRepository {
       _memController.add(null);
       return a.id;
     }
-    final id = await _isar.writeTxn(() => _isar.activitys.put(a));
+    final id = await _isar.writeTxn(() async {
+      if (a.id != Isar.autoIncrement && a.id > 0) {
+        final existing = await _isar.activitys.get(a.id);
+        if (existing != null) {
+          a.syncId = existing.syncId;
+          a.syncRevision = existing.syncRevision;
+        }
+      }
+      if (a.syncId.isEmpty) a.syncId = const Uuid().v4();
+      final baseRevision = a.syncRevision;
+      a.syncRevision = baseRevision + 1;
+      final id = await _isar.activitys.put(a);
+      await _enqueueActivityMutationInTransaction(a, baseRevision);
+      return id;
+    });
     await _notifier.scheduleForActivity(a, leadMinutes: notifLeadMinutes);
     return id;
+  }
+
+  Future<void> _enqueueActivityMutationInTransaction(
+    Activity activity,
+    int baseRevision, {
+    bool tombstone = false,
+  }) async {
+    final store = _isar;
+    if (store == null || !store.isDurable) return;
+    final operation = SyncOperation.create(
+      operationId: const Uuid().v4(),
+      sourceStoreId: 'fitrah-${activity.syncId}',
+      entityType: 'activity',
+      entityKey: activity.syncId,
+      baseRevision: baseRevision,
+      payload: tombstone
+          ? {'id': activity.syncId}
+          : encodeActivitySyncPayload(activity, revision: baseRevision + 1),
+      updatedAtUtc: activity.updatedAt,
+      tombstone: tombstone,
+    );
+    await store.enqueueSyncRecord(
+      SyncOutboxRecord()
+        ..operationId = operation.operationId
+        ..encodedOperation = jsonEncode(operation.encode()),
+    );
   }
 
   /// Delete only a single instance of a recurring activity for [targetDate].
@@ -241,7 +289,14 @@ class ActivityRepository {
       }
       _memController.add(null);
     } else {
-      await _isar.writeTxn(() => _isar.activitys.putAll(group));
+      await _isar.writeTxn(() async {
+        for (final row in group) {
+          final base = row.syncRevision;
+          row.syncRevision = base + 1;
+          await _isar.activitys.put(row);
+          await _enqueueActivityMutationInTransaction(row, base);
+        }
+      });
     }
   }
 
@@ -307,8 +362,19 @@ class ActivityRepository {
       return editedSegments.first.id;
     }
     final id = await _isar.writeTxn(() async {
-      await _isar.activitys.putAll(group);
-      final ids = await _isar.activitys.putAll(editedSegments);
+      for (final row in group) {
+        final base = row.syncRevision;
+        row.syncRevision = base + 1;
+        await _isar.activitys.put(row);
+        await _enqueueActivityMutationInTransaction(row, base);
+      }
+      final ids = <int>[];
+      for (final edited in editedSegments) {
+        final base = edited.syncRevision;
+        edited.syncRevision = base + 1;
+        ids.add(await _isar.activitys.put(edited));
+        await _enqueueActivityMutationInTransaction(edited, base);
+      }
       return ids.first;
     });
     await _notifier.scheduleForActivity(editedSegments.first);
@@ -383,7 +449,12 @@ class ActivityRepository {
     if (dbActivity == null) return;
     dbActivity.isLocked = locked;
     dbActivity.updatedAt = DateTime.now();
-    await _isar.writeTxn(() => _isar.activitys.put(dbActivity));
+    await _isar.writeTxn(() async {
+      final base = dbActivity.syncRevision;
+      dbActivity.syncRevision = base + 1;
+      await _isar.activitys.put(dbActivity);
+      await _enqueueActivityMutationInTransaction(dbActivity, base);
+    });
   }
 
   Future<List<Activity>> getGroup(String groupId) async {
@@ -447,6 +518,8 @@ class ActivityRepository {
       final previous = oldRows[index];
       segments[index]
         ..id = previous.id
+        ..syncId = previous.syncId
+        ..syncRevision = previous.syncRevision
         ..createdAt = previous.createdAt
         ..isCompleted = previous.isCompleted
         ..actualDurationSeconds = previous.actualDurationSeconds
@@ -476,8 +549,20 @@ class ActivityRepository {
         .map((row) => row.id)
         .toList();
     await _isar.writeTxn(() async {
+      for (final removed in oldRows.skip(segments.length)) {
+        await _enqueueActivityMutationInTransaction(
+          removed,
+          removed.syncRevision,
+          tombstone: true,
+        );
+      }
       await _isar.activitys.deleteAll(removedIds);
-      await _isar.activitys.putAll(segments);
+      for (final segment in segments) {
+        final base = segment.syncRevision;
+        segment.syncRevision = base + 1;
+        await _isar.activitys.put(segment);
+        await _enqueueActivityMutationInTransaction(segment, base);
+      }
     });
     for (final id in oldRows.map((row) => row.id)) {
       await _notifier.cancelForActivity(id);
@@ -505,9 +590,16 @@ class ActivityRepository {
       return;
     }
     final group = await getGroup(a.groupId!);
-    await _isar.writeTxn(
-      () => _isar.activitys.deleteAll(group.map((x) => x.id).toList()),
-    );
+    await _isar.writeTxn(() async {
+      for (final row in group) {
+        await _enqueueActivityMutationInTransaction(
+          row,
+          row.syncRevision,
+          tombstone: true,
+        );
+      }
+      await _isar.activitys.deleteAll(group.map((x) => x.id).toList());
+    });
     for (final g in group) {
       await _notifier.cancelForActivity(g.id);
     }
@@ -519,7 +611,16 @@ class ActivityRepository {
       _memController.add(null);
       return true;
     }
-    final result = await _isar.writeTxn(() => _isar.activitys.delete(id));
+    final result = await _isar.writeTxn(() async {
+      final row = await _isar.activitys.get(id);
+      if (row == null) return false;
+      await _enqueueActivityMutationInTransaction(
+        row,
+        row.syncRevision,
+        tombstone: true,
+      );
+      return _isar.activitys.delete(id);
+    });
     await _notifier.cancelForActivity(id);
     return result;
   }
@@ -600,11 +701,22 @@ class ActivityRepository {
         dateOnly(dbActivity.date) != dateOnly(activity.date)) {
       final clone = _cloneForSpecificDate(dbActivity, activity.date)
         ..isCompleted = done;
-      await _isar.writeTxn(() => _isar.activitys.put(clone));
+      await _isar.writeTxn(() async {
+        clone.syncRevision = dbActivity.syncRevision;
+        final base = clone.syncRevision;
+        clone.syncRevision = base + 1;
+        await _isar.activitys.put(clone);
+        await _enqueueActivityMutationInTransaction(clone, base);
+      });
     } else {
       dbActivity.isCompleted = done;
       dbActivity.updatedAt = DateTime.now();
-      await _isar.writeTxn(() => _isar.activitys.put(dbActivity));
+      await _isar.writeTxn(() async {
+        final base = dbActivity.syncRevision;
+        dbActivity.syncRevision = base + 1;
+        await _isar.activitys.put(dbActivity);
+        await _enqueueActivityMutationInTransaction(dbActivity, base);
+      });
     }
   }
 
@@ -624,11 +736,22 @@ class ActivityRepository {
         dateOnly(dbActivity.date) != dateOnly(activity.date)) {
       final clone = _cloneForSpecificDate(dbActivity, activity.date)
         ..importance = importance;
-      await _isar.writeTxn(() => _isar.activitys.put(clone));
+      await _isar.writeTxn(() async {
+        clone.syncRevision = dbActivity.syncRevision;
+        final base = clone.syncRevision;
+        clone.syncRevision = base + 1;
+        await _isar.activitys.put(clone);
+        await _enqueueActivityMutationInTransaction(clone, base);
+      });
     } else {
       dbActivity.importance = importance;
       dbActivity.updatedAt = DateTime.now();
-      await _isar.writeTxn(() => _isar.activitys.put(dbActivity));
+      await _isar.writeTxn(() async {
+        final base = dbActivity.syncRevision;
+        dbActivity.syncRevision = base + 1;
+        await _isar.activitys.put(dbActivity);
+        await _enqueueActivityMutationInTransaction(dbActivity, base);
+      });
     }
   }
 
@@ -648,11 +771,22 @@ class ActivityRepository {
         dateOnly(dbActivity.date) != dateOnly(activity.date)) {
       final clone = _cloneForSpecificDate(dbActivity, activity.date)
         ..deadline = deadline;
-      await _isar.writeTxn(() => _isar.activitys.put(clone));
+      await _isar.writeTxn(() async {
+        clone.syncRevision = dbActivity.syncRevision;
+        final base = clone.syncRevision;
+        clone.syncRevision = base + 1;
+        await _isar.activitys.put(clone);
+        await _enqueueActivityMutationInTransaction(clone, base);
+      });
     } else {
       dbActivity.deadline = deadline;
       dbActivity.updatedAt = DateTime.now();
-      await _isar.writeTxn(() => _isar.activitys.put(dbActivity));
+      await _isar.writeTxn(() async {
+        final base = dbActivity.syncRevision;
+        dbActivity.syncRevision = base + 1;
+        await _isar.activitys.put(dbActivity);
+        await _enqueueActivityMutationInTransaction(dbActivity, base);
+      });
     }
   }
 

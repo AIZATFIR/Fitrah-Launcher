@@ -4,9 +4,12 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:drift/wasm.dart';
 import 'package:isar_community/isar.dart';
+import 'package:uuid/uuid.dart';
 
 import 'focus_store.dart';
 import 'live_model_codec.dart';
+import '../../models/sync_outbox_record.dart';
+import '../../models/task.dart';
 
 class _RecordsDatabase extends GeneratedDatabase {
   _RecordsDatabase(super.connection) : super.connect();
@@ -81,12 +84,63 @@ class BrowserFocusStore extends FocusStore implements RecoveryJournal {
     try {
       // Force opening and schema validation before production can render Home.
       await db.customSelect('SELECT count(*) AS n FROM records').getSingle();
-      return BrowserFocusStore._(db, modes.first);
+      await db.customStatement(
+        "CREATE TABLE IF NOT EXISTS sync_outbox (operation_id TEXT PRIMARY KEY NOT NULL, owner_uid TEXT, state TEXT NOT NULL DEFAULT 'pending', encoded_operation TEXT NOT NULL)",
+      );
+      final outboxColumns = await db
+          .customSelect('PRAGMA table_info(sync_outbox)')
+          .get();
+      if (!outboxColumns.any(
+        (row) => row.read<String>('name') == 'owner_uid',
+      )) {
+        await db.customStatement(
+          'ALTER TABLE sync_outbox ADD COLUMN owner_uid TEXT',
+        );
+      }
+      if (!outboxColumns.any((row) => row.read<String>('name') == 'state')) {
+        await db.customStatement(
+          "ALTER TABLE sync_outbox ADD COLUMN state TEXT NOT NULL DEFAULT 'pending'",
+        );
+      }
+      final store = BrowserFocusStore._(db, modes.first);
+      await store._backfillActivitySyncIds();
+      await store._backfillTaskSyncIds();
+      return store;
     } catch (_) {
       await db.close();
       rethrow;
     }
   }
+
+  Future<void> _backfillActivitySyncIds() => writeTxn(() async {
+    for (final activity in await activitys.all()) {
+      if (activity.syncId.isEmpty) {
+        activity.syncId = const Uuid().v4();
+        await activitys.put(activity);
+      }
+    }
+    for (final habit in await habits.all()) {
+      if (habit.syncId.isEmpty) {
+        habit.syncId = const Uuid().v4();
+        await habits.put(habit);
+      }
+    }
+    for (final entry in await habitEntrys.all()) {
+      if (entry.syncId.isEmpty) {
+        entry.syncId = const Uuid().v4();
+        await habitEntrys.put(entry);
+      }
+    }
+  });
+
+  Future<void> _backfillTaskSyncIds() => writeTxn(() async {
+    for (final task in await all<Task>()) {
+      if (task.syncId.isEmpty) {
+        task.syncId = const Uuid().v4();
+        await put<Task>(task);
+      }
+    }
+  });
 
   bool get _inTransaction => Zone.current[_transactionKey] != null;
   void _requireWrite() {
@@ -212,9 +266,201 @@ class BrowserFocusStore extends FocusStore implements RecoveryJournal {
   }
 
   @override
+  Future<void> enqueueSyncRecord(SyncOutboxRecord record) async {
+    _requireWrite();
+    await _db.customStatement(
+      'INSERT INTO sync_outbox(operation_id,owner_uid,state,encoded_operation) VALUES(?,?,?,?) ON CONFLICT(operation_id) DO UPDATE SET owner_uid=excluded.owner_uid,state=excluded.state,encoded_operation=excluded.encoded_operation',
+      [
+        record.operationId,
+        record.ownerUid,
+        record.state,
+        record.encodedOperation,
+      ],
+    );
+    _db.notifyUpdates({const TableUpdate('sync_outbox')});
+  }
+
+  @override
+  Future<List<SyncOutboxRecord>> pendingSyncRecords({int limit = 100}) async {
+    if (limit < 1 || limit > 5000) throw ArgumentError.value(limit, 'limit');
+    final rows = await _db
+        .customSelect(
+          "SELECT operation_id,owner_uid,state,encoded_operation FROM sync_outbox WHERE state = 'pending' ORDER BY operation_id LIMIT ?",
+          variables: [Variable(limit)],
+        )
+        .get();
+    return rows
+        .map(
+          (row) => SyncOutboxRecord()
+            ..operationId = row.read<String>('operation_id')
+            ..ownerUid = row.readNullable<String>('owner_uid')
+            ..state = row.read<String>('state')
+            ..encodedOperation = row.read<String>('encoded_operation'),
+        )
+        .toList();
+  }
+
+  @override
+  Future<void> bindUnassignedSyncRecords(
+    String ownerUid, {
+    required Set<String> entityTypes,
+  }) async {
+    _requireWrite();
+    final rows = await _db
+        .customSelect(
+          "SELECT operation_id,encoded_operation FROM sync_outbox WHERE owner_uid IS NULL AND state = 'pending'",
+        )
+        .get();
+    for (final row in rows) {
+      try {
+        final operation = jsonDecode(row.read<String>('encoded_operation'));
+        if (operation is Map && entityTypes.contains(operation['entityType'])) {
+          await _db.customUpdate(
+            "UPDATE sync_outbox SET owner_uid = ? WHERE operation_id = ? AND owner_uid IS NULL AND state = 'pending'",
+            variables: [
+              Variable(ownerUid),
+              Variable(row.read<String>('operation_id')),
+            ],
+          );
+        }
+      } catch (_) {
+        // Leave malformed pending records unbound; never infer their scope.
+      }
+    }
+    _db.notifyUpdates({const TableUpdate('sync_outbox')});
+  }
+
+  @override
+  Future<List<SyncOutboxRecord>> pendingSyncRecordsFor(
+    String ownerUid, {
+    int limit = 100,
+  }) async {
+    if (limit < 1 || limit > 5000) throw ArgumentError.value(limit, 'limit');
+    final rows = await _db
+        .customSelect(
+          "SELECT operation_id,owner_uid,state,encoded_operation FROM sync_outbox WHERE owner_uid = ? AND state = 'pending' ORDER BY operation_id LIMIT ?",
+          variables: [Variable(ownerUid), Variable(limit)],
+        )
+        .get();
+    return rows
+        .map(
+          (row) => SyncOutboxRecord()
+            ..operationId = row.read<String>('operation_id')
+            ..ownerUid = row.readNullable<String>('owner_uid')
+            ..state = row.read<String>('state')
+            ..encodedOperation = row.read<String>('encoded_operation'),
+        )
+        .toList();
+  }
+
+  @override
+  Future<void> saveSyncConflict(SyncOutboxRecord record) async {
+    _requireWrite();
+    if (record.state != 'conflict' || record.ownerUid == null) {
+      throw ArgumentError('A conflict must be bound to its owner account.');
+    }
+    final existing = await _db
+        .customSelect(
+          'SELECT owner_uid,state,encoded_operation FROM sync_outbox WHERE operation_id = ?',
+          variables: [Variable(record.operationId)],
+        )
+        .getSingleOrNull();
+    if (existing != null) {
+      if ((existing.read<String>('state') == 'conflict' ||
+              existing.read<String>('state') == 'resolved') &&
+          existing.readNullable<String>('owner_uid') == record.ownerUid &&
+          existing.read<String>('encoded_operation') ==
+              record.encodedOperation) {
+        return;
+      }
+      throw StateError('Sync record ID is already in use.');
+    }
+    await _db.customStatement(
+      'INSERT INTO sync_outbox(operation_id,owner_uid,state,encoded_operation) VALUES(?,?,?,?)',
+      [
+        record.operationId,
+        record.ownerUid,
+        'conflict',
+        record.encodedOperation,
+      ],
+    );
+    _db.notifyUpdates({const TableUpdate('sync_outbox')});
+  }
+
+  @override
+  Future<List<SyncOutboxRecord>> syncConflictsFor(
+    String ownerUid, {
+    int limit = 100,
+  }) async {
+    if (limit < 1 || limit > 500) throw ArgumentError.value(limit, 'limit');
+    final rows = await _db
+        .customSelect(
+          "SELECT operation_id,owner_uid,state,encoded_operation FROM sync_outbox WHERE owner_uid = ? AND state = 'conflict' ORDER BY operation_id LIMIT ?",
+          variables: [Variable(ownerUid), Variable(limit)],
+        )
+        .get();
+    return rows
+        .map(
+          (row) => SyncOutboxRecord()
+            ..operationId = row.read<String>('operation_id')
+            ..ownerUid = row.readNullable<String>('owner_uid')
+            ..state = row.read<String>('state')
+            ..encodedOperation = row.read<String>('encoded_operation'),
+        )
+        .toList();
+  }
+
+  @override
+  Future<bool> removeSyncConflict(String operationId) async {
+    _requireWrite();
+    final count = await _db.customUpdate(
+      "DELETE FROM sync_outbox WHERE operation_id = ? AND state = 'conflict'",
+      variables: [Variable(operationId)],
+    );
+    _db.notifyUpdates({const TableUpdate('sync_outbox')});
+    return count > 0;
+  }
+
+  @override
+  Future<bool> resolveSyncConflict(String ownerUid, String operationId) async {
+    _requireWrite();
+    final count = await _db.customUpdate(
+      "UPDATE sync_outbox SET state = 'resolved' WHERE operation_id = ? AND owner_uid = ? AND state = 'conflict'",
+      variables: [Variable(operationId), Variable(ownerUid)],
+    );
+    _db.notifyUpdates({const TableUpdate('sync_outbox')});
+    return count > 0;
+  }
+
+  @override
+  Future<bool> hasResolvedSyncConflict(
+    String ownerUid,
+    String operationId,
+  ) async =>
+      await _db
+          .customSelect(
+            "SELECT 1 FROM sync_outbox WHERE operation_id = ? AND owner_uid = ? AND state = 'resolved' LIMIT 1",
+            variables: [Variable(operationId), Variable(ownerUid)],
+          )
+          .getSingleOrNull() !=
+      null;
+
+  @override
+  Future<bool> removeSyncRecord(String operationId) async {
+    _requireWrite();
+    final count = await _db.customUpdate(
+      "DELETE FROM sync_outbox WHERE operation_id = ? AND state = 'pending'",
+      variables: [Variable(operationId)],
+    );
+    _db.notifyUpdates({const TableUpdate('sync_outbox')});
+    return count > 0;
+  }
+
+  @override
   Future<void> clear() async {
     _requireWrite();
     await _db.customStatement('DELETE FROM records');
+    await _db.customStatement('DELETE FROM sync_outbox');
     _db.notifyUpdates({const TableUpdate('records')});
   }
 
@@ -222,14 +468,18 @@ class BrowserFocusStore extends FocusStore implements RecoveryJournal {
   Stream<void> watch() async* {
     // Subscribe before the first snapshot to avoid losing a concurrent commit.
     final controller = StreamController<void>();
-    final subscription = _db
-        .tableUpdates(TableUpdateQuery.onTableName('records'))
-        .listen((_) => controller.add(null), onError: controller.addError);
+    final subscriptions = ['records', 'sync_outbox'].map(
+      (tableName) => _db
+          .tableUpdates(TableUpdateQuery.onTableName(tableName))
+          .listen((_) => controller.add(null), onError: controller.addError),
+    );
     controller.add(null);
     try {
       yield* controller.stream;
     } finally {
-      await subscription.cancel();
+      for (final subscription in subscriptions) {
+        await subscription.cancel();
+      }
       await controller.close();
     }
   }

@@ -11,6 +11,8 @@ import '../../models/daily_reflection.dart';
 import '../../models/timer_session.dart';
 import '../../models/activity.dart';
 import '../../models/terminal_focus_session.dart';
+import '../../services/focus_session_contract.dart';
+import 'sync_outbox_repository.dart';
 
 class RepetitionStat {
   final Habit habit;
@@ -57,7 +59,8 @@ class AwarenessStats {
 class SadarRepository {
   SadarRepository(Isar? isar)
     : this.store(isar == null ? null : NativeFocusStore(isar));
-  SadarRepository.store(this._isar) {
+  SadarRepository.store(this._isar, {String? Function()? currentOwnerUid})
+    : _currentOwnerUid = currentOwnerUid {
     if (_isar == null) {
       for (final h in _defaultHabits()) {
         _memHabits[h.id] = h;
@@ -66,6 +69,41 @@ class SadarRepository {
   }
 
   final FocusStore? _isar;
+  final String? Function()? _currentOwnerUid;
+  final SyncOutboxRepository _syncOutbox = SyncOutboxRepository();
+
+  Future<void> _putHabitInTxn(Habit habit) async {
+    final store = _isar;
+    if (store == null) throw StateError('Durable habit store unavailable.');
+    if (habit.syncId.isEmpty) habit.syncId = const Uuid().v4();
+    final baseRevision = habit.syncRevision;
+    habit.syncRevision = baseRevision + 1;
+    await store.habits.put(habit);
+    await _syncOutbox.enqueueHabitInTransaction(
+      store,
+      habit,
+      baseRevision: baseRevision,
+    );
+  }
+
+  Future<void> _putHabitEntryInTxn(HabitEntry entry) async {
+    final store = _isar;
+    if (store == null) {
+      throw StateError('Durable habit-entry store unavailable.');
+    }
+    final habit = await store.habits.get(entry.habitId);
+    if (habit == null) throw StateError('Habit tidak tersedia.');
+    if (entry.syncId.isEmpty) entry.syncId = const Uuid().v4();
+    final baseRevision = entry.syncRevision;
+    entry.syncRevision = baseRevision + 1;
+    await store.habitEntrys.put(entry);
+    await _syncOutbox.enqueueHabitEntryInTransaction(
+      store,
+      entry,
+      habitSyncId: habit.syncId,
+      baseRevision: baseRevision,
+    );
+  }
 
   // In-Memory storage for tests / fallback
   final Map<int, Habit> _memHabits = {};
@@ -164,7 +202,10 @@ class SadarRepository {
       _habitsStreamCtrl.add(null);
       return habit.id;
     }
-    return _isar.writeTxn(() => _isar.habits.put(habit));
+    return _isar.writeTxn(() async {
+      await _putHabitInTxn(habit);
+      return habit.id;
+    });
   }
 
   Future<void> reorderHabits(List<int> habitIds) async {
@@ -183,7 +224,7 @@ class SadarRepository {
         final h = await _isar.habits.get(habitIds[i]);
         if (h != null) {
           h.orderIndex = i;
-          await _isar.habits.put(h);
+          await _putHabitInTxn(h);
         }
       }
     });
@@ -202,13 +243,23 @@ class SadarRepository {
     }
 
     if (hardDelete) {
-      return _isar.writeTxn(() => _isar.habits.delete(id));
+      return _isar.writeTxn(() async {
+        final habit = await _isar.habits.get(id);
+        if (habit == null) return false;
+        await _syncOutbox.enqueueHabitInTransaction(
+          _isar,
+          habit,
+          baseRevision: habit.syncRevision,
+          tombstone: true,
+        );
+        return _isar.habits.delete(id);
+      });
     } else {
       final h = await _isar.habits.get(id);
       if (h != null) {
         h.isArchived = true;
         h.updatedAt = DateTime.now();
-        await _isar.writeTxn(() => _isar.habits.put(h));
+        await _isar.writeTxn(() => _putHabitInTxn(h));
         return true;
       }
       return false;
@@ -350,7 +401,7 @@ class SadarRepository {
         _memEntries[key] = entry;
         _entriesStreamCtrl.add(null);
       } else {
-        await _isar.habitEntrys.put(entry);
+        await _putHabitEntryInTxn(entry);
       }
       return entry;
     }
@@ -509,8 +560,8 @@ class SadarRepository {
       habit
         ..currentProgressionIndex = (stepIndex + 1) % steps.length
         ..updatedAt = now;
-      await _isar.habits.put(habit);
-      await _isar.habitEntrys.put(entry);
+      await _putHabitInTxn(habit);
+      await _putHabitEntryInTxn(entry);
       return true;
     });
   }
@@ -610,8 +661,8 @@ class SadarRepository {
           .findAll();
       if (!canUndo(habit, entry, history)) return false;
       restore(habit, entry);
-      await _isar.habits.put(habit);
-      await _isar.habitEntrys.put(entry);
+      await _putHabitInTxn(habit);
+      await _putHabitEntryInTxn(entry);
       return true;
     });
   }
@@ -678,12 +729,32 @@ class SadarRepository {
   }
 
   Future<void> saveDailyReflection(DailyReflection reflection) async {
-    reflection.updatedAt = DateTime.now();
     if (_isar == null) {
+      reflection.updatedAt = DateTime.now();
       _memReflections[reflection.dateString] = reflection;
       return;
     }
-    await _isar.writeTxn(() => _isar.dailyReflections.put(reflection));
+    final store = _isar;
+    await store.writeTxn(() async {
+      final existing = await store.dailyReflections
+          .select(where: (row) => row.dateString == reflection.dateString)
+          .findFirst();
+      final baseRevision =
+          existing?.updatedAt.toUtc().millisecondsSinceEpoch ?? 0;
+      final nowMillis = DateTime.now().toUtc().millisecondsSinceEpoch;
+      reflection
+        ..id = existing?.id ?? reflection.id
+        ..updatedAt = DateTime.fromMillisecondsSinceEpoch(
+          nowMillis > baseRevision ? nowMillis : baseRevision + 1,
+          isUtc: true,
+        );
+      await store.dailyReflections.put(reflection);
+      await _syncOutbox.enqueueReflectionInTransaction(
+        store,
+        reflection,
+        baseRevision: baseRevision,
+      );
+    });
   }
 
   Future<List<RepetitionStat>> getWhatIRepeat() async {
@@ -875,13 +946,26 @@ class SadarRepository {
         throw StateError('An active timer session already exists.');
       }
       session.revision++;
-      final activityId = await _isar.activitys.put(activity);
+      final activityId = await _putActivityWithSyncInTxn(activity);
       session.activityId = activityId;
       await _bindScheduledHabit(session);
       await putTimerSessionInTxn(session);
       _observedSession = session;
       return activityId;
     });
+  }
+
+  Future<int> _putActivityWithSyncInTxn(Activity activity) async {
+    final store = _isar!;
+    final base = activity.syncRevision;
+    activity.syncRevision = base + 1;
+    final id = await store.activitys.put(activity);
+    await _syncOutbox.enqueueActivityInTransaction(
+      store,
+      activity,
+      baseRevision: base,
+    );
+    return id;
   }
 
   Future<void> _bindScheduledHabit(TimerSession session) async {
@@ -984,14 +1068,113 @@ class SadarRepository {
   }
 
   Future<void> _putTerminalInTxn(TerminalFocusSession row) async {
-    if (_isar == null) {
+    final store = _isar;
+    if (store == null) {
       _memTerminalSessions.putIfAbsent(row.sessionId, () => row);
     } else {
-      final duplicate = await _isar.terminalFocusSessions
+      final duplicate = await store.terminalFocusSessions
           .select(where: (item) => item.sessionId == row.sessionId)
           .findFirst();
-      if (duplicate == null) await _isar.terminalFocusSessions.put(row);
+      if (duplicate == null) {
+        await store.terminalFocusSessions.put(row);
+        await _syncOutbox.enqueueFocusSessionInTransaction(
+          store,
+          row,
+          ownerUid: _currentOwnerUid?.call(),
+        );
+      }
     }
+  }
+
+  /// Records a timer session returned by Focus Clock exactly once. The
+  /// terminal row and habit duration share one transaction/outbox operation.
+  Future<bool> recordExternalFocusSession(FocusSessionResult result) async {
+    if (result.sessionId.trim().isEmpty ||
+        result.habitId <= 0 ||
+        result.actualDurationSeconds < 0 ||
+        result.actualDurationSeconds > 720 * 60) {
+      return false;
+    }
+    final habit = await getHabitById(result.habitId);
+    if (habit == null || habit.isArchived) return false;
+    final started = result.startedAt;
+    final date = _dateOnly(started);
+
+    TerminalFocusSession makeTerminal() {
+      final row = TerminalFocusSession()
+        ..sessionId = result.sessionId
+        ..sourceKind = 'focus_clock'
+        ..titleSnapshot = habit.name
+        ..sourceIdentity = 'focus_clock'
+        ..habitId = result.habitId
+        ..startedAt = result.startedAt
+        ..completedAt = result.endedAt
+        ..actualDurationSeconds = result.actualDurationSeconds
+        ..status = switch (result.status) {
+          'completed' => TerminalSessionStatus.completed,
+          'cancelled' when result.actualDurationSeconds == 0 =>
+            TerminalSessionStatus.cancelled,
+          'cancelled' => TerminalSessionStatus.interrupted,
+          _ => TerminalSessionStatus.interrupted,
+        };
+      row.validate();
+      return row;
+    }
+
+    if (_isar == null) {
+      if (_memTerminalSessions.containsKey(result.sessionId)) return false;
+      final key = '${result.habitId}-$date';
+      final entry =
+          _memEntries[key] ??
+          (HabitEntry()
+            ..id = _memEntryIdCounter++
+            ..habitId = result.habitId
+            ..dateString = date
+            ..createdAt = DateTime.now());
+      _applyTimerContribution(
+        entry,
+        result.actualDurationSeconds,
+        habit.target,
+        result.endedAt,
+        timed: habit.habitType == 'timed' && habit.unit == HabitUnit.min,
+      );
+      _memEntries[key] = entry;
+      _memTerminalSessions[result.sessionId] = makeTerminal();
+      _entriesStreamCtrl.add(null);
+      return true;
+    }
+
+    final store = _isar;
+    final recorded = await store.writeTxn(() async {
+      final duplicate = await store.terminalFocusSessions
+          .select(where: (row) => row.sessionId == result.sessionId)
+          .findFirst();
+      if (duplicate != null) return false;
+      final existing = await store.habitEntrys
+          .select(
+            where: (row) =>
+                row.habitId == result.habitId && row.dateString == date,
+          )
+          .findFirst();
+      final entry =
+          existing ??
+          (HabitEntry()
+            ..habitId = result.habitId
+            ..dateString = date
+            ..createdAt = DateTime.now());
+      _applyTimerContribution(
+        entry,
+        result.actualDurationSeconds,
+        habit.target,
+        result.endedAt,
+        timed: habit.habitType == 'timed' && habit.unit == HabitUnit.min,
+      );
+      await _putHabitEntryInTxn(entry);
+      await _putTerminalInTxn(makeTerminal());
+      return true;
+    });
+    if (recorded) _entriesStreamCtrl.add(null);
+    return recorded;
   }
 
   Future<void> clearTimerSession() async {
@@ -1138,7 +1321,7 @@ class SadarRepository {
         completedUnitCount: completedUnitCount,
       );
 
-      await _isar.habitEntrys.put(entry);
+      await _putHabitEntryInTxn(entry);
       await _putTerminalInTxn(
         _terminalRow(
           current,
@@ -1217,7 +1400,7 @@ class SadarRepository {
           target,
           completedAt,
         );
-        await _isar.habitEntrys.put(entry);
+        await _putHabitEntryInTxn(entry);
       }
       final startedAt = session.startedAt ?? completedAt;
       final originalHabitId = session.habitId > 0 ? session.habitId : null;
@@ -1251,14 +1434,14 @@ class SadarRepository {
           ..actualDurationSeconds = actualDurationSeconds
           ..createdAt = completedAt
           ..updatedAt = completedAt;
-        await _isar.activitys.put(occurrence);
+        await _putActivityWithSyncInTxn(occurrence);
       } else {
         activity
           ..isCompleted = true
           ..actualDurationSeconds =
               activity.actualDurationSeconds + actualDurationSeconds
           ..updatedAt = completedAt;
-        await _isar.activitys.put(activity);
+        await _putActivityWithSyncInTxn(activity);
       }
       await _putTerminalInTxn(terminal);
       await _isar.timerSessions.delete(1);
@@ -1322,7 +1505,7 @@ class SadarRepository {
           ..actualDurationSeconds = index == 0 ? actualDurationSeconds : 0
           ..createdAt = completedAt
           ..updatedAt = completedAt;
-        await _isar.activitys.put(activity);
+        await _putActivityWithSyncInTxn(activity);
       }
       await _putTerminalInTxn(terminal);
       await _isar.timerSessions.delete(1);

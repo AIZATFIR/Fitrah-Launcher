@@ -84,6 +84,7 @@ context:
 
 - 2026-11-16 follow-up: Home now starts a selected scheduled task's existing activity as a focus session in one tap and carries its selected goal snapshot into session history. Focused Home/timer tests verify the route. This keeps the approval-first plan flow connected to the real action loop.
 - 2026-11-17 follow-up: OpenAI-compatible BYOK endpoints that explicitly reject `tools`/function calling now retry once without tool fields and receive an ephemeral JSON envelope instruction. `reply` remains supportive chat; only a valid `goal_plan` becomes an inert review card through the same provider-neutral model. Ordinary server errors do not use this compatibility retry.
+- 2026-12-04 follow-up: The assistant now preserves only contribution/problem/skill directions the user explicitly shares, without assuming a universal wealth, career or faith goal. Home shows the optional user-authored `why` beneath the pinned goal, blank for new users. Fitrah `0.6.9+8203` built for Android and Web and deployed to the public production alias; see the R64 checkpoint. No live provider conversation or visual browser smoke was verified in this build.
 
 ## Review Triage Log
 

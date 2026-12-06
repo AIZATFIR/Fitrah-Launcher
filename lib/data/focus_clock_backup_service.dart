@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 import '../domain/focus_intent.dart';
 import '../models/focus_intent_document.dart';
+import '../models/daily_note.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -47,8 +48,17 @@ class FocusClockBackupService {
         timerSessions: await db.timerSessions.all(),
         intentDocuments: await db.focusIntentDocuments.all(),
         terminalFocusSessions: await db.terminalFocusSessions.all(),
+        dailyNotes: await db.dailyNotes.all(),
       ),
     );
+    final legacyNotes = Map<String, String>.from(launcherSettings.dailyNotes);
+    for (final note in snapshot.dailyNotes) {
+      if (note.isDeleted) {
+        legacyNotes.remove(note.dateKey);
+      } else {
+        legacyNotes[note.dateKey] = note.text;
+      }
+    }
     return FocusClockBackupData(
       presets: snapshot.presets,
       activities: snapshot.activities,
@@ -60,7 +70,8 @@ class FocusClockBackupService {
       timerSessions: snapshot.timerSessions,
       intentDocuments: snapshot.intentDocuments,
       terminalFocusSessions: snapshot.terminalFocusSessions,
-      launcherSettings: launcherSettings,
+      dailyNotes: snapshot.dailyNotes,
+      launcherSettings: launcherSettings.copyWith(dailyNotes: legacyNotes),
     );
   }
 
@@ -145,6 +156,7 @@ class FocusClockBackupService {
           timerSessions: incoming.timerSessions,
           intentDocuments: restoredIntents,
           terminalFocusSessions: incoming.terminalFocusSessions,
+          dailyNotes: _dailyNotesForRestore(incoming),
         );
       });
       databaseCommitted = true;
@@ -170,6 +182,7 @@ class FocusClockBackupService {
               timerSessions: oldData.timerSessions,
               intentDocuments: oldData.intentDocuments,
               terminalFocusSessions: oldData.terminalFocusSessions,
+              dailyNotes: oldData.dailyNotes,
             );
           });
         }
@@ -248,6 +261,7 @@ class FocusClockBackupService {
     required List<dynamic> timerSessions,
     required List<dynamic> intentDocuments,
     required List<dynamic> terminalFocusSessions,
+    required List<dynamic> dailyNotes,
   }) async {
     await db.clear();
     await db.presets.putAll(presets.cast());
@@ -260,5 +274,21 @@ class FocusClockBackupService {
     await db.timerSessions.putAll(timerSessions.cast());
     await db.focusIntentDocuments.putAll(intentDocuments.cast());
     await db.terminalFocusSessions.putAll(terminalFocusSessions.cast());
+    await db.dailyNotes.putAll(dailyNotes.cast());
+  }
+
+  static List<DailyNote> _dailyNotesForRestore(FocusClockBackupData data) {
+    final notes = <String, DailyNote>{};
+    for (final entry in data.launcherSettings.dailyNotes.entries) {
+      notes[entry.key] = DailyNote()
+        ..dateKey = entry.key
+        ..text = entry.value
+        ..localOnlyChange = true
+        ..updatedAt = DateTime.now().toUtc();
+    }
+    for (final note in data.dailyNotes) {
+      notes[note.dateKey] = note;
+    }
+    return notes.values.toList();
   }
 }

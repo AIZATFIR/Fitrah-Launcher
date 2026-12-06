@@ -24,6 +24,8 @@ import 'loop_habit_grid_widget.dart';
 import '../../../models/habit_entry.dart';
 import '../../../models/timer_session.dart';
 import '../../../models/terminal_focus_session.dart';
+import '../../../data/repositories/daily_note_sync_repository.dart';
+import '../../../services/firebase_sync_service.dart';
 import '../../../providers/sadar_providers.dart';
 import '../../../services/sadar_timer_engine.dart';
 import '../../../services/home_schedule_service.dart';
@@ -59,14 +61,14 @@ class _HomeThemeColors {
     switch (palette) {
       case 'full_book':
         return const _HomeThemeColors(
-          bg: AppPalette.bg,
-          card: AppPalette.card,
-          cardElevated: AppPalette.bookpaperFieldBg,
-          stroke: AppPalette.stroke,
-          accent: AppPalette.accent,
-          textPrimary: Color(0xFFF5EBE6),
-          textSecondary: Color(0xFFA69F95),
-          textMuted: Color(0xFFA69F95),
+          bg: BookpaperPalette.bg,
+          card: BookpaperPalette.card,
+          cardElevated: BookpaperPalette.bookpaperFieldBg,
+          stroke: BookpaperPalette.stroke,
+          accent: BookpaperPalette.accent,
+          textPrimary: Color(0xFF29251F),
+          textSecondary: Color(0xFF655E54),
+          textMuted: Color(0xFF82796E),
           clockThemeIndex: 7,
         );
       case 'sand':
@@ -354,7 +356,28 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
           : 'Gagal menyimpan';
     }
     _dailyNoteController = TextEditingController(text: _dailyNote);
-    ref.listenManual(launcherSettingsProvider, (_, settings) {
+    unawaited(
+      notifier.hydration.then((_) async {
+        final store = ref.read(focusStoreProvider);
+        if (store != null && store.isDurable) {
+          await DailyNoteSyncRepository(
+            store,
+          ).migrateLegacy(ref.read(launcherSettingsProvider).dailyNotes);
+        }
+      }),
+    );
+    ref.listenManual(dailyNotesProvider, (_, snapshot) {
+      if (notifier.noteDrafts.containsKey(_dailyNoteDate)) return;
+      final note = snapshot.valueOrNull
+          ?.where((row) => row.dateKey == _dailyNoteDate)
+          .firstOrNull;
+      final text = note?.text ?? '';
+      if (_dailyNoteController.text != text) {
+        _dailyNoteController.text = text;
+        _dailyNote = text;
+      }
+    });
+    ref.listenManual(launcherSettingsProvider, (_, _) {
       final notifier = ref.read(launcherSettingsProvider.notifier);
       final hasDraft = notifier.noteDrafts.containsKey(_dailyNoteDate);
       if (hasDraft) {
@@ -369,14 +392,6 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
           _dailyNoteStatus == 'Gagal menyimpan') {
         _dailyNoteStatus = 'Tersimpan';
       }
-      final text =
-          notifier.noteDrafts[_dailyNoteDate] ??
-          settings.dailyNotes[_dailyNoteDate] ??
-          '';
-      if (_dailyNoteController.text != text && !hasDraft) {
-        _dailyNoteController.text = text;
-        _dailyNote = text;
-      }
     }, fireImmediately: true);
 
     if (widget.useSampleData) {
@@ -385,7 +400,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
         IdentityItem(
           id: 'programmer',
           name: 'Programmer',
-          color: AppPalette.accent,
+          color: BookpaperPalette.accent,
         ),
         IdentityItem(
           id: 'pembaca',
@@ -611,11 +626,9 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
           !notifier.noteDrafts.containsKey(_dailyNoteDate)) {
         final pendingDates = notifier.noteDrafts.keys.toList()..sort();
         _dailyNoteDate = pendingDates.isEmpty ? today : pendingDates.first;
-        _dailyNote =
-            notifier.noteDrafts[_dailyNoteDate] ??
-            ref.read(launcherSettingsProvider).dailyNotes[_dailyNoteDate] ??
-            '';
+        _dailyNote = notifier.noteDrafts[_dailyNoteDate] ?? '';
         _dailyNoteController.text = _dailyNote;
+        unawaited(_loadSelectedDailyNote(_dailyNoteDate));
         _dailyNoteStatus = notifier.noteDrafts.containsKey(_dailyNoteDate)
             ? (notifier.noteSaving[_dailyNoteDate] == true
                   ? 'Menyimpan…'
@@ -667,7 +680,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
     for (final id in _identities) {
       if (id.name.toLowerCase() == name?.toLowerCase()) return id.color;
     }
-    return AppPalette.textDim;
+    return BookpaperPalette.textDim;
   }
 
   String _dateKey(int offsetDays) {
@@ -730,10 +743,10 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
           msg,
           style: const TextStyle(
             fontWeight: FontWeight.w600,
-            color: AppPalette.bg,
+            color: BookpaperPalette.bg,
           ),
         ),
-        backgroundColor: AppPalette.accent,
+        backgroundColor: BookpaperPalette.accent,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(milliseconds: 2200),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -775,7 +788,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
       return {
         'name': 'Memuat jadwal…',
         'isFree': false,
-        'color': AppPalette.textDim,
+        'color': BookpaperPalette.textDim,
       };
     }
     final activities = state.valueOrNull ?? const <Activity>[];
@@ -783,7 +796,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
       return {
         'name': 'Belum ada jadwal',
         'isFree': false,
-        'color': AppPalette.textDim,
+        'color': BookpaperPalette.textDim,
       };
     }
     final nowMinute = _currentTime.hour * 60 + _currentTime.minute;
@@ -829,7 +842,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
       'name': 'Tidak ada kegiatan terjadwal sekarang',
       'remaining': null,
       'isFree': false,
-      'color': AppPalette.textDim,
+      'color': BookpaperPalette.textDim,
     };
   }
 
@@ -1327,8 +1340,26 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
     final prayers = _getPrayerList(settings);
     final nextPrayer = _calculateNextPrayer(prayers);
     final hr = _hourNow();
-    final currentAct = _getCurrentActivityInfo(activitiesState);
     final tc = _HomeThemeColors.fromPalette(settings.themePalette);
+    final currentAct = _getCurrentActivityInfo(activitiesState);
+    final timerCue = widget.useSampleData
+        ? (false, false, '')
+        : ref.watch(
+            timerEngineProvider.select(
+              (state) => (state.isActive, state.isPaused, state.habitName),
+            ),
+          );
+    final sessionTitle = timerCue.$3.trim();
+    final clockCue = timerCue.$1
+        ? {
+            'name': timerCue.$2
+                ? 'Fokus dijeda${sessionTitle.isEmpty ? '' : ' · $sessionTitle'}'
+                : 'Fokus berjalan${sessionTitle.isEmpty ? '' : ' · $sessionTitle'}',
+            'remaining': null,
+            'isFree': true,
+            'color': tc.accent,
+          }
+        : currentAct;
     final showPrayerSchedule =
         settings.showPrayerTimes &&
         settings.widgetDisplayMode == 'prayer' &&
@@ -1350,7 +1381,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
               children: [
                 _buildCenterFocusClockDial(
                   hr,
-                  currentAct,
+                  clockCue,
                   activitiesState,
                   tc,
                   showHeroEvent: settings.showHeroEvent,
@@ -2072,6 +2103,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                             is24hTime: false,
                             showCurrentTime: false,
                             clockFaceTheme: tc.clockThemeIndex,
+                            hourLabelColor: tc.textPrimary,
                           ),
                         ),
                       ),
@@ -2178,6 +2210,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                     is24hTime: false,
                     showCurrentTime: true,
                     clockFaceTheme: tc.clockThemeIndex,
+                    hourLabelColor: tc.textPrimary,
                   ),
                 ),
               ),
@@ -2423,13 +2456,45 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
     final date = _dailyNoteDate;
     final value = _dailyNote;
     setState(() => _dailyNoteStatus = 'Menyimpan…');
-    final saved = await ref
-        .read(launcherSettingsProvider.notifier)
-        .setDailyNote(date, value);
+    var saved = false;
+    final store = ref.read(focusStoreProvider);
+    if (store != null && store.isDurable) {
+      try {
+        final service = ref.read(firebaseSyncServiceProvider);
+        final user = service.currentUser;
+        final ownerUid =
+            user != null &&
+                !user.isAnonymous &&
+                await service.hasDailyNoteSyncConsent
+            ? user.uid
+            : null;
+        await DailyNoteSyncRepository(
+          store,
+        ).save(date, value, ownerUid: ownerUid);
+        saved = true;
+      } catch (_) {
+        saved = false;
+      }
+    }
     if (mounted && revision == _dailyNoteRevision && date == _dailyNoteDate) {
       setState(
         () => _dailyNoteStatus = saved ? 'Tersimpan' : 'Gagal menyimpan',
       );
+    }
+  }
+
+  Future<void> _loadSelectedDailyNote(String date) async {
+    final store = ref.read(focusStoreProvider);
+    if (store == null || !store.isDurable) return;
+    try {
+      final note = await DailyNoteSyncRepository(store).get(date);
+      if (!mounted || date != _dailyNoteDate) return;
+      final text = note == null || note.isDeleted ? '' : note.text;
+      _dailyNote = text;
+      _dailyNoteController.text = text;
+      setState(() {});
+    } catch (_) {
+      // Keep the draft shown; a later store update can refresh the note.
     }
   }
 
@@ -2783,7 +2848,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                         : IdentityItem(
                             id: 'fokus',
                             name: 'Fokus',
-                            color: AppPalette.accent,
+                            color: BookpaperPalette.accent,
                           ),
                   );
                   _openNewHabitForIdentitySheet(identity);
@@ -2844,7 +2909,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: AppPalette.text,
+                  color: BookpaperPalette.text,
                 ),
               ),
               const SizedBox(height: 12),
@@ -2901,7 +2966,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
   void _openHabitFilterSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -2917,19 +2982,19 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: AppPalette.text,
+                  color: BookpaperPalette.text,
                 ),
               ),
               const SizedBox(height: 12),
               ListTile(
                 leading: const Icon(
                   Icons.apps_rounded,
-                  color: AppPalette.textDim,
+                  color: BookpaperPalette.textDim,
                 ),
                 title: const Text(
                   'Semua',
                   style: TextStyle(
-                    color: AppPalette.text,
+                    color: BookpaperPalette.text,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -2958,7 +3023,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                   title: Text(
                     id.name,
                     style: const TextStyle(
-                      color: AppPalette.text,
+                      color: BookpaperPalette.text,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -3392,7 +3457,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
     };
 
     return Scaffold(
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -3410,13 +3475,13 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AppPalette.card,
+                        color: BookpaperPalette.card,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppPalette.stroke),
+                        border: Border.all(color: BookpaperPalette.stroke),
                       ),
                       child: const Icon(
                         Icons.arrow_back_rounded,
-                        color: AppPalette.text,
+                        color: BookpaperPalette.text,
                         size: 22,
                       ),
                     ),
@@ -3426,7 +3491,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                   IconButton(
                     icon: const Icon(
                       Icons.fullscreen_rounded,
-                      color: AppPalette.accent,
+                      color: BookpaperPalette.accent,
                       size: 28,
                     ),
                     tooltip: 'Mode Zen Layar Penuh (Lockscreen)',
@@ -3443,13 +3508,16 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
-                  color: AppPalette.text,
+                  color: BookpaperPalette.text,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 recordDescription,
-                style: const TextStyle(fontSize: 13, color: AppPalette.textDim),
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: BookpaperPalette.textDim,
+                ),
               ),
               const Spacer(),
 
@@ -3461,7 +3529,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                     fontSize: 72,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -2,
-                    color: AppPalette.text,
+                    color: BookpaperPalette.text,
                   ),
                 ),
               ),
@@ -3489,12 +3557,12 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: AppPalette.card,
+                            color: BookpaperPalette.card,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: selected
-                                  ? AppPalette.accent
-                                  : AppPalette.stroke,
+                                  ? BookpaperPalette.accent
+                                  : BookpaperPalette.stroke,
                               width: selected ? 1.5 : 1,
                             ),
                           ),
@@ -3502,8 +3570,8 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                             '$m mnt',
                             style: TextStyle(
                               color: selected
-                                  ? AppPalette.accent
-                                  : AppPalette.text,
+                                  ? BookpaperPalette.accent
+                                  : BookpaperPalette.text,
                               fontWeight: selected
                                   ? FontWeight.w700
                                   : FontWeight.w500,
@@ -3521,8 +3589,8 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
               ElevatedButton(
                 onPressed: () => _toggleTimer(timer),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppPalette.accent,
-                  foregroundColor: AppPalette.card,
+                  backgroundColor: BookpaperPalette.accent,
+                  foregroundColor: BookpaperPalette.card,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -3547,8 +3615,8 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
               ElevatedButton(
                 onPressed: () => _finishTimer(autoComplete: false),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppPalette.stroke,
-                  foregroundColor: AppPalette.text,
+                  backgroundColor: BookpaperPalette.stroke,
+                  foregroundColor: BookpaperPalette.text,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -3597,7 +3665,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 },
                 child: const Text(
                   'Batalkan timer',
-                  style: TextStyle(color: AppPalette.textDim),
+                  style: TextStyle(color: BookpaperPalette.textDim),
                 ),
               ),
               const SizedBox(height: 8),
@@ -3660,7 +3728,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                     fontSize: 88,
                     fontWeight: FontWeight.w900,
                     letterSpacing: -3,
-                    color: AppPalette.accent,
+                    color: BookpaperPalette.accent,
                   ),
                 ),
               ),
@@ -3675,7 +3743,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                       timer.isRunning
                           ? Icons.pause_circle_filled_rounded
                           : Icons.play_circle_fill_rounded,
-                      color: AppPalette.accent,
+                      color: BookpaperPalette.accent,
                     ),
                     onPressed: () => _toggleTimer(timer),
                   ),
@@ -3710,7 +3778,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
     final noteInputCtrl = TextEditingController();
 
     return Scaffold(
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -3727,13 +3795,13 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AppPalette.card,
+                        color: BookpaperPalette.card,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppPalette.stroke),
+                        border: Border.all(color: BookpaperPalette.stroke),
                       ),
                       child: const Icon(
                         Icons.arrow_back_rounded,
-                        color: AppPalette.text,
+                        color: BookpaperPalette.text,
                         size: 22,
                       ),
                     ),
@@ -3744,7 +3812,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
-                      color: AppPalette.text,
+                      color: BookpaperPalette.text,
                     ),
                   ),
                 ],
@@ -3800,7 +3868,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                   'Template Jurnal:',
                   style: TextStyle(
                     fontSize: 11,
-                    color: AppPalette.textDim,
+                    color: BookpaperPalette.textDim,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -3839,7 +3907,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                         child: Text(
                           'Belum ada catatan.',
                           style: TextStyle(
-                            color: AppPalette.textDim,
+                            color: BookpaperPalette.textDim,
                             fontSize: 14,
                           ),
                         ),
@@ -3852,9 +3920,11 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                             margin: const EdgeInsets.only(bottom: 10),
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: AppPalette.card,
+                              color: BookpaperPalette.card,
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AppPalette.stroke),
+                              border: Border.all(
+                                color: BookpaperPalette.stroke,
+                              ),
                             ),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -3868,7 +3938,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                                         n.text,
                                         style: const TextStyle(
                                           fontSize: 14,
-                                          color: AppPalette.text,
+                                          color: BookpaperPalette.text,
                                           height: 1.4,
                                         ),
                                       ),
@@ -3877,7 +3947,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                                         _formatDateShort(n.dateKey),
                                         style: const TextStyle(
                                           fontSize: 11,
-                                          color: AppPalette.textDim,
+                                          color: BookpaperPalette.textDim,
                                         ),
                                       ),
                                     ],
@@ -3889,8 +3959,8 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                                         ? Icons.star_rounded
                                         : Icons.star_border_rounded,
                                     color: n.isImportant
-                                        ? AppPalette.accent
-                                        : AppPalette.textDim,
+                                        ? BookpaperPalette.accent
+                                        : BookpaperPalette.textDim,
                                   ),
                                   onPressed: () => setState(
                                     () => n.isImportant = !n.isImportant,
@@ -3899,7 +3969,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                                 IconButton(
                                   icon: const Icon(
                                     Icons.close_rounded,
-                                    color: AppPalette.textDim,
+                                    color: BookpaperPalette.textDim,
                                     size: 18,
                                   ),
                                   onPressed: () {
@@ -3922,17 +3992,21 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 TextField(
                   controller: noteInputCtrl,
                   maxLines: 3,
-                  style: const TextStyle(color: AppPalette.text),
+                  style: const TextStyle(color: BookpaperPalette.text),
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: AppPalette.card,
+                    fillColor: BookpaperPalette.card,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppPalette.stroke),
+                      borderSide: const BorderSide(
+                        color: BookpaperPalette.stroke,
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppPalette.accent),
+                      borderSide: const BorderSide(
+                        color: BookpaperPalette.accent,
+                      ),
                     ),
                   ),
                 ),
@@ -3955,8 +4029,8 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                     _showToast('Catatan disimpan');
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppPalette.accent,
-                    foregroundColor: AppPalette.card,
+                    backgroundColor: BookpaperPalette.accent,
+                    foregroundColor: BookpaperPalette.card,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -3989,15 +4063,15 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: AppPalette.card,
+          color: BookpaperPalette.card,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppPalette.stroke),
+          border: Border.all(color: BookpaperPalette.stroke),
         ),
         child: Text(
           label,
           style: const TextStyle(
             fontSize: 11,
-            color: AppPalette.text,
+            color: BookpaperPalette.text,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -4012,10 +4086,10 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: AppPalette.card,
+          color: BookpaperPalette.card,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: active ? AppPalette.accent : AppPalette.stroke,
+            color: active ? BookpaperPalette.accent : BookpaperPalette.stroke,
             width: active ? 1.5 : 1,
           ),
         ),
@@ -4024,7 +4098,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-            color: active ? AppPalette.accent : AppPalette.text,
+            color: active ? BookpaperPalette.accent : BookpaperPalette.text,
           ),
         ),
       ),
@@ -4041,7 +4115,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
     );
 
     return Scaffold(
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
@@ -4058,13 +4132,13 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: AppPalette.card,
+                      color: BookpaperPalette.card,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppPalette.stroke),
+                      border: Border.all(color: BookpaperPalette.stroke),
                     ),
                     child: const Icon(
                       Icons.arrow_back_rounded,
-                      color: AppPalette.text,
+                      color: BookpaperPalette.text,
                       size: 22,
                     ),
                   ),
@@ -4075,7 +4149,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
-                    color: AppPalette.text,
+                    color: BookpaperPalette.text,
                   ),
                 ),
               ],
@@ -4087,7 +4161,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
               'Jernihkan tujuan, jadilah dirimu di masa depan. Setelah kesulitan datang kemudahan. Sedikit itu lebih. Yang sederhana itu dahsyat. Lihat itu, setiap saat.',
               style: TextStyle(
                 fontSize: 14,
-                color: AppPalette.textDim,
+                color: BookpaperPalette.textDim,
                 height: 1.5,
               ),
             ),
@@ -4101,12 +4175,12 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 height: 150,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppPalette.stroke, Color(0xFF2A2418)],
+                    colors: [BookpaperPalette.stroke, Color(0xFF2A2418)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppPalette.stroke),
+                  border: Border.all(color: BookpaperPalette.stroke),
                 ),
                 alignment: Alignment.center,
                 child: _futureSelfVisionImage != null
@@ -4116,14 +4190,14 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                         children: [
                           Icon(
                             Icons.photo_outlined,
-                            color: AppPalette.textDim,
+                            color: BookpaperPalette.textDim,
                             size: 32,
                           ),
                           SizedBox(height: 6),
                           Text(
                             'Ketuk untuk menaruh gambar masa depanmu',
                             style: TextStyle(
-                              color: AppPalette.textDim,
+                              color: BookpaperPalette.textDim,
                               fontSize: 13,
                             ),
                           ),
@@ -4145,8 +4219,8 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppPalette.accent,
-                foregroundColor: AppPalette.card,
+                backgroundColor: BookpaperPalette.accent,
+                foregroundColor: BookpaperPalette.card,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -4166,7 +4240,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 fontSize: 12,
                 color: visionHabit.isDone
                     ? const Color(0xFF5FD0A5)
-                    : AppPalette.textDim,
+                    : BookpaperPalette.textDim,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -4178,7 +4252,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppPalette.text,
+                color: BookpaperPalette.text,
               ),
             ),
             const SizedBox(height: 10),
@@ -4215,7 +4289,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                         child: isChecked
                             ? const Icon(
                                 Icons.check,
-                                color: AppPalette.bg,
+                                color: BookpaperPalette.bg,
                                 size: 18,
                               )
                             : null,
@@ -4226,7 +4300,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                           text,
                           style: const TextStyle(
                             fontSize: 14,
-                            color: AppPalette.text,
+                            color: BookpaperPalette.text,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -4244,7 +4318,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppPalette.text,
+                color: BookpaperPalette.text,
               ),
             ),
             const SizedBox(height: 10),
@@ -4253,13 +4327,18 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: TextField(
                   maxLines: 2,
-                  style: const TextStyle(color: AppPalette.text, fontSize: 13),
+                  style: const TextStyle(
+                    color: BookpaperPalette.text,
+                    fontSize: 13,
+                  ),
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: AppPalette.card,
+                    fillColor: BookpaperPalette.card,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppPalette.stroke),
+                      borderSide: const BorderSide(
+                        color: BookpaperPalette.stroke,
+                      ),
                     ),
                   ),
                   onChanged: (val) => _gratitudeEntries[i] = val,
@@ -4293,8 +4372,8 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 _showToast('Disimpan ke catatan hari ini');
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppPalette.stroke,
-                foregroundColor: AppPalette.text,
+                backgroundColor: BookpaperPalette.stroke,
+                foregroundColor: BookpaperPalette.text,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -4330,7 +4409,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppPalette.card,
+      backgroundColor: BookpaperPalette.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -4398,13 +4477,16 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: AppPalette.text,
+                    color: BookpaperPalette.text,
                   ),
                 ),
                 const SizedBox(height: 4),
                 const Text(
                   'Pilih kebiasaan atau mulai fokus bebas langsung:',
-                  style: TextStyle(fontSize: 12, color: AppPalette.textDim),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: BookpaperPalette.textDim,
+                  ),
                 ),
                 const SizedBox(height: 16),
 
@@ -4415,7 +4497,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: AppPalette.accent,
+                      color: BookpaperPalette.accent,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -4435,7 +4517,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                       title: Text(
                         h.title,
                         style: const TextStyle(
-                          color: AppPalette.text,
+                          color: BookpaperPalette.text,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -4444,7 +4526,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                         '${(h.elapsedSeconds ~/ 60)} / ${h.minutes}m progres',
                         style: const TextStyle(
                           fontSize: 11,
-                          color: AppPalette.textDim,
+                          color: BookpaperPalette.textDim,
                         ),
                       ),
                       onTap: () {
@@ -4468,7 +4550,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: AppPalette.accent,
+                    color: BookpaperPalette.accent,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -4488,14 +4570,14 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: AppPalette.bg,
+                          color: BookpaperPalette.bg,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AppPalette.stroke),
+                          border: Border.all(color: BookpaperPalette.stroke),
                         ),
                         child: Text(
                           '$m mnt',
                           style: const TextStyle(
-                            color: AppPalette.text,
+                            color: BookpaperPalette.text,
                             fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
@@ -4522,7 +4604,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
       const Color(0xFFC27D60), // Terracotta Clay
       const Color(0xFF52796F), // Forest Moss
       const Color(0xFFA39274), // Warm Sand
-      AppPalette.textDim, // Soft Charcoal
+      BookpaperPalette.textDim, // Soft Charcoal
     ];
     Color selectedColor = naturalBaseColors.first;
     double spectrumHue = 180.0;
@@ -4530,7 +4612,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppPalette.card,
+      backgroundColor: BookpaperPalette.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -4553,26 +4635,31 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: AppPalette.text,
+                      color: BookpaperPalette.text,
                     ),
                   ),
                   const SizedBox(height: 4),
                   const Text(
                     'Buat bidang identitas baru untuk mengelompokkan blok & kebiasaanmu:',
-                    style: TextStyle(fontSize: 12, color: AppPalette.textDim),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: BookpaperPalette.textDim,
+                    ),
                   ),
                   const SizedBox(height: 14),
 
                   TextField(
                     key: const ValueKey('new_identity_name_field'),
                     controller: nameCtrl,
-                    style: const TextStyle(color: AppPalette.text),
+                    style: const TextStyle(color: BookpaperPalette.text),
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: AppPalette.bg,
+                      fillColor: BookpaperPalette.bg,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppPalette.stroke),
+                        borderSide: const BorderSide(
+                          color: BookpaperPalette.stroke,
+                        ),
                       ),
                     ),
                   ),
@@ -4584,7 +4671,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppPalette.textDim,
+                      color: BookpaperPalette.textDim,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -4627,7 +4714,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AppPalette.textDim,
+                          color: BookpaperPalette.textDim,
                         ),
                       ),
                       Container(
@@ -4680,8 +4767,8 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppPalette.accent,
-                      foregroundColor: AppPalette.card,
+                      backgroundColor: BookpaperPalette.accent,
+                      foregroundColor: BookpaperPalette.card,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -4709,7 +4796,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppPalette.card,
+      backgroundColor: BookpaperPalette.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -4732,20 +4819,22 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: AppPalette.text,
+                      color: BookpaperPalette.text,
                     ),
                   ),
                   const SizedBox(height: 12),
 
                   TextField(
                     controller: nameCtrl,
-                    style: const TextStyle(color: AppPalette.text),
+                    style: const TextStyle(color: BookpaperPalette.text),
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: AppPalette.bg,
+                      fillColor: BookpaperPalette.bg,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppPalette.stroke),
+                        borderSide: const BorderSide(
+                          color: BookpaperPalette.stroke,
+                        ),
                       ),
                     ),
                   ),
@@ -4759,7 +4848,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                         'Durasi:',
                         style: TextStyle(
                           fontSize: 13,
-                          color: AppPalette.textDim,
+                          color: BookpaperPalette.textDim,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -4781,7 +4870,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                       IconButton(
                         icon: const Icon(
                           Icons.remove_circle_outline,
-                          color: AppPalette.textDim,
+                          color: BookpaperPalette.textDim,
                         ),
                         onPressed: () {
                           if (selectedMinutes > 5) {
@@ -4803,20 +4892,22 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: isSel ? identity.color : AppPalette.bg,
+                                color: isSel
+                                    ? identity.color
+                                    : BookpaperPalette.bg,
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
                                   color: isSel
                                       ? identity.color
-                                      : AppPalette.stroke,
+                                      : BookpaperPalette.stroke,
                                 ),
                               ),
                               child: Text(
                                 '$m',
                                 style: TextStyle(
                                   color: isSel
-                                      ? AppPalette.bg
-                                      : AppPalette.text,
+                                      ? BookpaperPalette.bg
+                                      : BookpaperPalette.text,
                                   fontWeight: FontWeight.w700,
                                   fontSize: 12,
                                 ),
@@ -4828,7 +4919,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                       IconButton(
                         icon: const Icon(
                           Icons.add_circle_outline,
-                          color: AppPalette.textDim,
+                          color: BookpaperPalette.textDim,
                         ),
                         onPressed: () =>
                             setSheetState(() => selectedMinutes += 5),
@@ -4857,7 +4948,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: identity.color,
-                      foregroundColor: AppPalette.bg,
+                      foregroundColor: BookpaperPalette.bg,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -4887,7 +4978,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppPalette.card,
+      backgroundColor: BookpaperPalette.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -4910,20 +5001,22 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: AppPalette.text,
+                      color: BookpaperPalette.text,
                     ),
                   ),
                   const SizedBox(height: 12),
 
                   TextField(
                     controller: titleCtrl,
-                    style: const TextStyle(color: AppPalette.text),
+                    style: const TextStyle(color: BookpaperPalette.text),
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: AppPalette.bg,
+                      fillColor: BookpaperPalette.bg,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppPalette.stroke),
+                        borderSide: const BorderSide(
+                          color: BookpaperPalette.stroke,
+                        ),
                       ),
                     ),
                   ),
@@ -4941,11 +5034,11 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                           selectedColor: const Color(
                             0xFF5FD0A5,
                           ).withOpacity(0.25),
-                          backgroundColor: AppPalette.bg,
+                          backgroundColor: BookpaperPalette.bg,
                           labelStyle: TextStyle(
                             color: isDaily
                                 ? const Color(0xFF5FD0A5)
-                                : AppPalette.textDim,
+                                : BookpaperPalette.textDim,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -4962,11 +5055,11 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                           selectedColor: const Color(
                             0xFF8FB8E8,
                           ).withOpacity(0.25),
-                          backgroundColor: AppPalette.bg,
+                          backgroundColor: BookpaperPalette.bg,
                           labelStyle: TextStyle(
                             color: !isDaily
                                 ? const Color(0xFF8FB8E8)
-                                : AppPalette.textDim,
+                                : BookpaperPalette.textDim,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -4980,7 +5073,10 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                     contentPadding: EdgeInsets.zero,
                     title: const Text(
                       'Aktifkan Timer Fokus',
-                      style: TextStyle(color: AppPalette.text, fontSize: 14),
+                      style: TextStyle(
+                        color: BookpaperPalette.text,
+                        fontSize: 14,
+                      ),
                     ),
                     value: hasTimer,
                     activeColor: identity.color,
@@ -4995,7 +5091,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                           'Target Waktu:',
                           style: TextStyle(
                             fontSize: 13,
-                            color: AppPalette.textDim,
+                            color: BookpaperPalette.textDim,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -5016,7 +5112,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                         IconButton(
                           icon: const Icon(
                             Icons.remove_circle_outline,
-                            color: AppPalette.textDim,
+                            color: BookpaperPalette.textDim,
                           ),
                           onPressed: () {
                             if (durationMinutes > 5) {
@@ -5038,20 +5134,22 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                                   vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: isSel ? identity.color : AppPalette.bg,
+                                  color: isSel
+                                      ? identity.color
+                                      : BookpaperPalette.bg,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: isSel
                                         ? identity.color
-                                        : AppPalette.stroke,
+                                        : BookpaperPalette.stroke,
                                   ),
                                 ),
                                 child: Text(
                                   '$m',
                                   style: TextStyle(
                                     color: isSel
-                                        ? AppPalette.bg
-                                        : AppPalette.text,
+                                        ? BookpaperPalette.bg
+                                        : BookpaperPalette.text,
                                     fontWeight: FontWeight.w700,
                                     fontSize: 12,
                                   ),
@@ -5063,7 +5161,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                         IconButton(
                           icon: const Icon(
                             Icons.add_circle_outline,
-                            color: AppPalette.textDim,
+                            color: BookpaperPalette.textDim,
                           ),
                           onPressed: () =>
                               setSheetState(() => durationMinutes += 5),
@@ -5094,7 +5192,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: identity.color,
-                      foregroundColor: AppPalette.bg,
+                      foregroundColor: BookpaperPalette.bg,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -6436,7 +6534,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
   void _openHabitActionsSheet(HabitModel h) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppPalette.card,
+      backgroundColor: BookpaperPalette.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -6452,7 +6550,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: AppPalette.text,
+                  color: BookpaperPalette.text,
                 ),
               ),
               const SizedBox(height: 16),
@@ -6547,18 +6645,21 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
         width: 60,
         height: 64,
         decoration: BoxDecoration(
-          color: AppPalette.bg,
+          color: BookpaperPalette.bg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppPalette.stroke),
+          border: Border.all(color: BookpaperPalette.stroke),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: AppPalette.text, size: 22),
+            Icon(icon, color: BookpaperPalette.text, size: 22),
             const SizedBox(height: 4),
             Text(
               label,
-              style: const TextStyle(fontSize: 11, color: AppPalette.textDim),
+              style: const TextStyle(
+                fontSize: 11,
+                color: BookpaperPalette.textDim,
+              ),
             ),
           ],
         ),
@@ -6571,7 +6672,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppPalette.card,
+      backgroundColor: BookpaperPalette.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -6592,25 +6693,30 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: AppPalette.text,
+                  color: BookpaperPalette.text,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 h.title,
-                style: const TextStyle(color: AppPalette.textDim, fontSize: 13),
+                style: const TextStyle(
+                  color: BookpaperPalette.textDim,
+                  fontSize: 13,
+                ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: ctrl,
                 maxLines: 4,
-                style: const TextStyle(color: AppPalette.text),
+                style: const TextStyle(color: BookpaperPalette.text),
                 decoration: InputDecoration(
                   filled: true,
-                  fillColor: AppPalette.bg,
+                  fillColor: BookpaperPalette.bg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppPalette.stroke),
+                    borderSide: const BorderSide(
+                      color: BookpaperPalette.stroke,
+                    ),
                   ),
                 ),
               ),
@@ -6634,8 +6740,8 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                   }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppPalette.accent,
-                  foregroundColor: AppPalette.card,
+                  backgroundColor: BookpaperPalette.accent,
+                  foregroundColor: BookpaperPalette.card,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -6682,17 +6788,20 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
               const SizedBox(height: 4),
               Text(
                 '${_formatHour(b.startHour)} sampai ${_formatHour(b.endHour)} (${_formatDuration(b.endHour - b.startHour)})',
-                style: const TextStyle(fontSize: 13, color: AppPalette.textDim),
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: BookpaperPalette.textDim,
+                ),
               ),
               const SizedBox(height: 16),
               ListTile(
                 leading: const Icon(
                   Icons.play_arrow_rounded,
-                  color: AppPalette.accent,
+                  color: BookpaperPalette.accent,
                 ),
                 title: const Text(
                   'Mulai timer',
-                  style: TextStyle(color: AppPalette.text),
+                  style: TextStyle(color: BookpaperPalette.text),
                 ),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -6718,7 +6827,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 ),
                 title: Text(
                   b.isDone ? 'Batalkan selesai' : 'Tandai selesai',
-                  style: const TextStyle(color: AppPalette.text),
+                  style: const TextStyle(color: BookpaperPalette.text),
                 ),
                 onTap: () async {
                   Navigator.pop(ctx);
@@ -6787,7 +6896,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppPalette.card,
+      backgroundColor: BookpaperPalette.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -6826,26 +6935,26 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: AppPalette.text,
+                        color: BookpaperPalette.text,
                       ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: searchCtrl,
                       autofocus: true,
-                      style: const TextStyle(color: AppPalette.text),
+                      style: const TextStyle(color: BookpaperPalette.text),
                       decoration: InputDecoration(
                         hintText: 'Ketik untuk mencari...',
                         prefixIcon: const Icon(
                           Icons.search_rounded,
-                          color: AppPalette.textDim,
+                          color: BookpaperPalette.textDim,
                         ),
                         filled: true,
-                        fillColor: AppPalette.bg,
+                        fillColor: BookpaperPalette.bg,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: const BorderSide(
-                            color: AppPalette.stroke,
+                            color: BookpaperPalette.stroke,
                           ),
                         ),
                       ),
@@ -6858,7 +6967,9 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                           ? const Center(
                               child: Text(
                                 'Cari blok, kebiasaan, preset, atau catatan.',
-                                style: TextStyle(color: AppPalette.textDim),
+                                style: TextStyle(
+                                  color: BookpaperPalette.textDim,
+                                ),
                               ),
                             )
                           : ListView(
@@ -6868,19 +6979,19 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                                     title: Text(
                                       b.name,
                                       style: const TextStyle(
-                                        color: AppPalette.text,
+                                        color: BookpaperPalette.text,
                                       ),
                                     ),
                                     subtitle: Text(
                                       '${_formatHour(b.startHour)} - ${_formatHour(b.endHour)}',
                                       style: const TextStyle(
-                                        color: AppPalette.textDim,
+                                        color: BookpaperPalette.textDim,
                                       ),
                                     ),
                                     trailing: const Text(
                                       'Blok',
                                       style: TextStyle(
-                                        color: AppPalette.accent,
+                                        color: BookpaperPalette.accent,
                                         fontSize: 11,
                                       ),
                                     ),
@@ -6895,7 +7006,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                                     title: Text(
                                       h.title,
                                       style: const TextStyle(
-                                        color: AppPalette.text,
+                                        color: BookpaperPalette.text,
                                       ),
                                     ),
                                     trailing: const Text(
@@ -6916,13 +7027,13 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                                     title: Text(
                                       p.name,
                                       style: const TextStyle(
-                                        color: AppPalette.text,
+                                        color: BookpaperPalette.text,
                                       ),
                                     ),
                                     subtitle: Text(
                                       '${p.minutes} menit',
                                       style: const TextStyle(
-                                        color: AppPalette.textDim,
+                                        color: BookpaperPalette.textDim,
                                       ),
                                     ),
                                     trailing: const Text(
@@ -6945,13 +7056,13 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
-                                        color: AppPalette.text,
+                                        color: BookpaperPalette.text,
                                       ),
                                     ),
                                     subtitle: Text(
                                       _formatDateShort(n.dateKey),
                                       style: const TextStyle(
-                                        color: AppPalette.textDim,
+                                        color: BookpaperPalette.textDim,
                                       ),
                                     ),
                                     trailing: const Text(
@@ -6991,7 +7102,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -7008,7 +7119,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: AppPalette.text,
+                    color: BookpaperPalette.text,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -7133,15 +7244,18 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
 
   Widget _buildMenuRow(IconData icon, String title, VoidCallback onTap) {
     return ListTile(
-      leading: Icon(icon, color: AppPalette.accent),
+      leading: Icon(icon, color: BookpaperPalette.accent),
       title: Text(
         title,
         style: const TextStyle(
-          color: AppPalette.text,
+          color: BookpaperPalette.text,
           fontWeight: FontWeight.w600,
         ),
       ),
-      trailing: const Icon(Icons.chevron_right, color: AppPalette.textDim),
+      trailing: const Icon(
+        Icons.chevron_right,
+        color: BookpaperPalette.textDim,
+      ),
       onTap: onTap,
     );
   }
@@ -7185,8 +7299,8 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
         'key': 'full_book',
         'name': 'Bookpaper',
         'desc': 'Arang Obsidian dengan aksen Bookpaper',
-        'accent': AppPalette.accent,
-        'bg': AppPalette.bg,
+        'accent': BookpaperPalette.accent,
+        'bg': BookpaperPalette.bg,
       },
     ];
 
@@ -7384,7 +7498,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppPalette.card,
+      backgroundColor: BookpaperPalette.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -7400,7 +7514,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: AppPalette.text,
+                  color: BookpaperPalette.text,
                 ),
               ),
               const SizedBox(height: 14),
@@ -7413,7 +7527,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 ),
                 title: Text(
                   isDone ? 'Batalkan tanda sudah salat' : 'Tandai sudah salat',
-                  style: const TextStyle(color: AppPalette.text),
+                  style: const TextStyle(color: BookpaperPalette.text),
                 ),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -7428,11 +7542,11 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
               ListTile(
                 leading: const Icon(
                   Icons.add_alarm_rounded,
-                  color: AppPalette.accent,
+                  color: BookpaperPalette.accent,
                 ),
                 title: const Text(
                   'Tambah blok 15 menit ke jam',
-                  style: TextStyle(color: AppPalette.text),
+                  style: TextStyle(color: BookpaperPalette.text),
                 ),
                 onTap: () async {
                   Navigator.pop(ctx);
@@ -7451,7 +7565,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
   void _openDatePickerSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppPalette.card,
+      backgroundColor: BookpaperPalette.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -7467,7 +7581,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: AppPalette.text,
+                  color: BookpaperPalette.text,
                 ),
               ),
               const SizedBox(height: 12),
@@ -7478,13 +7592,13 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                   title: Text(
                     _formatDateShort(k),
                     style: const TextStyle(
-                      color: AppPalette.text,
+                      color: BookpaperPalette.text,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   trailing: Text(
                     label,
-                    style: const TextStyle(color: AppPalette.textDim),
+                    style: const TextStyle(color: BookpaperPalette.textDim),
                   ),
                   onTap: () {
                     Navigator.pop(ctx);

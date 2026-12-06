@@ -8,9 +8,11 @@ import 'package:fitrah_launcher/data/focus_clock_backup_service.dart';
 import 'package:fitrah_launcher/data/repositories/activity_repository.dart';
 import 'package:fitrah_launcher/data/repositories/sadar_repository.dart';
 import 'package:fitrah_launcher/data/repositories/settings_repository.dart';
+import 'package:fitrah_launcher/data/repositories/sync_outbox_repository.dart';
 import 'package:fitrah_launcher/data/repositories/task_repository.dart';
 import 'package:fitrah_launcher/data/store/browser_focus_store.dart';
 import 'package:fitrah_launcher/data/store/live_model_codec.dart';
+import 'package:fitrah_launcher/domain/sync_operation.dart';
 import 'package:fitrah_launcher/models/activity.dart';
 import 'package:fitrah_launcher/models/timer_session.dart';
 import 'package:fitrah_launcher/services/notification_service.dart';
@@ -49,6 +51,7 @@ Future<void> main() async {
     final settings = SettingsRepository.store(store);
     final tasks = TaskRepository.store(store);
     final activities = ActivityRepository.store(store, NotificationService());
+    final outbox = SyncOutboxRepository();
     final now = DateTime.utc(2026, 11, 6, 9);
     final snapshots = <String>[];
     final subscription = store
@@ -269,6 +272,78 @@ Future<void> main() async {
               if (!error.toString().contains('Nested')) {
                 rethrow;
               }
+            }
+          case 'outbox-rollback':
+            final operation = SyncOperation.create(
+              operationId: 'browser-outbox-rollback',
+              sourceStoreId: 'browser-storage-test-store',
+              entityType: 'goal',
+              entityKey: 'rollback-goal',
+              baseRevision: 0,
+              payload: {'title': 'Rollback'},
+              updatedAtUtc: now,
+            );
+            try {
+              await store.writeTxn(() async {
+                await outbox.enqueueInTransaction(
+                  store,
+                  operation,
+                  ownerUid: 'account-browser-test',
+                );
+                throw StateError('Injected outbox rollback');
+              });
+            } on StateError catch (error) {
+              if (!error.toString().contains('Injected outbox rollback')) {
+                rethrow;
+              }
+            }
+            if ((await outbox.pendingFor(
+              store,
+              'account-browser-test',
+            )).isNotEmpty) {
+              throw StateError('Rolled-back outbox operation was retained');
+            }
+          case 'outbox-seed':
+            final operation = SyncOperation.create(
+              operationId: 'browser-outbox-operation',
+              sourceStoreId: 'browser-storage-test-store',
+              entityType: 'goal',
+              entityKey: 'shared-goal',
+              baseRevision: 0,
+              payload: {'title': 'Browser outbox'},
+              updatedAtUtc: now,
+            );
+            await store.writeTxn(
+              () => outbox.enqueueInTransaction(
+                store,
+                operation,
+                ownerUid: 'account-browser-test',
+              ),
+            );
+            return jsonEncode(
+              (await outbox.pendingFor(
+                store,
+                'account-browser-test',
+              )).map((operation) => operation.encode()).toList(),
+            );
+          case 'outbox-pending':
+            return jsonEncode(
+              (await outbox.pendingFor(
+                store,
+                'account-browser-test',
+              )).map((operation) => operation.encode()).toList(),
+            );
+          case 'outbox-ack':
+            if (!await outbox.acknowledge(store, 'browser-outbox-operation')) {
+              throw StateError('Pending outbox operation was not acknowledged');
+            }
+            if ((await outbox.pendingFor(
+              store,
+              'account-browser-test',
+            )).isNotEmpty) {
+              throw StateError(
+                'Acknowledged outbox operation is still pending',
+              );
             }
           case 'read':
             break;

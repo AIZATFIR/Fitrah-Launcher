@@ -128,6 +128,18 @@ try {
   passed.push('all eight live models, raw credentials/session and goal survive page reload');
   const b=await tab();
   assert.deepEqual(await ok(b,'read'),seeded);
+  await ok(a,'outbox-rollback');
+  assert.deepEqual(await ok(a,'outbox-pending'), []);
+  const queued = await ok(a, 'outbox-seed');
+  assert.equal(queued.length, 1);
+  assert.equal(queued[0].operationId, 'browser-outbox-operation');
+  await reload(a);
+  assert.deepEqual(await ok(a, 'outbox-pending'), queued);
+  assert.deepEqual(await ok(b, 'outbox-pending'), queued);
+  await ok(b, 'outbox-ack');
+  await reload(a);
+  assert.deepEqual(await ok(a, 'outbox-pending'), []);
+  passed.push('outbox rollback is atomic; pending operation survives reload and a second tab, then acknowledgement clears it');
   await ok(a,'recurrence');
   await ok(a,'rollback');
   await ok(a,'unsafe-id');

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/theme.dart';
 import '../../../models/habit.dart';
 
 class ProgressionEditorDialog extends StatefulWidget {
@@ -50,15 +50,15 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          backgroundColor: const Color(0xFF18181B),
+          backgroundColor: BookpaperPalette.bg,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFF27272A)),
+            side: const BorderSide(color: BookpaperPalette.stroke),
           ),
           title: Text(
             'Edit ${step.dayName}',
             style: const TextStyle(
-              color: Colors.white,
+              color: BookpaperPalette.text,
               fontSize: 17,
               fontWeight: FontWeight.w700,
             ),
@@ -72,10 +72,10 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text(
                   'Hari Istirahat (Rest Day)',
-                  style: TextStyle(color: Colors.white, fontSize: 14),
+                  style: TextStyle(color: BookpaperPalette.text, fontSize: 14),
                 ),
                 value: isRest,
-                activeColor: AppPalette.accent,
+                activeColor: BookpaperPalette.accent,
                 onChanged: (val) {
                   setLocal(() {
                     isRest = val;
@@ -91,10 +91,10 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
               if (!isRest) ...[
                 TextField(
                   controller: titleCtrl,
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                  style: const TextStyle(color: BookpaperPalette.text, fontSize: 14),
                   decoration: const InputDecoration(
                     labelText: 'Nama Latihan / Target',
-                    labelStyle: TextStyle(color: Colors.white60),
+                    labelStyle: TextStyle(color: BookpaperPalette.textDim),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -107,12 +107,12 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
                         controller: targetCtrl,
                         keyboardType: TextInputType.number,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: BookpaperPalette.text,
                           fontSize: 14,
                         ),
                         decoration: const InputDecoration(
                           labelText: 'Jumlah',
-                          labelStyle: TextStyle(color: Colors.white60),
+                          labelStyle: TextStyle(color: BookpaperPalette.textDim),
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -123,12 +123,12 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
                       child: TextField(
                         controller: unitCtrl,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: BookpaperPalette.text,
                           fontSize: 14,
                         ),
                         decoration: const InputDecoration(
                           labelText: 'Satuan (reps/sets)',
-                          labelStyle: TextStyle(color: Colors.white60),
+                          labelStyle: TextStyle(color: BookpaperPalette.textDim),
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -143,12 +143,12 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
               onPressed: () => Navigator.pop(ctx),
               child: const Text(
                 'Batal',
-                style: TextStyle(color: Colors.white54),
+                style: TextStyle(color: BookpaperPalette.textDim),
               ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppPalette.accent,
+                backgroundColor: BookpaperPalette.accent,
               ),
               onPressed: () {
                 final targetVal = int.tryParse(targetCtrl.text.trim());
@@ -178,7 +178,7 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
               child: const Text(
                 'Simpan',
                 style: TextStyle(
-                  color: Colors.black,
+                  color: Colors.white,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -192,10 +192,10 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: const Color(0xFF141416),
+      backgroundColor: BookpaperPalette.bg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: Color(0xFF27272A)),
+        side: const BorderSide(color: BookpaperPalette.stroke),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 500, maxHeight: 650),
@@ -209,7 +209,7 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
                 children: [
                   const Icon(
                     Icons.fitness_center_rounded,
-                    color: AppPalette.accent,
+                    color: BookpaperPalette.accent,
                     size: 22,
                   ),
                   const SizedBox(width: 10),
@@ -219,14 +219,14 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                        color: BookpaperPalette.text,
                       ),
                     ),
                   ),
                   IconButton(
                     icon: const Icon(
                       Icons.close_rounded,
-                      color: Colors.white60,
+                      color: BookpaperPalette.textDim,
                       size: 20,
                     ),
                     onPressed: () => Navigator.pop(context),
@@ -238,7 +238,7 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
                 'Target hanya akan bergeser ke hari berikutnya jika sudah di-accomplish. Jika belum, target tetap diam.',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Colors.white54,
+                  color: BookpaperPalette.textDim,
                   height: 1.3,
                 ),
               ),
@@ -250,21 +250,21 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
                 child: Row(
                   children: [
                     ActionChip(
-                      backgroundColor: const Color(0xFF202024),
-                      side: const BorderSide(color: Color(0xFF333338)),
+                      backgroundColor: BookpaperPalette.card,
+                      side: const BorderSide(color: BookpaperPalette.stroke),
                       label: const Text(
                         'Push-Pull-Legs',
-                        style: TextStyle(color: Colors.white, fontSize: 11),
+                        style: TextStyle(color: BookpaperPalette.text, fontSize: 11),
                       ),
                       onPressed: () => _applyPreset(defaultBodybuildingSteps),
                     ),
                     const SizedBox(width: 8),
                     ActionChip(
-                      backgroundColor: const Color(0xFF202024),
-                      side: const BorderSide(color: Color(0xFF333338)),
+                      backgroundColor: BookpaperPalette.card,
+                      side: const BorderSide(color: BookpaperPalette.stroke),
                       label: const Text(
                         'Full Body 100 Reps',
-                        style: TextStyle(color: Colors.white, fontSize: 11),
+                        style: TextStyle(color: BookpaperPalette.text, fontSize: 11),
                       ),
                       onPressed: () => _applyPreset([
                         const ProgressionStep(
@@ -311,11 +311,11 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
                     ),
                     const SizedBox(width: 8),
                     ActionChip(
-                      backgroundColor: const Color(0xFF202024),
-                      side: const BorderSide(color: Color(0xFF333338)),
+                      backgroundColor: BookpaperPalette.card,
+                      side: const BorderSide(color: BookpaperPalette.stroke),
                       label: const Text(
                         'Kalaam Course Rotation',
-                        style: TextStyle(color: Colors.white, fontSize: 11),
+                        style: TextStyle(color: BookpaperPalette.text, fontSize: 11),
                       ),
                       onPressed: () => _applyPreset([
                         const ProgressionStep(
@@ -396,7 +396,7 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
                 child: ListView.separated(
                   itemCount: _steps.length,
                   separatorBuilder: (_, __) =>
-                      const Divider(color: Color(0xFF27272A), height: 1),
+                      const Divider(color: BookpaperPalette.stroke, height: 1),
                   itemBuilder: (ctx, idx) {
                     final s = _steps[idx];
                     return InkWell(
@@ -417,8 +417,8 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
                               ),
                               decoration: BoxDecoration(
                                 color: s.isRest
-                                    ? const Color(0xFF1E293B)
-                                    : const Color(0xFF27272A),
+                                    ? const Color(0xFFEAD7B8)
+                                    : BookpaperPalette.stroke,
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
@@ -428,8 +428,8 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                   color: s.isRest
-                                      ? const Color(0xFF60A5FA)
-                                      : Colors.white,
+                                      ? BookpaperPalette.accent
+                                      : BookpaperPalette.text,
                                 ),
                               ),
                             ),
@@ -444,8 +444,8 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
                                       color: s.isRest
-                                          ? Colors.white60
-                                          : Colors.white,
+                                          ? BookpaperPalette.textDim
+                                          : BookpaperPalette.text,
                                     ),
                                   ),
                                   if (!s.isRest)
@@ -453,7 +453,7 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
                                       'Target: ${s.target} ${s.unit}',
                                       style: const TextStyle(
                                         fontSize: 12,
-                                        color: AppPalette.accent,
+                                        color: BookpaperPalette.accent,
                                       ),
                                     ),
                                 ],
@@ -468,8 +468,8 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
                                     : Icons.edit_outlined,
                                 size: 16,
                                 color: s.isRest
-                                    ? const Color(0xFF60A5FA)
-                                    : Colors.white38,
+                                    ? BookpaperPalette.accent
+                                    : BookpaperPalette.textDim,
                               ),
                             ),
                             IconButton(
@@ -479,7 +479,7 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
                               icon: const Icon(
                                 Icons.remove_circle_outline,
                                 size: 18,
-                                color: Colors.white38,
+                                color: BookpaperPalette.textDim,
                               ),
                             ),
                           ],
@@ -495,8 +495,8 @@ class _ProgressionEditorDialogState extends State<ProgressionEditorDialog> {
               // Save Button
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppPalette.accent,
-                  foregroundColor: Colors.black,
+                  backgroundColor: BookpaperPalette.accent,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),

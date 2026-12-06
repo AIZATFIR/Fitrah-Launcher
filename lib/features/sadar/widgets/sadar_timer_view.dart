@@ -1,10 +1,10 @@
 import 'dart:io' show Platform;
+import '../../../core/theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme.dart';
 import '../../../widgets/activity_icon.dart';
 import '../../../models/habit.dart';
 import '../../../providers/sadar_providers.dart';
@@ -160,14 +160,14 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
       constraints: const BoxConstraints(maxWidth: 420),
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: AppPalette.card,
+        color: BookpaperPalette.card,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppPalette.stroke),
+        border: Border.all(color: BookpaperPalette.stroke),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: AppPalette.accent, size: 34),
+          Icon(icon, color: BookpaperPalette.accent, size: 34),
           const SizedBox(height: 16),
           Text(
             title,
@@ -180,7 +180,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 14,
-              color: AppPalette.textDim,
+              color: BookpaperPalette.textDim,
               height: 1.5,
             ),
           ),
@@ -211,7 +211,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
     final color = Color(widget.habit.colorValue);
 
     return Scaffold(
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       body: SafeArea(
         child: Stack(
           children: [
@@ -222,7 +222,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
               child: IconButton(
                 icon: const Icon(
                   Icons.close_rounded,
-                  color: AppPalette.textDim,
+                  color: BookpaperPalette.textDim,
                   size: 24,
                 ),
                 tooltip: 'Keluar',
@@ -243,7 +243,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
                 child: IconButton(
                   icon: const Icon(
                     Icons.picture_in_picture_alt_rounded,
-                    color: AppPalette.textDim,
+                    color: BookpaperPalette.textDim,
                     size: 22,
                   ),
                   tooltip: 'Floating Timer',
@@ -337,7 +337,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
           Text(
             timerRecoveryNotice,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppPalette.sand, height: 1.4),
+            style: const TextStyle(color: BookpaperPalette.sand, height: 1.4),
           ),
           const SizedBox(height: 16),
         ],
@@ -376,7 +376,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
           'Satu hal pada satu waktu. Lanjut sesuai energimu.',
           style: TextStyle(
             fontSize: 13,
-            color: AppPalette.textDim,
+            color: BookpaperPalette.textDim,
             fontWeight: FontWeight.normal,
             letterSpacing: 0.4,
           ),
@@ -403,7 +403,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
                         value: 1.0,
                         strokeWidth: 4,
                         valueColor: AlwaysStoppedAnimation(
-                          AppPalette.stroke.withValues(alpha: 0.3),
+                          BookpaperPalette.stroke.withValues(alpha: 0.3),
                         ),
                       ),
                     ),
@@ -426,7 +426,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
                             fontSize: 54,
                             fontWeight: FontWeight.w300,
                             letterSpacing: -1.0,
-                            color: Colors.white,
+                            color: BookpaperPalette.text,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -436,7 +436,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
                             fontSize: timer.isHybrid ? 9 : 10,
                             fontWeight: FontWeight.w800,
                             letterSpacing: timer.isHybrid ? 0.8 : 3.0,
-                            color: isPaused ? AppPalette.textDim : color,
+                            color: isPaused ? BookpaperPalette.textDim : color,
                           ),
                         ),
                       ],
@@ -460,7 +460,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
                   horizontal: 22,
                   vertical: 14,
                 ),
-                side: const BorderSide(color: AppPalette.stroke),
+                side: const BorderSide(color: BookpaperPalette.stroke),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -468,11 +468,11 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
               icon: Icon(
                 isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
                 size: 20,
-                color: AppPalette.text,
+                color: BookpaperPalette.text,
               ),
               label: Text(
                 isPaused ? 'Lanjutkan' : 'Jeda',
-                style: const TextStyle(color: AppPalette.text),
+                style: const TextStyle(color: BookpaperPalette.text),
               ),
               onPressed: _togglePause,
             ),
@@ -511,9 +511,9 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
       constraints: const BoxConstraints(maxWidth: 420),
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
-        color: AppPalette.card,
+        color: BookpaperPalette.card,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppPalette.stroke),
+        border: Border.all(color: BookpaperPalette.stroke),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -542,7 +542,7 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 14,
-              color: AppPalette.textDim,
+              color: BookpaperPalette.textDim,
               height: 1.5,
             ),
           ),
@@ -579,8 +579,8 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
           const SizedBox(height: 28),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: AppPalette.accent,
-              foregroundColor: Colors.black,
+              backgroundColor: BookpaperPalette.accent,
+              foregroundColor: Colors.white,
               minimumSize: const Size.fromHeight(48),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),

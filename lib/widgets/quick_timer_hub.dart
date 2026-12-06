@@ -19,8 +19,38 @@ class QuickTimerHub extends ConsumerStatefulWidget {
 
 class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
   final TextEditingController _titleCtrl = TextEditingController();
-  int _selectedDuration = 30; // default 30 min
-  static const List<int> _durations = [15, 30, 45, 60];
+  int _selectedDuration = 25;
+  static const List<int> _durations = [25, 45, 60];
+
+  void _adjustDuration(int amount) {
+    HapticFeedback.selectionClick();
+    setState(
+      () => _selectedDuration = (_selectedDuration + amount)
+          .clamp(5, 180)
+          .toInt(),
+    );
+  }
+
+  Widget _durationChoice(int minutes) {
+    final selected = _selectedDuration == minutes;
+    return ChoiceChip(
+      label: Text('$minutes'),
+      selected: selected,
+      onSelected: (_) {
+        HapticFeedback.selectionClick();
+        setState(() => _selectedDuration = minutes);
+      },
+      labelStyle: TextStyle(
+        color: selected ? Colors.black : AppPalette.text,
+        fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+      ),
+      backgroundColor: AppPalette.bg,
+      selectedColor: AppPalette.accent,
+      visualDensity: VisualDensity.compact,
+      side: BorderSide(color: selected ? AppPalette.accent : AppPalette.stroke),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+    );
+  }
 
   @override
   void dispose() {
@@ -57,7 +87,7 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
     final rawTitle = customTitle?.trim();
     final title = (rawTitle != null && rawTitle.isNotEmpty)
         ? rawTitle
-        : '$minutes Min Focused Work';
+        : 'Fokus $minutes menit';
 
     final activity = Activity()
       ..title = title
@@ -306,7 +336,10 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
             const SnackBar(
               content: Row(
                 children: [
-                  Icon(Icons.check_circle_outline_rounded, color: AppPalette.accent),
+                  Icon(
+                    Icons.check_circle_outline_rounded,
+                    color: AppPalette.accent,
+                  ),
                   SizedBox(width: 8),
                   Text('Sesi fokus selesai. Pekerjaan bermakna tercatat.'),
                 ],
@@ -334,17 +367,7 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
         decoration: BoxDecoration(
           color: AppPalette.card,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppPalette.accent.withValues(alpha: 0.6),
-            width: 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppPalette.accent.withValues(alpha: 0.2),
-              blurRadius: 12,
-              spreadRadius: 1,
-            ),
-          ],
+          border: Border.all(color: AppPalette.stroke),
         ),
         child: Row(
           children: [
@@ -389,11 +412,11 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: const Text(
-                          'SEDANG BERLANGSUNG',
+                          'Fokus berjalan',
                           style: TextStyle(
-                            fontSize: 8,
-                            fontWeight: FontWeight.bold,
-                            color: AppPalette.accent,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: AppPalette.textDim,
                           ),
                         ),
                       ),
@@ -486,7 +509,7 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
       );
     }
 
-    // INACTIVE QUICK INPUT UI (ENERGY & DECISION OPTIMIZED)
+    // Quick focus: one action, one duration choice, no required title.
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.all(12),
@@ -501,61 +524,46 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.bolt_rounded,
-                size: 14,
-                color: AppPalette.accent,
-              ),
-              const SizedBox(width: 4),
               const Text(
-                'QUICK INPUT — START FOCUS NOW',
+                'Fokus cepat',
                 style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  color: AppPalette.textDim,
-                  letterSpacing: 0.8,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppPalette.text,
                 ),
-              ),
-              const Spacer(),
-              // Duration Choice Chips
-              Row(
-                children: _durations.map((m) {
-                  final isSelected = _selectedDuration == m;
-                  return GestureDetector(
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _selectedDuration = m);
-                    },
-                    child: Container(
-                      margin: const EdgeInsets.only(left: 4),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected ? AppPalette.accent : AppPalette.bg,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: isSelected
-                              ? AppPalette.accent
-                              : AppPalette.stroke,
-                        ),
-                      ),
-                      child: Text(
-                        '${m}m',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: isSelected ? Colors.black : AppPalette.textDim,
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 4,
+            runSpacing: 0,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              ..._durations.map(_durationChoice),
+              IconButton(
+                tooltip: 'Kurangi 5 menit',
+                visualDensity: VisualDensity.compact,
+                onPressed: () => _adjustDuration(-5),
+                icon: const Icon(Icons.remove_rounded),
+              ),
+              Text(
+                '$_selectedDuration menit',
+                style: const TextStyle(
+                  color: AppPalette.text,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Tambah 5 menit',
+                visualDensity: VisualDensity.compact,
+                onPressed: () => _adjustDuration(5),
+                icon: const Icon(Icons.add_rounded),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
 
           // Title Input & Instant Start Button
           Row(
@@ -567,6 +575,7 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
                       _startTimer(_selectedDuration, customTitle: val),
                   style: const TextStyle(fontSize: 13),
                   decoration: InputDecoration(
+                    hintText: 'Yang ingin dikerjakan',
                     filled: true,
                     fillColor: AppPalette.bg,
                     isDense: true,

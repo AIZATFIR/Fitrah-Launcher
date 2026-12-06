@@ -67,11 +67,11 @@ class _HomeIntentCueState extends ConsumerState<HomeIntentCue> {
       ),
     );
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: widget.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: widget.secondary.withValues(alpha: 0.28)),
       ),
       child: DefaultTextStyle.merge(
@@ -92,59 +92,90 @@ class _HomeIntentCueState extends ConsumerState<HomeIntentCue> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.flag_outlined, size: 15, color: widget.accent),
-                      const SizedBox(width: 7),
+                      Icon(Icons.flag_outlined, size: 18, color: widget.accent),
+                      const SizedBox(width: 8),
                       Text(
-                        'TUJUAN UTAMA',
+                        'Tujuan utama',
                         style: TextStyle(
                           color: widget.secondary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.65,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          intent.pinnedGoal?.title ??
-                              'Apa arah yang ingin kamu jaga?',
-                          style: TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w600,
-                            height: 1.28,
-                            letterSpacing: -0.2,
-                            color: widget.foreground,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Ubah tujuan',
-                        visualDensity: VisualDensity.compact,
-                        constraints: const BoxConstraints.tightFor(
-                          width: 44,
-                          height: 44,
-                        ),
-                        padding: EdgeInsets.zero,
-                        onPressed: () => _goals(intent),
-                        icon: Icon(
-                          Icons.edit_outlined,
-                          size: 19,
-                          color: widget.accent,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
+                  if (intent.pinnedGoal case final goal?)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                goal.title,
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1.3,
+                                  color: widget.foreground,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Ubah tujuan',
+                              visualDensity: VisualDensity.compact,
+                              constraints: const BoxConstraints.tightFor(
+                                width: 44,
+                                height: 44,
+                              ),
+                              padding: EdgeInsets.zero,
+                              onPressed: () => _goals(intent),
+                              icon: Icon(
+                                Icons.edit_outlined,
+                                size: 19,
+                                color: widget.accent,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (goal.why?.trim().isNotEmpty ?? false) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            goal.why!.trim(),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16,
+                              height: 1.35,
+                              color: widget.secondary,
+                            ),
+                          ),
+                        ],
+                      ],
+                    )
+                  else
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(
+                          foregroundColor: widget.accent,
+                          minimumSize: const Size(48, 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
+                        onPressed: () => _goals(intent),
+                        icon: const Icon(Icons.add_rounded),
+                        label: const Text('Tulis tujuan'),
+                      ),
+                    ),
+                  const SizedBox(height: 12),
                   const DefaultHomeQuickAction(),
                   Divider(
                     height: 1,
                     color: widget.secondary.withValues(alpha: 0.22),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   if (session.$1) ...[
                     Text(
                       '${session.$2 ? 'Sesi dijeda' : 'Sesi berjalan'}: ${session.$3}',

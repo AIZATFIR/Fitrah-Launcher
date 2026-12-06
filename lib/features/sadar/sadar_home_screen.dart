@@ -13,6 +13,7 @@ import 'widgets/desktop_floating_timer.dart';
 import 'widgets/habit_editor_sheet.dart';
 import 'widgets/horizontal_timeline_grid.dart';
 import 'widgets/onboarding_view.dart';
+import 'widgets/sadar_sync_settings_sheet.dart';
 import 'widgets/today_view.dart';
 import 'widgets/what_i_repeat_view.dart';
 
@@ -69,18 +70,18 @@ class _SadarHomeScreenState extends ConsumerState<SadarHomeScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppPalette.card,
+        backgroundColor: BookpaperPalette.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: AppPalette.stroke),
+          side: const BorderSide(color: BookpaperPalette.stroke),
         ),
         title: const Row(
           children: [
-            Icon(Icons.spa_rounded, color: AppPalette.accent, size: 22),
+            Icon(Icons.spa_rounded, color: BookpaperPalette.accent, size: 22),
             SizedBox(width: 8),
             Text(
               'Filosofi Sadar',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppPalette.text),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: BookpaperPalette.text),
             ),
           ],
         ),
@@ -90,7 +91,7 @@ class _SadarHomeScreenState extends ConsumerState<SadarHomeScreen> {
           children: [
             Text(
               '"Until you make the unconscious conscious, it will direct your life and you will call it fate."',
-              style: TextStyle(fontStyle: FontStyle.italic, color: AppPalette.text, height: 1.4),
+              style: TextStyle(fontStyle: FontStyle.italic, color: BookpaperPalette.text, height: 1.4),
             ),
             SizedBox(height: 14),
             Text(
@@ -100,7 +101,7 @@ class _SadarHomeScreenState extends ConsumerState<SadarHomeScreen> {
               '• Kesadaran: Apa yang tidak kau sadari akan mengarahkan hidupmu.\n'
               '• Pengulangan: Apa yang berulang kali kau lakukan membentuk dirimu.\n'
               '• Pemenuhan Diri: Menepati janji pada diri sendiri.',
-              style: TextStyle(fontSize: 13, color: AppPalette.textDim, height: 1.5),
+              style: TextStyle(fontSize: 13, color: BookpaperPalette.textDim, height: 1.5),
             ),
           ],
         ),
@@ -110,13 +111,30 @@ class _SadarHomeScreenState extends ConsumerState<SadarHomeScreen> {
               Navigator.of(ctx).pop();
               setState(() => _isOnboardingDone = false);
             },
-            child: const Text('Buka Panduan', style: TextStyle(color: AppPalette.textDim)),
+            child: const Text('Buka Panduan', style: TextStyle(color: BookpaperPalette.textDim)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Saya Mengerti', style: TextStyle(color: AppPalette.accent, fontWeight: FontWeight.bold)),
+            child: const Text('Saya Mengerti', style: TextStyle(color: BookpaperPalette.accent, fontWeight: FontWeight.bold)),
           ),
         ],
+      ),
+    );
+  }
+
+  void _showSyncSettings() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: BookpaperPalette.bg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        side: BorderSide(color: BookpaperPalette.stroke),
+      ),
+      builder: (_) => const FractionallySizedBox(
+        heightFactor: 0.88,
+        child: SadarSyncSettingsSheet(),
       ),
     );
   }
@@ -185,25 +203,25 @@ class _SadarHomeScreenState extends ConsumerState<SadarHomeScreen> {
 
     if (_isOnboardingDone == null) {
       return const Scaffold(
-        backgroundColor: AppPalette.bg,
+        backgroundColor: BookpaperPalette.bg,
         body: Center(child: CircularProgressIndicator()),
       );
     }
 
     // 3. Main Multi-Screen Tab Interface
     return Scaffold(
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
             child: AppBar(
-              backgroundColor: AppPalette.bg,
+              backgroundColor: BookpaperPalette.bg,
               elevation: 0,
               leading: widget.onBack != null
                   ? IconButton(
-                      icon: const Icon(Icons.arrow_back_rounded, color: AppPalette.accent, size: 20),
+                      icon: const Icon(Icons.arrow_back_rounded, color: BookpaperPalette.accent, size: 20),
                       tooltip: 'Kembali',
                       onPressed: widget.onBack,
                     )
@@ -216,7 +234,7 @@ class _SadarHomeScreenState extends ConsumerState<SadarHomeScreen> {
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 3.5,
-                      color: AppPalette.text,
+                      color: BookpaperPalette.text,
                     ),
                   ),
                   Text(
@@ -225,7 +243,7 @@ class _SadarHomeScreenState extends ConsumerState<SadarHomeScreen> {
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0.8,
-                      color: AppPalette.textDim,
+                      color: BookpaperPalette.textDim,
                     ),
                   ),
                 ],
@@ -233,12 +251,17 @@ class _SadarHomeScreenState extends ConsumerState<SadarHomeScreen> {
               centerTitle: true,
               actions: [
                 IconButton(
-                  icon: const Icon(Icons.info_outline_rounded, color: AppPalette.textDim, size: 20),
+                  icon: const Icon(Icons.cloud_sync_outlined, color: BookpaperPalette.textDim, size: 20),
+                  tooltip: 'Sinkronisasi Sadar',
+                  onPressed: _showSyncSettings,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.info_outline_rounded, color: BookpaperPalette.textDim, size: 20),
                   tooltip: 'Filosofi Sadar',
                   onPressed: _showPhilosophyDialog,
                 ),
                 IconButton(
-                  icon: const Icon(Icons.add_rounded, color: AppPalette.accent, size: 22),
+                  icon: const Icon(Icons.add_rounded, color: BookpaperPalette.accent, size: 22),
                   tooltip: 'Tambah Kebiasaan',
                   onPressed: () => _openHabitEditor(),
                 ),
@@ -261,29 +284,29 @@ class _SadarHomeScreenState extends ConsumerState<SadarHomeScreen> {
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
-          color: AppPalette.card,
-          border: Border(top: BorderSide(color: AppPalette.stroke, width: 1.0)),
+          color: BookpaperPalette.card,
+          border: Border(top: BorderSide(color: BookpaperPalette.stroke, width: 1.0)),
         ),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
             child: NavigationBarTheme(
               data: NavigationBarThemeData(
-                backgroundColor: AppPalette.card,
-                indicatorColor: AppPalette.accent.withValues(alpha: 0.2),
+                backgroundColor: BookpaperPalette.card,
+                indicatorColor: BookpaperPalette.accent.withValues(alpha: 0.2),
                 labelTextStyle: WidgetStateProperty.resolveWith((states) {
                   final isSelected = states.contains(WidgetState.selected);
                   return TextStyle(
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? AppPalette.accent : AppPalette.textDim,
+                    color: isSelected ? BookpaperPalette.accent : BookpaperPalette.textDim,
                   );
                 }),
                 iconTheme: WidgetStateProperty.resolveWith((states) {
                   final isSelected = states.contains(WidgetState.selected);
                   return IconThemeData(
                     size: 20,
-                    color: isSelected ? AppPalette.accent : AppPalette.textDim,
+                    color: isSelected ? BookpaperPalette.accent : BookpaperPalette.textDim,
                   );
                 }),
               ),

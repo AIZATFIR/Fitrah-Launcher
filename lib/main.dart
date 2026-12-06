@@ -1,30 +1,48 @@
 import 'dart:ui';
+import 'dart:async';
+import 'package:app_links/app_links.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme.dart';
+import 'core/app_identity.dart';
 import 'data/store/focus_store.dart';
 import 'data/store/store_factory.dart';
 import 'data/storage_unavailable_app.dart';
+import 'features/focusclock/focus_clock_standalone.dart';
 import 'features/launcher/fitrah_launcher_shell.dart';
-import 'features/launcher/providers/launcher_settings_provider.dart';
+import 'features/launcher/widgets/goal_sync_lifecycle.dart';
 import 'firebase_options.dart';
 import 'providers/providers.dart';
 import 'services/notification_service.dart';
+import 'services/firebase_sync_service.dart';
+import 'services/focus_session_contract.dart';
+import 'providers/sadar_providers.dart';
+
+// Keep the Focus Clock deployment's widget tree independent from the launcher.
+// Because this is compile-time for `build:focus`, the web bundle can omit the
+// launcher Home and app drawer entirely.
+const _focusClockDeployment = String.fromEnvironment('APP_MODE') == 'focus';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const _LauncherBootstrap());
+  runApp(_LauncherBootstrap(appLinks: AppLinks()));
 }
 
 typedef _BootstrapResult = ({
   FocusStore store,
   NotificationService notifications,
+  FirebaseStartupState firebaseStartupState,
+  Future<void> firebaseInitialization,
 });
 
 class _LauncherBootstrap extends StatefulWidget {
-  const _LauncherBootstrap();
+  const _LauncherBootstrap({required this.appLinks});
+  final AppLinks appLinks;
 
   @override
   State<_LauncherBootstrap> createState() => _LauncherBootstrapState();
@@ -40,6 +58,45 @@ class _LauncherBootstrapState extends State<_LauncherBootstrap> {
   }
 
   Future<_BootstrapResult> _open() async {
+    final firebaseStartupState = FirebaseStartupState(ready: false);
+    final firebaseInitialization = _initializeFirebase(firebaseStartupState);
+
+    debugPrint('Opening Focus Clock storage');
+    final storeInitialization = openFocusStore();
+
+    final notifications = NotificationService();
+    final notificationInitialization = notifications.init();
+
+    final store = await storeInitialization;
+    debugPrint('Focus Clock storage opened');
+    try {
+      await notificationInitialization;
+    } catch (e) {
+      debugPrint('Notification init: $e');
+    }
+    debugPrint('Local launcher bootstrap ready');
+
+    return (
+      store: store,
+      notifications: notifications,
+      firebaseStartupState: firebaseStartupState,
+      firebaseInitialization: firebaseInitialization,
+    );
+  }
+
+  Future<void> _initializeFirebase(FirebaseStartupState startupState) async {
+    final initializationTime = Stopwatch()..start();
+    const useFirebaseEmulators = bool.fromEnvironment(
+      'USE_FIREBASE_EMULATORS',
+      defaultValue: false,
+    );
+    if (kReleaseMode && useFirebaseEmulators) {
+      debugPrint(
+        'Firebase disabled: emulator routing cannot be requested in a release build.',
+      );
+      return;
+    }
+
     try {
       if (Firebase.apps.isEmpty) {
         await Firebase.initializeApp(
@@ -48,20 +105,32 @@ class _LauncherBootstrapState extends State<_LauncherBootstrap> {
       }
     } catch (e) {
       debugPrint('Google account services unavailable; continuing locally: $e');
+      return;
     }
 
-    debugPrint('Opening Focus Clock storage');
-    final store = await openFocusStore();
-    debugPrint('Focus Clock storage opened');
-
-    final notifications = NotificationService();
-    try {
-      await notifications.init();
-    } catch (e) {
-      debugPrint('Notification init: $e');
+    if ((kDebugMode || kProfileMode) &&
+        useFirebaseEmulators &&
+        Firebase.apps.isNotEmpty) {
+      const emulatorHost = String.fromEnvironment(
+        'FIREBASE_EMULATOR_HOST',
+        defaultValue: 'localhost',
+      );
+      try {
+        await FirebaseAuth.instance.useAuthEmulator(emulatorHost, 9099);
+        FirebaseFirestore.instance.useFirestoreEmulator(emulatorHost, 8080);
+        debugPrint('Firebase Auth and Firestore emulators enabled.');
+      } catch (e) {
+        debugPrint(
+          'Firebase emulator setup unavailable; continuing locally: $e',
+        );
+        return;
+      }
     }
 
-    return (store: store, notifications: notifications);
+    startupState.markReady();
+    debugPrint(
+      'Firebase services ready after ${initializationTime.elapsedMilliseconds} ms.',
+    );
   }
 
   Future<void> _retry() async {
@@ -90,8 +159,14 @@ class _LauncherBootstrapState extends State<_LauncherBootstrap> {
           overrides: [
             focusStoreProvider.overrideWithValue(result.store),
             notificationServiceProvider.overrideWithValue(result.notifications),
+            firebaseStartupStateProvider.overrideWithValue(
+              result.firebaseStartupState,
+            ),
+            firebaseInitializationProvider.overrideWithValue(
+              result.firebaseInitialization,
+            ),
           ],
-          child: const FitrahLauncherApp(),
+          child: FitrahLauncherApp(appLinks: widget.appLinks),
         );
       },
     );
@@ -104,11 +179,11 @@ class _StorageLoadingApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Focus Clock',
+      title: appDisplayNameForMode(initialAppMode),
       debugShowCheckedModeBanner: false,
-      theme: buildDarkTheme('full_book'),
+      theme: buildBookpaperTheme(),
       home: Scaffold(
-        backgroundColor: AppPalette.bg,
+        backgroundColor: BookpaperPalette.bg,
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -121,7 +196,7 @@ class _StorageLoadingApp extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 16),
-              Text('Membuka Focus Clock…'),
+              Text('Membuka ${appDisplayNameForMode(initialAppMode)}…'),
             ],
           ),
         ),
@@ -130,17 +205,58 @@ class _StorageLoadingApp extends StatelessWidget {
   }
 }
 
-class FitrahLauncherApp extends ConsumerWidget {
-  const FitrahLauncherApp({super.key});
+class FitrahLauncherApp extends ConsumerStatefulWidget {
+  const FitrahLauncherApp({super.key, required this.appLinks});
+  final AppLinks appLinks;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(launcherSettingsProvider);
+  ConsumerState<FitrahLauncherApp> createState() => _FitrahLauncherAppState();
+}
+
+class _FitrahLauncherAppState extends ConsumerState<FitrahLauncherApp> {
+  StreamSubscription<Uri>? _linkSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _linkSubscription = widget.appLinks.uriLinkStream.listen(_handleLink);
+    widget.appLinks
+        .getInitialLink()
+        .then((uri) {
+          if (uri != null) _handleLink(uri);
+        })
+        .catchError((Object error) {
+          debugPrint('Fitrah initial link unavailable: $error');
+        });
+  }
+
+  @override
+  void dispose() {
+    _linkSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _handleLink(Uri uri) async {
+    final result = FocusSessionContract.parseSadarCompletedUri(uri);
+    if (result == null) return;
+    try {
+      final recorded = await ref
+          .read(sadarRepoProvider)
+          .recordExternalFocusSession(result);
+      if (recorded) debugPrint('Focus Clock session recorded in Fitrah.');
+    } catch (error) {
+      debugPrint('Could not record Focus Clock session in Fitrah: $error');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final appMode = ref.watch(selectedAppModeProvider);
     return MaterialApp(
-      title: 'Focus Clock',
+      title: appDisplayNameForMode(appMode),
       debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.dark,
-      theme: buildDarkTheme(settings.themePalette),
+      themeMode: ThemeMode.light,
+      theme: buildBookpaperTheme(),
       scrollBehavior: const MaterialScrollBehavior().copyWith(
         dragDevices: {
           PointerDeviceKind.mouse,
@@ -149,7 +265,11 @@ class FitrahLauncherApp extends ConsumerWidget {
           PointerDeviceKind.stylus,
         },
       ),
-      home: const FitrahLauncherShell(),
+      home: GoalSyncLifecycle(
+        child: _focusClockDeployment
+            ? const FocusClockStandalone()
+            : const FitrahLauncherShell(),
+      ),
     );
   }
 }

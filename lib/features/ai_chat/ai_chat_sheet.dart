@@ -1133,15 +1133,36 @@ class _GoalPlanReviewCardState extends State<GoalPlanReviewCard> {
                   ),
                   onChanged: (_) => _refreshConflicts(),
                 );
-                final durationField = TextField(
-                  controller: _durations[i],
-                  enabled: editable && !_working,
-                  keyboardType: TextInputType.number,
+                final currentDuration =
+                    int.tryParse(_durations[i].text.trim()) ?? 45;
+                final durationOptions = <int>{
+                  ...List.generate(24, (index) => (index + 1) * 15),
+                  25,
+                  currentDuration,
+                }.toList()..sort();
+                final durationField = DropdownButtonFormField<int>(
+                  key: ObjectKey(_durations[i]),
+                  value: currentDuration,
+                  isExpanded: true,
                   decoration: const InputDecoration(
-                    labelText: 'Menit',
+                    labelText: 'Durasi fokus',
                     isDense: true,
                   ),
-                  onChanged: (_) => _refreshConflicts(),
+                  items: durationOptions
+                      .map(
+                        (minutes) => DropdownMenuItem(
+                          value: minutes,
+                          child: Text('$minutes menit'),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: !editable || _working
+                      ? null
+                      : (minutes) {
+                          if (minutes == null) return;
+                          setState(() => _durations[i].text = '$minutes');
+                          _refreshConflicts();
+                        },
                 );
                 final removeButton = editable
                     ? IconButton(
@@ -1187,7 +1208,7 @@ class _GoalPlanReviewCardState extends State<GoalPlanReviewCard> {
                     const SizedBox(width: 6),
                     Expanded(child: timeField),
                     const SizedBox(width: 6),
-                    SizedBox(width: 82, child: durationField),
+                    SizedBox(width: 144, child: durationField),
                     ?removeButton,
                   ],
                 );
@@ -1201,7 +1222,7 @@ class _GoalPlanReviewCardState extends State<GoalPlanReviewCard> {
                       setState(() {
                         _weekdays.add(1);
                         _times.add(TextEditingController());
-                        _durations.add(TextEditingController());
+                        _durations.add(TextEditingController(text: '45'));
                       });
                       _refreshConflicts();
                     },
