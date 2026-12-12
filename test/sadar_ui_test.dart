@@ -4,7 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fitrah_launcher/features/sadar/sadar_home_screen.dart';
 import 'package:fitrah_launcher/features/sadar/widgets/daily_fulfillment_banner.dart';
 import 'package:fitrah_launcher/features/sadar/widgets/horizontal_timeline_grid.dart';
+import 'package:fitrah_launcher/features/sadar/widgets/sadar_sync_settings_sheet.dart';
 import 'package:fitrah_launcher/models/habit.dart';
+import 'package:fitrah_launcher/data/repositories/sync_consent_repository.dart';
+import 'package:fitrah_launcher/providers/providers.dart';
+import 'package:fitrah_launcher/services/firebase_sync_service.dart';
 import 'package:fitrah_launcher/services/secure_storage_service.dart';
 
 class FakeSecureStorageService extends SecureStorageService {
@@ -13,6 +17,19 @@ class FakeSecureStorageService extends SecureStorageService {
 
   @override
   Future<void> setSadarOnboardingDone(bool done) async {}
+}
+
+class _MemorySyncConsentStorage implements SyncConsentStorage {
+  final Map<String, String> values = {};
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
 }
 
 void main() {
@@ -87,6 +104,7 @@ void main() {
         ProviderScope(
           overrides: [
             secureStorageServiceProvider.overrideWithValue(FakeSecureStorageService()),
+            authStateChangesProvider.overrideWith((ref) => Stream.value(null)),
           ],
           child: const MaterialApp(
             home: SadarHomeScreen(),
@@ -119,6 +137,77 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       expect(find.text('PRINSIP KESADARAN'), findsOneWidget);
+    });
+
+    testWidgets('SadarHomeScreen exposes sync from its header', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            secureStorageServiceProvider.overrideWithValue(FakeSecureStorageService()),
+            authStateChangesProvider.overrideWith((ref) => Stream.value(null)),
+          ],
+          child: const MaterialApp(home: SadarHomeScreen()),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.byTooltip('Sinkronisasi Sadar'), findsOneWidget);
+      final syncButton = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.cloud_sync_outlined),
+          matching: find.byType(IconButton),
+        ),
+      );
+      syncButton.onPressed!();
+      await tester.pumpAndSettle();
+      expect(find.text('Sinkronisasi Sadar'), findsOneWidget);
+      expect(find.text('Hanya tersimpan di perangkat'), findsOneWidget);
+    });
+
+    testWidgets('Sadar sync stays local until an account is connected', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authStateChangesProvider.overrideWith((ref) => Stream.value(null)),
+            syncConsentRepositoryProvider.overrideWithValue(
+              SyncConsentRepository(_MemorySyncConsentStorage()),
+            ),
+          ],
+          child: const MaterialApp(
+            home: Scaffold(body: SadarSyncSettingsSheet()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hanya tersimpan di perangkat'), findsOneWidget);
+      expect(find.textContaining('Belum ada data yang dikirim'), findsOneWidget);
+      expect(find.text('Masuk dengan Google'), findsOneWidget);
+      expect(find.text('Masuk atau daftar dengan email'), findsOneWidget);
+      expect(find.byType(SwitchListTile), findsNothing);
+    });
+
+    testWidgets('Sadar offers separate consent for its three data scopes', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            focusStoreProvider.overrideWithValue(null),
+            syncConsentRepositoryProvider.overrideWithValue(
+              SyncConsentRepository(_MemorySyncConsentStorage()),
+            ),
+          ],
+          child: const MaterialApp(
+            home: Scaffold(body: SadarSyncDataScopes(ownerUid: 'sadar-test-user')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sinkronkan habit & progres'), findsOneWidget);
+      expect(find.text('Sinkronkan refleksi harian'), findsOneWidget);
+      expect(find.text('Sinkronkan sesi fokus'), findsOneWidget);
+      expect(find.byType(SwitchListTile), findsNWidgets(3));
     });
   });
 }

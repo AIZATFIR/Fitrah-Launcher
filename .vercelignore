@@ -1,8 +1,13 @@
 .git
+.vercel
 .dart_tool
 build/app
-build/linux
-build/windows
+build
+tool
+docs
+_bmad
+_bmad-output
+coverage
 android
 ios
 linux
@@ -10,5 +15,8 @@ windows
 macos
 test
 server
+.worktrees
+release_dist
+release_assets
 *.apk
 *.zip

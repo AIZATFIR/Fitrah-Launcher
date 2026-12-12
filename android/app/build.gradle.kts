@@ -3,7 +3,10 @@ plugins {
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    id("com.google.gms.google-services")
 }
+
+val ownerPreviewKeystore = file("${System.getProperty("user.home")}/.android/debug.keystore")
 
 android {
     namespace = "com.aizatfir.fitrah_launcher"
@@ -25,6 +28,16 @@ android {
             isV1SigningEnabled = true
             isV2SigningEnabled = true
         }
+        if (ownerPreviewKeystore.exists()) {
+            create("ownerPreview") {
+                storeFile = ownerPreviewKeystore
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+                isV1SigningEnabled = true
+                isV2SigningEnabled = true
+            }
+        }
     }
 
     defaultConfig {
@@ -39,7 +52,12 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (ownerPreviewKeystore.exists()) {
+                signingConfigs.getByName("ownerPreview")
+            } else {
+                signingConfigs.getByName("debug")
+            }
+            proguardFiles("proguard-rules.pro")
         }
     }
 }

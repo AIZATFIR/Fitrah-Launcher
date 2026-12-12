@@ -6,6 +6,7 @@ import '../../core/time_math.dart';
 import '../../models/activity.dart';
 import '../../models/preset.dart';
 import '../../providers/providers.dart';
+import '../../widgets/activity_icon.dart';
 import 'blueprint_editor_sheet.dart';
 import 'preset_form_sheet.dart';
 import 'widgets/blueprint_card.dart';
@@ -18,7 +19,7 @@ class PresetsTab extends ConsumerStatefulWidget {
 }
 
 class _PresetsTabState extends ConsumerState<PresetsTab> {
-  int _selectedSegment = 0; // 0 = Routine Blueprints, 1 = Category Tags
+  int _selectedSegment = 0; // 0 = plans, 1 = tags
 
   @override
   Widget build(BuildContext context) {
@@ -30,9 +31,8 @@ class _PresetsTabState extends ConsumerState<PresetsTab> {
           child: Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.05),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withOpacity(0.08)),
+              color: AppPalette.card,
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
               children: [
@@ -41,38 +41,25 @@ class _PresetsTabState extends ConsumerState<PresetsTab> {
                     onTap: () => setState(() => _selectedSegment = 0),
                     borderRadius: BorderRadius.circular(10),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
                         color: _selectedSegment == 0
-                            ? const Color(0xFFEAB308).withOpacity(0.18)
+                            ? AppPalette.accent.withOpacity(0.18)
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: _selectedSegment == 0
-                              ? const Color(0xFFEAB308).withOpacity(0.5)
-                              : Colors.transparent,
-                        ),
                       ),
                       alignment: Alignment.center,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(
-                            Icons.auto_stories_rounded,
-                            size: 16,
-                            color: _selectedSegment == 0
-                                ? const Color(0xFFEAB308)
-                                : Colors.white60,
-                          ),
-                          const SizedBox(width: 8),
                           Text(
-                            'Routine Blueprints',
+                            'Pola',
                             style: TextStyle(
                               color: _selectedSegment == 0
-                                  ? Colors.white
-                                  : Colors.white60,
+                                  ? AppPalette.text
+                                  : AppPalette.textDim,
                               fontWeight: FontWeight.bold,
-                              fontSize: 13,
+                              fontSize: 16,
                             ),
                           ),
                         ],
@@ -85,38 +72,25 @@ class _PresetsTabState extends ConsumerState<PresetsTab> {
                     onTap: () => setState(() => _selectedSegment = 1),
                     borderRadius: BorderRadius.circular(10),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
                         color: _selectedSegment == 1
-                            ? const Color(0xFFEAB308).withOpacity(0.18)
+                            ? AppPalette.accent.withOpacity(0.18)
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: _selectedSegment == 1
-                              ? const Color(0xFFEAB308).withOpacity(0.5)
-                              : Colors.transparent,
-                        ),
                       ),
                       alignment: Alignment.center,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(
-                            Icons.label_outline_rounded,
-                            size: 16,
-                            color: _selectedSegment == 1
-                                ? const Color(0xFFEAB308)
-                                : Colors.white60,
-                          ),
-                          const SizedBox(width: 8),
                           Text(
-                            'Category Tags',
+                            'Tag',
                             style: TextStyle(
                               color: _selectedSegment == 1
-                                  ? Colors.white
-                                  : Colors.white60,
+                                  ? AppPalette.text
+                                  : AppPalette.textDim,
                               fontWeight: FontWeight.bold,
-                              fontSize: 13,
+                              fontSize: 16,
                             ),
                           ),
                         ],
@@ -148,97 +122,62 @@ class _PresetsTabState extends ConsumerState<PresetsTab> {
           error: (e, _) => Center(child: Text('Error: $e')),
           data: (list) {
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
               children: [
-                Row(
-                  children: [
-                    const Icon(Icons.star_rounded,
-                        color: Color(0xFFEAB308), size: 18),
-                    const SizedBox(width: 6),
-                    Text(
-                      'OFFICIAL DEV BLUEPRINTS (LIFE RECIPES)',
-                      style: TextStyle(
-                        fontSize: 11,
-                        letterSpacing: 1.2,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white.withOpacity(0.6),
-                      ),
-                    ),
-                  ],
+                const Text(
+                  'Pola bawaan',
+                  style: TextStyle(
+                    color: AppPalette.text,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                const SizedBox(height: 12),
-                ...list.where((b) => b.author == 'Official Dev').map((b) => Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
-                      child: BlueprintCard(
-                        blueprint: b,
-                        onCustomize: () =>
-                            BlueprintEditorSheet.show(context, blueprint: b),
-                      ),
-                    )),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    const Icon(Icons.palette_outlined,
-                        color: Color(0xFF06B6D4), size: 18),
-                    const SizedBox(width: 6),
-                    Text(
-                      'MY CUSTOM & COMMUNITY BLUEPRINTS',
-                      style: TextStyle(
-                        fontSize: 11,
-                        letterSpacing: 1.2,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white.withOpacity(0.6),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                if (list.where((b) => b.author != 'Official Dev').isEmpty)
-                  Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.02),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.06),
-                        style: BorderStyle.solid,
-                      ),
-                    ),
-                    alignment: Alignment.center,
-                    child: Column(
-                      children: [
-                        const Icon(Icons.auto_stories_outlined,
-                            color: Colors.white30, size: 36),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'Belum ada Blueprint Kustom',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Buat pola rutinitas harian Anda sendiri dengan menekan tombol "+ Buat Blueprint".',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.white.withOpacity(0.4),
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                else
-                  ...list.where((b) => b.author != 'Official Dev').map((b) => Padding(
+                const SizedBox(height: 14),
+                ...list
+                    .where((b) => b.author == 'Official Dev')
+                    .map(
+                      (b) => Padding(
                         padding: const EdgeInsets.only(bottom: 14),
                         child: BlueprintCard(
                           blueprint: b,
                           onCustomize: () =>
                               BlueprintEditorSheet.show(context, blueprint: b),
                         ),
-                      )),
+                      ),
+                    ),
+                const SizedBox(height: 18),
+                const Text(
+                  'Punya kamu',
+                  style: TextStyle(
+                    color: AppPalette.text,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                if (list.where((b) => b.author != 'Official Dev').isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: Text(
+                      'Belum ada pola buatanmu.',
+                      style: TextStyle(color: AppPalette.textDim, fontSize: 16),
+                    ),
+                  )
+                else
+                  ...list
+                      .where((b) => b.author != 'Official Dev')
+                      .map(
+                        (b) => Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: BlueprintCard(
+                            blueprint: b,
+                            onCustomize: () => BlueprintEditorSheet.show(
+                              context,
+                              blueprint: b,
+                            ),
+                          ),
+                        ),
+                      ),
               ],
             );
           },
@@ -247,11 +186,11 @@ class _PresetsTabState extends ConsumerState<PresetsTab> {
           right: 16,
           bottom: 16,
           child: FloatingActionButton.extended(
-            backgroundColor: const Color(0xFFEAB308),
+            backgroundColor: AppPalette.accent,
             foregroundColor: Colors.black,
             icon: const Icon(Icons.add_rounded),
             label: const Text(
-              'Buat Blueprint',
+              'Buat pola',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             onPressed: () => BlueprintEditorSheet.show(context),
@@ -273,7 +212,7 @@ class _PresetsTabState extends ConsumerState<PresetsTab> {
             if (list.isEmpty) {
               return const Center(
                 child: Text(
-                  'No presets yet.\nTap + to add one.',
+                  'Belum ada tag. Tambah lewat +.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppPalette.textDim),
                 ),
@@ -285,18 +224,20 @@ class _PresetsTabState extends ConsumerState<PresetsTab> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
                   child: Text(
-                    'LONG-PRESS TO DRAG ONTO CLOCK',
+                    'Tekan lama untuk memindahkan',
                     style: TextStyle(
-                        fontSize: 11,
-                        letterSpacing: 1.2,
-                        color: AppPalette.textDim),
+                      fontSize: 11,
+                      letterSpacing: 1.2,
+                      color: AppPalette.textDim,
+                    ),
                   ),
                 ),
                 Expanded(
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 96),
                     itemCount: list.length,
-                    separatorBuilder: (context, index) => const SizedBox(height: 8),
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 8),
                     itemBuilder: (context, i) => _PresetCard(preset: list[i]),
                   ),
                 ),
@@ -311,7 +252,7 @@ class _PresetsTabState extends ConsumerState<PresetsTab> {
             backgroundColor: AppPalette.accent,
             foregroundColor: Colors.black,
             icon: const Icon(Icons.add),
-            label: const Text('Preset'),
+            label: const Text('Tag'),
             onPressed: () => showPresetFormSheet(context),
           ),
         ),
@@ -347,13 +288,20 @@ class _PresetCard extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (hasIcon) ...[
-                Text(preset.iconKey!, style: const TextStyle(fontSize: 18)),
+                ActivityIcon(
+                  iconKey: preset.iconKey,
+                  size: 18,
+                  color: AppPalette.accent,
+                ),
                 const SizedBox(width: 8),
               ],
               Text(
                 preset.name,
                 style: const TextStyle(
-                    color: Colors.black, fontWeight: FontWeight.w700, fontSize: 15),
+                  color: Colors.black,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
               ),
             ],
           ),
@@ -369,38 +317,42 @@ class _PresetCard extends ConsumerWidget {
   }
 
   Widget _row(Color color, bool hasIcon) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: AppPalette.card,
-          borderRadius: BorderRadius.circular(12),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    decoration: BoxDecoration(
+      color: AppPalette.card,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Row(
+      children: [
+        if (hasIcon)
+          ActivityIcon(
+            iconKey: preset.iconKey,
+            size: 22,
+            color: AppPalette.accent,
+          )
+        else
+          Container(
+            width: 18,
+            height: 18,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Text(
+            preset.name,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+          ),
         ),
-        child: Row(
-          children: [
-            if (hasIcon)
-              Text(preset.iconKey!, style: const TextStyle(fontSize: 22))
-            else
-              Container(
-                width: 18,
-                height: 18,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                preset.name,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-              ),
-            ),
-            Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 8),
-            const Icon(Icons.drag_indicator, color: AppPalette.textDim),
-          ],
+        Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-      );
+        const SizedBox(width: 8),
+        const Icon(Icons.drag_indicator, color: AppPalette.textDim),
+      ],
+    ),
+  );
 }
 
 /// Helper to build an Activity from a dragged Preset.

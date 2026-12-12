@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme.dart';
 import '../../../services/sadar_timer_engine.dart';
 
 class DesktopFloatingTimer extends ConsumerWidget {
@@ -20,12 +20,15 @@ class DesktopFloatingTimer extends ConsumerWidget {
     final engine = ref.read(timerEngineProvider.notifier);
 
     return Scaffold(
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       body: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: AppPalette.card,
-          border: Border.all(color: AppPalette.accent.withValues(alpha: 0.6), width: 1.5),
+          color: BookpaperPalette.card,
+          border: Border.all(
+            color: BookpaperPalette.accent.withValues(alpha: 0.6),
+            width: 1.5,
+          ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -39,7 +42,7 @@ class DesktopFloatingTimer extends ConsumerWidget {
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: AppPalette.text,
+                      color: BookpaperPalette.text,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -47,10 +50,28 @@ class DesktopFloatingTimer extends ConsumerWidget {
                 ),
                 InkWell(
                   onTap: () => engine.restoreNormalWindow(),
-                  child: const Icon(Icons.open_in_full_rounded, size: 14, color: AppPalette.textDim),
+                  child: const Icon(
+                    Icons.open_in_full_rounded,
+                    size: 14,
+                    color: BookpaperPalette.textDim,
+                  ),
                 ),
               ],
             ),
+            if (timer.recoveryUncertain) ...[
+              const SizedBox(height: 4),
+              const Text(
+                timerRecoveryNotice,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: BookpaperPalette.sand,
+                  fontSize: 10,
+                  height: 1.15,
+                ),
+              ),
+            ],
             const SizedBox(height: 6),
 
             // Big readable timer
@@ -60,7 +81,7 @@ class DesktopFloatingTimer extends ConsumerWidget {
                 fontSize: 28,
                 fontWeight: FontWeight.w300,
                 letterSpacing: -0.5,
-                color: Colors.white,
+                color: BookpaperPalette.text,
               ),
             ),
             const SizedBox(height: 6),
@@ -70,18 +91,32 @@ class DesktopFloatingTimer extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 InkWell(
-                  onTap: () {
+                  onTap: () async {
                     HapticFeedback.selectionClick();
-                    if (timer.isRunning) {
-                      engine.pause();
-                    } else {
-                      engine.resume();
+                    try {
+                      if (timer.isRunning) {
+                        await engine.pause();
+                      } else {
+                        await engine.resume();
+                      }
+                    } catch (_) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Perubahan belum tersimpan. Coba lagi.',
+                            ),
+                          ),
+                        );
+                      }
                     }
                   },
                   child: Icon(
-                    timer.isRunning ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded,
+                    timer.isRunning
+                        ? Icons.pause_circle_filled_rounded
+                        : Icons.play_circle_fill_rounded,
                     size: 26,
-                    color: AppPalette.accent,
+                    color: BookpaperPalette.accent,
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -99,15 +134,26 @@ class DesktopFloatingTimer extends ConsumerWidget {
                 ),
                 const SizedBox(width: 16),
                 InkWell(
-                  onTap: () {
+                  onTap: () async {
                     HapticFeedback.selectionClick();
-                    engine.cancel();
-                    engine.restoreNormalWindow();
+                    try {
+                      await engine.cancel();
+                    } catch (_) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Sesi belum bisa dihapus. Coba lagi.',
+                            ),
+                          ),
+                        );
+                      }
+                    }
                   },
                   child: const Icon(
                     Icons.stop_circle_outlined,
                     size: 24,
-                    color: AppPalette.textDim,
+                    color: BookpaperPalette.textDim,
                   ),
                 ),
               ],

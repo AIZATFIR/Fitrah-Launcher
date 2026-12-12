@@ -1,6 +1,8 @@
+import '../models/focus_intent_document.dart';
 import 'package:flutter/foundation.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:uuid/uuid.dart';
 
 import '../models/activity.dart';
 import '../models/app_settings.dart';
@@ -9,8 +11,10 @@ import '../models/task.dart';
 import '../models/habit.dart';
 import '../models/habit_entry.dart';
 import '../models/daily_reflection.dart';
+import '../models/daily_note.dart';
 import '../models/timer_session.dart';
-import '../core/theme.dart';
+import '../models/terminal_focus_session.dart';
+import '../models/sync_outbox_record.dart';
 
 class IsarService {
   IsarService._(this.isar);
@@ -18,6 +22,7 @@ class IsarService {
   final Isar? isar;
 
   static List<CollectionSchema<dynamic>> get schemas => [
+    FocusIntentDocumentSchema,
     PresetSchema,
     ActivitySchema,
     AppSettingsSchema,
@@ -25,136 +30,90 @@ class IsarService {
     HabitSchema,
     HabitEntrySchema,
     DailyReflectionSchema,
+    DailyNoteSchema,
     TimerSessionSchema,
+    TerminalFocusSessionSchema,
+    SyncOutboxRecordSchema,
   ];
 
   static Future<IsarService> open() async {
     if (kIsWeb) {
-      try {
-        await Isar.initializeIsarCore(download: true);
-        final isar = await Isar.open(
-          schemas,
-          directory: '',
-          inspector: false,
-        );
-        await _seed(isar);
-        return IsarService._(isar);
-      } catch (e) {
-        debugPrint('Isar Web fallback mode activated: $e');
-        return IsarService.fallback();
-      }
+      await Isar.initializeIsarCore(download: true);
+      final isar = await Isar.open(schemas, directory: '', inspector: false);
+      await _seed(isar);
+      return IsarService._(isar);
     }
 
     final dir = await getApplicationDocumentsDirectory();
+    return openAt(dir.path, inspector: true);
+  }
+
+  /// Open a native Isar store at an explicit path.
+  /// Used by migration and reopen checks that must not touch the user's store.
+  static Future<IsarService> openAt(
+    String directory, {
+    bool inspector = false,
+  }) async {
+    if (kIsWeb) {
+      throw UnsupportedError(
+        'An explicit directory is only available natively.',
+      );
+    }
     final isar = await Isar.open(
       schemas,
-      directory: dir.path,
-      inspector: true,
+      directory: directory,
+      inspector: inspector,
     );
     await _seed(isar);
     return IsarService._(isar);
   }
 
   static Future<void> _seed(Isar isar) async {
-    final hasPresets = await isar.presets.count() > 0;
-    if (!hasPresets) {
+    final legacyActivities = await isar.activitys
+        .filter()
+        .syncIdEqualTo('')
+        .findAll();
+    if (legacyActivities.isNotEmpty) {
       await isar.writeTxn(() async {
-        await isar.presets.putAll([
-          Preset()
-            ..name = 'Deepwork'
-            ..colorValue = presetColors[11] // Blue
-            ..iconKey = '💻'
-            ..createdAt = DateTime.now(),
-          Preset()
-            ..name = 'Intentional Rest'
-            ..colorValue = presetColors[15] // Pink
-            ..iconKey = '🧘'
-            ..createdAt = DateTime.now(),
-          Preset()
-            ..name = 'Social activity'
-            ..colorValue = presetColors[2] // Orange
-            ..iconKey = '🤝'
-            ..createdAt = DateTime.now(),
-          Preset()
-            ..name = 'Hobbies'
-            ..colorValue = presetColors[14] // Purple
-            ..iconKey = '🎨'
-            ..createdAt = DateTime.now(),
-          Preset()
-            ..name = 'Exercise'
-            ..colorValue = presetColors[7] // Green
-            ..iconKey = '🏃'
-            ..createdAt = DateTime.now(),
-          Preset()
-            ..name = 'Wind down'
-            ..colorValue = presetColors[13] // Deep Purple
-            ..iconKey = '💆'
-            ..createdAt = DateTime.now(),
-          Preset()
-            ..name = 'Sleep'
-            ..colorValue = presetColors[16] // Brown
-            ..iconKey = '😴'
-            ..createdAt = DateTime.now(),
-        ]);
+        for (final activity in legacyActivities) {
+          activity.syncId = const Uuid().v4();
+        }
+        await isar.activitys.putAll(legacyActivities);
+      });
+    }
+    final legacyTasks = (await isar.tasks.where().findAll())
+        .where((task) => task.syncId.isEmpty)
+        .toList();
+    if (legacyTasks.isNotEmpty) {
+      await isar.writeTxn(() async {
+        for (final task in legacyTasks) {
+          task.syncId = const Uuid().v4();
+        }
+        await isar.tasks.putAll(legacyTasks);
+      });
+    }
+    final legacyHabits = (await isar.habits.where().findAll())
+        .where((habit) => habit.syncId.isEmpty)
+        .toList();
+    final legacyEntries = (await isar.habitEntrys.where().findAll())
+        .where((entry) => entry.syncId.isEmpty)
+        .toList();
+    if (legacyHabits.isNotEmpty || legacyEntries.isNotEmpty) {
+      await isar.writeTxn(() async {
+        for (final habit in legacyHabits) {
+          habit.syncId = const Uuid().v4();
+        }
+        for (final entry in legacyEntries) {
+          entry.syncId = const Uuid().v4();
+        }
+        await isar.habits.putAll(legacyHabits);
+        await isar.habitEntrys.putAll(legacyEntries);
       });
     }
     final hasSettings = await isar.appSettings.count() > 0;
     if (!hasSettings) {
       await isar.writeTxn(() async {
         await isar.appSettings.put(AppSettings());
-      });
-    }
-
-    final hasHabits = await isar.habits.count() > 0;
-    if (!hasHabits) {
-      await isar.writeTxn(() async {
-        await isar.habits.putAll([
-          Habit()
-            ..name = 'Fokus / Deep Work'
-            ..iconKey = '💻'
-            ..target = 45
-            ..unit = HabitUnit.min
-            ..timerEnabled = true
-            ..colorValue = 0xFF10B981 // Emerald
-            ..orderIndex = 0
-            ..createdAt = DateTime.now(),
-          Habit()
-            ..name = 'Olahraga / Exercise'
-            ..iconKey = '🏃'
-            ..target = 30
-            ..unit = HabitUnit.min
-            ..timerEnabled = true
-            ..colorValue = 0xFFF97316 // Orange
-            ..orderIndex = 1
-            ..createdAt = DateTime.now(),
-          Habit()
-            ..name = 'Membaca / Reading'
-            ..iconKey = '📚'
-            ..target = 20
-            ..unit = HabitUnit.min
-            ..timerEnabled = true
-            ..colorValue = 0xFF8B5CF6 // Purple
-            ..orderIndex = 2
-            ..createdAt = DateTime.now(),
-          Habit()
-            ..name = 'Meditasi / Mindfulness'
-            ..iconKey = '🧘'
-            ..target = 15
-            ..unit = HabitUnit.min
-            ..timerEnabled = true
-            ..colorValue = 0xFF06B6D4 // Cyan
-            ..orderIndex = 3
-            ..createdAt = DateTime.now(),
-          Habit()
-            ..name = 'Belajar Bahasa'
-            ..iconKey = '🌐'
-            ..target = 20
-            ..unit = HabitUnit.min
-            ..timerEnabled = true
-            ..colorValue = 0xFF3B82F6 // Blue
-            ..orderIndex = 4
-            ..createdAt = DateTime.now(),
-        ]);
       });
     }
   }

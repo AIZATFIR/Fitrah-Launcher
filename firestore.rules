@@ -1,0 +1,335 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isRegisteredOwner(userId) {
+      return request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function isValidSyncOperation(operationId) {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'version', 'operationId', 'sourceStoreId', 'entityType', 'entityKey',
+          'baseRevision', 'payload', 'payloadHash', 'updatedAtUtc', 'tombstone',
+          'acknowledgedAtUtc'
+        ])
+        && data.keys().hasAll([
+          'version', 'operationId', 'sourceStoreId', 'entityType', 'entityKey',
+          'baseRevision', 'payload', 'payloadHash', 'updatedAtUtc', 'tombstone',
+          'acknowledgedAtUtc'
+        ])
+        && data.version == 1
+        && data.operationId == operationId
+        && data.sourceStoreId is string
+        && data.sourceStoreId.size() > 0
+        && data.entityKey is string
+        && data.entityKey.size() > 0
+        && (data.entityType == 'goal' || data.entityType == 'activity'
+          || data.entityType == 'habit' || data.entityType == 'habitEntry'
+          || data.entityType == 'task' || data.entityType == 'reflection'
+          || data.entityType == 'focusSession' || data.entityType == 'dailyNote')
+        && data.baseRevision is int
+        && data.baseRevision >= 0
+        && data.payload is map
+        && (data.entityType == 'goal'
+          ? isValidGoalPayload(data)
+          : data.entityType == 'activity'
+            ? isValidActivityPayload(data)
+            : data.entityType == 'habit'
+              ? isValidHabitPayload(data)
+              : data.entityType == 'habitEntry'
+                ? isValidHabitEntryPayload(data)
+                : data.entityType == 'task'
+                  ? isValidTaskPayload(data)
+                : data.entityType == 'reflection'
+                  ? isValidReflectionPayload(data)
+                  : data.entityType == 'focusSession'
+                    ? isValidFocusSessionPayload(data)
+                    : isValidDailyNotePayload(data))
+        && data.payloadHash is string
+        && data.payloadHash.size() == 64
+        && data.updatedAtUtc is timestamp
+        && data.tombstone is bool
+        && (data.acknowledgedAtUtc == null
+            || data.acknowledgedAtUtc is timestamp);
+    }
+
+    function isValidDailyNotePayload(data) {
+      let payload = data.payload;
+      let idPattern = '^\\d{4}-\\d{2}-\\d{2}$';
+      return data.tombstone
+        ? payload.keys().hasAll(['id'])
+          && payload.keys().hasOnly(['id'])
+          && payload.id == data.entityKey
+          && payload.id.matches(idPattern)
+        : payload.keys().hasAll(['id', 'text', 'revision', 'updatedAtUtc'])
+          && (payload.keys().hasOnly(['id', 'text', 'revision', 'updatedAtUtc'])
+            || (payload.keys().hasOnly(['id', 'text', 'revision', 'updatedAtUtc', '_snapshot'])
+              && payload._snapshot == true))
+          && payload.id == data.entityKey
+          && payload.id.matches(idPattern)
+          && payload.text is string
+          && payload.text.size() <= 10000
+          && payload.revision is int
+          && payload.revision >= 1
+          && (payload.keys().hasAny(['_snapshot'])
+            ? data.baseRevision == 0
+            : payload.revision == data.baseRevision + 1)
+          && payload.updatedAtUtc is string
+          && payload.updatedAtUtc.matches('^\\d{4}-\\d{2}-\\d{2}T.*Z$');
+    }
+
+    function isValidFocusSessionPayload(data) {
+      let payload = data.payload;
+      let fields = [
+        'id', 'sourceKind', 'titleSnapshot', 'goalId', 'goalTitleSnapshot',
+        'startedAtUtc', 'completedAtUtc', 'actualDurationSeconds', 'status'
+      ];
+      return !data.tombstone
+        && data.baseRevision == 0
+        && payload.keys().hasAll(fields)
+        && payload.keys().hasOnly(fields)
+        && payload.id == data.entityKey
+        && payload.id.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+        && payload.sourceKind is string && payload.sourceKind.size() > 0 && payload.sourceKind.size() <= 80
+        && payload.titleSnapshot is string && payload.titleSnapshot.size() > 0 && payload.titleSnapshot.size() <= 200
+        && ((payload.goalId == null && payload.goalTitleSnapshot == null)
+          || (payload.goalId is string
+            && payload.goalId.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+            && payload.goalTitleSnapshot is string
+            && payload.goalTitleSnapshot.size() > 0
+            && payload.goalTitleSnapshot.size() <= 200))
+        && payload.startedAtUtc is string && payload.startedAtUtc.matches('^\\d{4}-\\d{2}-\\d{2}T.*Z$')
+        && payload.completedAtUtc is string && payload.completedAtUtc.matches('^\\d{4}-\\d{2}-\\d{2}T.*Z$')
+        && payload.actualDurationSeconds is int
+        && payload.actualDurationSeconds >= 0 && payload.actualDurationSeconds <= 43200
+        && (payload.status == 'completed' || payload.status == 'cancelled' || payload.status == 'interrupted')
+        && (payload.status != 'cancelled' || payload.actualDurationSeconds == 0);
+    }
+
+    function isValidHabitPayload(data) {
+      let payload = data.payload;
+      let fields = [
+        'id', 'name', 'iconKey', 'target', 'unit', 'thingType', 'habitType',
+        'progressionPlanJson', 'currentProgressionIndex', 'hybridSets',
+        'hybridDurationSeconds', 'hybridRestSeconds', 'category',
+        'preferredTime', 'timerEnabled', 'colorValue', 'recurrence',
+        'orderIndex', 'isArchived', 'createdAtUtc', 'updatedAtUtc', 'revision'
+      ];
+      return data.tombstone
+        ? payload.keys().hasOnly(['id'])
+          && payload.keys().hasAll(['id'])
+          && payload.id == data.entityKey
+          && payload.id.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+        : payload.keys().hasAll(fields)
+          && payload.keys().hasOnly(fields)
+          && payload.id == data.entityKey
+          && payload.id.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+          && payload.revision == data.baseRevision + 1
+          && payload.name is string && payload.name.size() > 0
+          && payload.name.size() <= 160
+          && payload.iconKey is string && payload.iconKey.size() <= 120
+          && payload.target is int && payload.target >= 0
+          && payload.target <= 1000000
+          && (payload.unit == 'min' || payload.unit == 'count' || payload.unit == 'binary')
+          && (payload.thingType == 'habit' || payload.thingType == 'task' || payload.thingType == 'practice')
+          && (payload.habitType == 'timed' || payload.habitType == 'count'
+            || payload.habitType == 'progression' || payload.habitType == 'hybrid'
+            || payload.habitType == 'binary')
+          && (payload.progressionPlanJson == null
+            || (payload.progressionPlanJson is string && payload.progressionPlanJson.size() <= 20000))
+          && payload.currentProgressionIndex is int
+          && payload.currentProgressionIndex >= 0 && payload.currentProgressionIndex <= 1000000
+          && payload.hybridSets is int && payload.hybridSets >= 0 && payload.hybridSets <= 10000
+          && payload.hybridDurationSeconds is int && payload.hybridDurationSeconds >= 0 && payload.hybridDurationSeconds <= 86400
+          && payload.hybridRestSeconds is int && payload.hybridRestSeconds >= 0 && payload.hybridRestSeconds <= 86400
+          && payload.category is string && payload.category.size() <= 120
+          && (payload.preferredTime == null
+            || (payload.preferredTime is string && payload.preferredTime.size() <= 80))
+          && payload.timerEnabled is bool
+          && payload.colorValue is int
+          && (payload.recurrence == 'daily' || payload.recurrence == 'weekdays' || payload.recurrence == 'custom')
+          && payload.orderIndex is int && payload.orderIndex >= 0 && payload.orderIndex <= 1000000
+          && payload.isArchived is bool
+          && payload.createdAtUtc is string && payload.createdAtUtc.matches('^.*Z$')
+          && payload.updatedAtUtc is string && payload.updatedAtUtc.matches('^.*Z$');
+    }
+
+    function isValidHabitEntryPayload(data) {
+      let payload = data.payload;
+      let fields = [
+        'id', 'habitId', 'dateString', 'status', 'valueCompleted',
+        'targetSnapshot', 'actualDurationMinutes', 'actualDurationSeconds',
+        'completedAtUtc', 'source', 'note', 'progressionCompletionSnapshotJson',
+        'createdAtUtc', 'updatedAtUtc', 'revision'
+      ];
+      return data.tombstone
+        ? payload.keys().hasOnly(['id'])
+          && payload.keys().hasAll(['id'])
+          && payload.id == data.entityKey
+          && payload.id.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+        : payload.keys().hasAll(fields)
+          && payload.keys().hasOnly(fields)
+          && payload.id == data.entityKey
+          && payload.id.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+          && payload.habitId is string
+          && payload.habitId.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+          && payload.revision == data.baseRevision + 1
+          && payload.dateString is string && payload.dateString.matches('^\\d{4}-\\d{2}-\\d{2}$')
+          && (payload.status == 'unmarked' || payload.status == 'yes' || payload.status == 'no' || payload.status == 'skip')
+          && payload.valueCompleted is int && payload.valueCompleted >= 0 && payload.valueCompleted <= 10000000
+          && payload.targetSnapshot is int && payload.targetSnapshot >= 0 && payload.targetSnapshot <= 1000000
+          && payload.actualDurationMinutes is int && payload.actualDurationMinutes >= 0 && payload.actualDurationMinutes <= 10000000
+          && payload.actualDurationSeconds is int && payload.actualDurationSeconds >= 0 && payload.actualDurationSeconds <= 1000000000
+          && (payload.completedAtUtc == null || (payload.completedAtUtc is string && payload.completedAtUtc.matches('^.*Z$')))
+          && payload.source is string && payload.source.size() <= 80
+          && (payload.note == null || (payload.note is string && payload.note.size() <= 5000))
+          && (payload.progressionCompletionSnapshotJson == null
+            || (payload.progressionCompletionSnapshotJson is string && payload.progressionCompletionSnapshotJson.size() <= 20000))
+          && payload.createdAtUtc is string && payload.createdAtUtc.matches('^.*Z$')
+          && payload.updatedAtUtc is string && payload.updatedAtUtc.matches('^.*Z$');
+    }
+
+    function isValidActivityPayload(data) {
+      let payload = data.payload;
+      let fields = [
+        'id', 'title', 'date', 'startMinute', 'endMinute', 'ampmHalf',
+        'description', 'iconKey', 'colorValue', 'recurrence', 'groupId',
+        'importance', 'deadline', 'isCompleted', 'actualDurationSeconds',
+        'isLocked', 'excludedDates', 'createdAtUtc', 'updatedAtUtc', 'revision'
+      ];
+      return data.tombstone
+        ? payload.keys().hasOnly(['id'])
+          && payload.keys().hasAll(['id'])
+          && payload.id == data.entityKey
+          && payload.id.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+        : payload.keys().hasAll(fields)
+          && payload.keys().hasOnly(fields)
+          && payload.id == data.entityKey
+          && payload.id.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+          && payload.revision == data.baseRevision + 1
+          && payload.title is string
+          && payload.title.size() > 0
+          && payload.title.size() <= 200
+          && payload.date is string
+          && payload.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+          && payload.startMinute is int
+          && payload.startMinute >= 0 && payload.startMinute <= 720
+          && payload.endMinute is int
+          && payload.endMinute >= 0 && payload.endMinute <= 720
+          && (payload.ampmHalf == 'am' || payload.ampmHalf == 'pm')
+          && payload.description is string
+          && payload.description.size() <= 5000
+          && (payload.iconKey == null || (payload.iconKey is string
+            && payload.iconKey.size() <= 120))
+          && payload.colorValue is int
+          && (payload.recurrence == 'none' || payload.recurrence == 'daily'
+            || payload.recurrence == 'weekly' || payload.recurrence == 'weekday'
+            || payload.recurrence == 'custom')
+          && (payload.groupId == null || (payload.groupId is string
+            && payload.groupId.size() > 0 && payload.groupId.size() <= 256))
+          && payload.importance is int
+          && (payload.importance == 0 || payload.importance == 1)
+          && (payload.deadline == null || (payload.deadline is string
+            && payload.deadline.matches('^\\d{4}-\\d{2}-\\d{2}$')))
+          && payload.isCompleted is bool
+          && payload.actualDurationSeconds is int
+          && payload.actualDurationSeconds >= 0
+          && payload.isLocked is bool
+          && payload.excludedDates is list
+          && payload.excludedDates.size() <= 3660
+          && payload.createdAtUtc is string
+          && payload.updatedAtUtc is string;
+    }
+
+    function isValidGoalPayload(data) {
+      let payload = data.payload;
+      let goalFields = [
+        'id', 'title', 'why', 'targetDate', 'pinned', 'archived', 'revision'
+      ];
+      return data.tombstone
+        ? payload.keys().hasOnly(['id'])
+          && payload.keys().hasAll(['id'])
+          && payload.id == data.entityKey
+        : payload.keys().hasAll(goalFields)
+          && payload.keys().hasOnly([
+            'id', 'title', 'why', 'targetDate', 'pinned', 'archived',
+            'revision', '_snapshot'
+          ])
+          && payload.id == data.entityKey
+          && payload.revision == data.baseRevision + 1
+          && payload.title is string
+          && payload.title.size() > 0
+          && payload.title.size() <= 120
+          && (payload.why == null
+              || (payload.why is string && payload.why.size() <= 500))
+          && (payload.targetDate == null
+              || (payload.targetDate is string
+                && payload.targetDate.matches('^\\d{4}-\\d{2}-\\d{2}$')))
+          && payload.pinned is bool
+          && payload.archived is bool
+          && (!payload.keys().hasAny(['_snapshot']) || payload._snapshot == true);
+    }
+
+    function isValidTaskPayload(data) {
+      let payload = data.payload;
+      let fields = [
+        'id', 'title', 'description', 'importance', 'deadline', 'isCompleted',
+        'subtasks', 'createdAtUtc', 'updatedAtUtc', 'revision'
+      ];
+      return data.tombstone
+        ? payload.keys().hasOnly(['id']) && payload.keys().hasAll(['id'])
+          && payload.id == data.entityKey
+          && payload.id.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+        : payload.keys().hasAll(fields) && payload.keys().hasOnly(fields)
+          && payload.id == data.entityKey
+          && payload.id.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+          && payload.revision == data.baseRevision + 1
+          && payload.title is string && payload.title.size() > 0 && payload.title.size() <= 300
+          && payload.description is string && payload.description.size() <= 5000
+          && (payload.importance == 0 || payload.importance == 1)
+          && (payload.deadline == null || (payload.deadline is string && payload.deadline.matches('^\\d{4}-\\d{2}-\\d{2}$')))
+          && payload.isCompleted is bool
+          && payload.subtasks is list && payload.subtasks.size() <= 100
+          && payload.createdAtUtc is string && payload.createdAtUtc.matches('^.*Z$')
+          && payload.updatedAtUtc is string && payload.updatedAtUtc.matches('^.*Z$');
+    }
+
+    function isValidReflectionPayload(data) {
+      let payload = data.payload;
+      let fields = [
+        'id', 'feeling', 'proudOfToday', 'note', 'completedCount',
+        'totalCount', 'updatedAtUtc', 'revision'
+      ];
+      return data.tombstone
+        ? payload.keys().hasOnly(['id']) && payload.keys().hasAll(['id'])
+          && payload.id == data.entityKey
+          && payload.id.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        : payload.keys().hasAll(fields) && payload.keys().hasOnly(fields)
+          && payload.id == data.entityKey
+          && payload.id.matches('^\\d{4}-\\d{2}-\\d{2}$')
+          && (payload.feeling == 'notSatisfied' || payload.feeling == 'okay'
+            || payload.feeling == 'good' || payload.feeling == 'proud')
+          && payload.proudOfToday is string
+          && payload.proudOfToday.size() <= 3000
+          && payload.note is string && payload.note.size() <= 10000
+          && payload.completedCount is int
+          && payload.completedCount >= 0 && payload.completedCount <= 1000000
+          && payload.totalCount is int
+          && payload.totalCount >= 0 && payload.totalCount <= 1000000
+          && payload.updatedAtUtc is string && payload.updatedAtUtc.matches('^.*Z$')
+          && payload.revision is int && payload.revision > data.baseRevision;
+    }
+
+    match /users/{userId}/sync_v1/{operationId} {
+      allow get, list: if isRegisteredOwner(userId);
+      allow create: if isRegisteredOwner(userId)
+        && isValidSyncOperation(operationId);
+      // Operation receipts are immutable. Replays use create with a stable ID;
+      // Firestore reports already-exists and the client verifies the hash.
+      allow update, delete: if false;
+    }
+  }
+}

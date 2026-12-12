@@ -1,0 +1,11 @@
+{
+  "app_name": "focus_clock",
+  "version": "0.4.32",
+  "build_number": "45",
+  "package_name": "focus_clock",
+  "title": "Focus Clock",
+  "short_name": "Focus Clock",
+  "description": "Focus Clock helps you see what matters today and begin the next meaningful action.",
+  "background_color": "#f7f3eb",
+  "theme_color": "#f7f3eb"
+}

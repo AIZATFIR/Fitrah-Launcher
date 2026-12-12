@@ -32,9 +32,9 @@ class DailyFulfillmentBanner extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
-        color: AppPalette.card,
+        color: BookpaperPalette.card,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppPalette.stroke),
+        border: Border.all(color: BookpaperPalette.stroke),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,25 +52,30 @@ class DailyFulfillmentBanner extends ConsumerWidget {
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: AppPalette.text,
+                          color: BookpaperPalette.text,
                           letterSpacing: -0.3,
                         ),
                       ),
                       if (isToday) ...[
                         const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
-                            color: AppPalette.accent.withValues(alpha: 0.15),
+                            color: BookpaperPalette.accent.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppPalette.accent.withValues(alpha: 0.5)),
+                            border: Border.all(
+                              color: BookpaperPalette.accent.withValues(alpha: 0.5),
+                            ),
                           ),
                           child: const Text(
                             'HARI INI',
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w900,
-                              color: AppPalette.accent,
+                              color: BookpaperPalette.accent,
                               letterSpacing: 1.0,
                             ),
                           ),
@@ -84,7 +89,7 @@ class DailyFulfillmentBanner extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontStyle: FontStyle.italic,
-                      color: AppPalette.textDim,
+                      color: BookpaperPalette.textDim,
                     ),
                   ),
                 ],
@@ -94,19 +99,27 @@ class DailyFulfillmentBanner extends ConsumerWidget {
               IconButton.filledTonal(
                 style: IconButton.styleFrom(
                   backgroundColor: isShowingAwareness
-                      ? AppPalette.accent.withValues(alpha: 0.25)
-                      : AppPalette.bg,
-                  foregroundColor: isShowingAwareness ? AppPalette.accent : AppPalette.textDim,
+                      ? BookpaperPalette.accent.withValues(alpha: 0.25)
+                      : BookpaperPalette.bg,
+                  foregroundColor: isShowingAwareness
+                      ? BookpaperPalette.accent
+                      : BookpaperPalette.textDim,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                     side: BorderSide(
-                      color: isShowingAwareness ? AppPalette.accent : AppPalette.stroke,
+                      color: isShowingAwareness
+                          ? BookpaperPalette.accent
+                          : BookpaperPalette.stroke,
                     ),
                   ),
                 ),
-                tooltip: isShowingAwareness ? 'Tutup Pola Kesadaran' : 'Lihat Pola Kesadaran',
+                tooltip: isShowingAwareness
+                    ? 'Tutup Pola Kesadaran'
+                    : 'Lihat Pola Kesadaran',
                 icon: Icon(
-                  isShowingAwareness ? Icons.calendar_view_week_rounded : Icons.insights_rounded,
+                  isShowingAwareness
+                      ? Icons.calendar_view_week_rounded
+                      : Icons.insights_rounded,
                   size: 20,
                 ),
                 onPressed: onToggleAwareness,
@@ -136,17 +149,21 @@ class DailyFulfillmentBanner extends ConsumerWidget {
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppPalette.text,
+                          color: BookpaperPalette.text,
                         ),
                       ),
                       Text(
                         summary.isFulfilled
-                            ? 'Hari Terpenuhi 🌿'
-                            : (completed > 0 ? 'Membangun Hari' : 'Mulai dari satu aksi'),
+                            ? 'Hari terpenuhi'
+                            : (completed > 0
+                                  ? 'Membangun Hari'
+                                  : 'Mulai dari satu aksi'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: summary.isFulfilled ? const Color(0xFF22C55E) : AppPalette.textDim,
+                          color: summary.isFulfilled
+                              ? const Color(0xFF22C55E)
+                              : BookpaperPalette.textDim,
                         ),
                       ),
                     ],
@@ -157,9 +174,11 @@ class DailyFulfillmentBanner extends ConsumerWidget {
                     child: LinearProgressIndicator(
                       value: total > 0 ? ratio : 0.0,
                       minHeight: 6,
-                      backgroundColor: AppPalette.bg,
+                      backgroundColor: BookpaperPalette.bg,
                       valueColor: AlwaysStoppedAnimation(
-                        summary.isFulfilled ? const Color(0xFF22C55E) : AppPalette.accent,
+                        summary.isFulfilled
+                            ? const Color(0xFF22C55E)
+                            : BookpaperPalette.accent,
                       ),
                     ),
                   ),

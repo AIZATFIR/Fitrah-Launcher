@@ -1,8 +1,9 @@
+import '../../launcher/widgets/launcher_action_feedback.dart';
+import '../../../core/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme.dart';
 import '../../launcher/services/app_launcher_service.dart';
 
 class AllowedAppsSelectorDialog extends ConsumerStatefulWidget {
@@ -34,10 +35,10 @@ class _AllowedAppsSelectorDialogState extends ConsumerState<AllowedAppsSelectorD
     final installedAppsAsync = ref.watch(installedAppsFutureProvider);
 
     return Dialog(
-      backgroundColor: const Color(0xFF141416),
+      backgroundColor: BookpaperPalette.bg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: Color(0xFF27272A)),
+        side: const BorderSide(color: BookpaperPalette.stroke),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 500, maxHeight: 650),
@@ -49,16 +50,16 @@ class _AllowedAppsSelectorDialogState extends ConsumerState<AllowedAppsSelectorD
               // Title
               Row(
                 children: [
-                  const Icon(Icons.shield_outlined, color: AppPalette.accent, size: 22),
+                  const Icon(Icons.shield_outlined, color: BookpaperPalette.accent, size: 22),
                   const SizedBox(width: 10),
                   const Expanded(
                     child: Text(
                       'Pilih Aplikasi Diizinkan (Whitelist)',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: BookpaperPalette.text),
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white60, size: 20),
+                    icon: const Icon(Icons.close_rounded, color: BookpaperPalette.textDim, size: 20),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -66,7 +67,7 @@ class _AllowedAppsSelectorDialogState extends ConsumerState<AllowedAppsSelectorD
               const SizedBox(height: 6),
               const Text(
                 'Hanya aplikasi yang dicentang yang dapat dibuka selama sesi fokus YPT.',
-                style: TextStyle(fontSize: 12, color: Colors.white54),
+                style: TextStyle(fontSize: 12, color: BookpaperPalette.textDim),
               ),
               const SizedBox(height: 14),
 
@@ -74,21 +75,21 @@ class _AllowedAppsSelectorDialogState extends ConsumerState<AllowedAppsSelectorD
               Container(
                 height: 42,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1C1C20),
+                  color: BookpaperPalette.card,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white24),
+                  border: Border.all(color: BookpaperPalette.stroke),
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
                   children: [
-                    const Icon(Icons.search, size: 18, color: Colors.white54),
+                    const Icon(Icons.search, size: 18, color: BookpaperPalette.textDim),
                     const SizedBox(width: 8),
                     Expanded(
                       child: TextField(
-                        style: const TextStyle(fontSize: 14, color: Colors.white),
+                        style: const TextStyle(fontSize: 14, color: BookpaperPalette.text),
                         decoration: const InputDecoration(
                           hintText: 'Cari aplikasi...',
-                          hintStyle: TextStyle(fontSize: 13, color: Colors.white38),
+                          hintStyle: TextStyle(fontSize: 13, color: BookpaperPalette.textDim),
                           border: InputBorder.none,
                           isDense: true,
                         ),
@@ -103,16 +104,17 @@ class _AllowedAppsSelectorDialogState extends ConsumerState<AllowedAppsSelectorD
               // App List
               Expanded(
                 child: installedAppsAsync.when(
+                  skipLoadingOnRefresh: false,
                   data: (apps) {
                     final filtered = _searchQuery.isEmpty
                         ? apps
                         : apps.where((a) => a.appName.toLowerCase().contains(_searchQuery)).toList();
 
                     if (filtered.isEmpty) {
-                      return const Center(
+                      return Center(
                         child: Text(
-                          'Tidak ada aplikasi ditemukan.',
-                          style: TextStyle(color: Colors.white38, fontSize: 13),
+                          _searchQuery.isEmpty ? 'Tidak ada aplikasi terpasang yang dapat dibuka.' : 'Tidak ada aplikasi yang cocok dengan pencarian.',
+                          style: TextStyle(color: BookpaperPalette.textDim, fontSize: 13),
                         ),
                       );
                     }
@@ -127,17 +129,17 @@ class _AllowedAppsSelectorDialogState extends ConsumerState<AllowedAppsSelectorD
                           contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           title: Text(
                             app.appName,
-                            style: const TextStyle(fontSize: 14, color: Colors.white),
+                            style: const TextStyle(fontSize: 14, color: BookpaperPalette.text),
                           ),
                           subtitle: Text(
                             app.packageName,
-                            style: const TextStyle(fontSize: 11, color: Colors.white38),
+                            style: const TextStyle(fontSize: 11, color: BookpaperPalette.textDim),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           value: isSelected,
-                          activeColor: AppPalette.accent,
-                          checkColor: Colors.black,
+                          activeColor: BookpaperPalette.accent,
+                          checkColor: Colors.white,
                           onChanged: (val) {
                             HapticFeedback.selectionClick();
                             setState(() {
@@ -153,7 +155,7 @@ class _AllowedAppsSelectorDialogState extends ConsumerState<AllowedAppsSelectorD
                     );
                   },
                   loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (e, _) => Center(child: Text('Error: $e', style: const TextStyle(color: Colors.red))),
+                  error: (e, _) => LauncherAppListFailure(error: e),
                 ),
               ),
 
@@ -162,8 +164,8 @@ class _AllowedAppsSelectorDialogState extends ConsumerState<AllowedAppsSelectorD
               // Save Button
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppPalette.accent,
-                  foregroundColor: Colors.black,
+                  backgroundColor: BookpaperPalette.accent,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),

@@ -1,28 +1,58 @@
+import 'dart:async';
 import 'dart:io' show Platform;
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'core/theme.dart';
-import 'data/isar_service.dart';
+import 'data/store/focus_store.dart';
+import 'data/store/store_factory.dart';
+import 'data/storage_unavailable_app.dart';
 import 'features/sadar/sadar_home_screen.dart';
+import 'features/launcher/widgets/goal_sync_lifecycle.dart';
 import 'firebase_options.dart';
 import 'providers/providers.dart';
 import 'services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureBundledFonts();
 
-  // Initialize Firebase (if configured)
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
+  const useFirebaseEmulators = bool.fromEnvironment(
+    'USE_FIREBASE_EMULATORS',
+    defaultValue: false,
+  );
+  if (kReleaseMode && useFirebaseEmulators) {
+    debugPrint(
+      'Firebase disabled: emulator routing cannot be requested in a release build.',
     );
-  } catch (e) {
-    debugPrint('Firebase init warning: $e');
+  } else {
+    // Initialize Firebase (if configured)
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    } catch (e) {
+      debugPrint('Firebase init warning: $e');
+    }
+
+    if (!kReleaseMode && useFirebaseEmulators && Firebase.apps.isNotEmpty) {
+      const emulatorHost = String.fromEnvironment(
+        'FIREBASE_EMULATOR_HOST',
+        defaultValue: 'localhost',
+      );
+      try {
+        await FirebaseAuth.instance.useAuthEmulator(emulatorHost, 9099);
+        FirebaseFirestore.instance.useFirestoreEmulator(emulatorHost, 8080);
+        debugPrint('Firebase Auth and Firestore emulators enabled for Sadar.');
+      } catch (e) {
+        debugPrint('Firebase emulator setup unavailable in Sadar: $e');
+      }
+    }
   }
 
   // Initialize Desktop Window Manager
@@ -32,7 +62,7 @@ Future<void> main() async {
       size: Size(820, 720),
       minimumSize: Size(540, 600),
       center: true,
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       title: 'Sadar — Way of Life',
     );
     await windowManager.waitUntilReadyToShow(windowOptions, () async {
@@ -41,28 +71,29 @@ Future<void> main() async {
     });
   }
 
-  late final IsarService isarService;
+  late final FocusStore store;
   try {
-    isarService = await IsarService.open();
+    store = await openFocusStore();
   } catch (e) {
-    debugPrint('IsarService init fallback: $e');
-    isarService = IsarService.fallback();
+    debugPrint('Storage open failed: $e');
+    runApp(StorageUnavailableApp(onRetry: main));
+    return;
   }
 
   final notifier = NotificationService();
-  try {
-    await notifier.init();
-  } catch (e) {
-    debugPrint('NotificationService init error: $e');
-  }
+  unawaited(
+    notifier.init().catchError((Object error) {
+      debugPrint('NotificationService init error: $error');
+    }),
+  );
 
   runApp(
     ProviderScope(
       overrides: [
-        isarProvider.overrideWithValue(isarService.isar),
+        focusStoreProvider.overrideWithValue(store),
         notificationServiceProvider.overrideWithValue(notifier),
       ],
-      child: const SadarStandaloneApp(),
+      child: const GoalSyncLifecycle(child: SadarStandaloneApp()),
     ),
   );
 }
@@ -75,16 +106,8 @@ class SadarStandaloneApp extends StatelessWidget {
     return MaterialApp(
       title: 'Sadar — Way of Life',
       debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.dark,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: AppPalette.bg,
-        colorScheme: const ColorScheme.dark(
-          primary: AppPalette.accent,
-          surface: AppPalette.card,
-        ),
-        textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme),
-      ),
+      themeMode: ThemeMode.light,
+      theme: buildBookpaperTheme(),
       home: const SadarHomeScreen(),
     );
   }

@@ -1,0 +1,11 @@
+{
+  "app_name": "sadar",
+  "version": "1.5.18",
+  "build_number": "4039",
+  "package_name": "sadar",
+  "title": "Sadar — Way of Life",
+  "short_name": "Sadar",
+  "description": "Sadar helps you keep the habits and practices you choose in view.",
+  "background_color": "#f7f3eb",
+  "theme_color": "#f7f3eb"
+}

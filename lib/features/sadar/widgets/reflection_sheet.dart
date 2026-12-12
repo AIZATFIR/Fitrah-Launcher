@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme.dart';
 import '../../../models/daily_reflection.dart';
 import '../../../providers/sadar_providers.dart';
 
@@ -68,7 +68,7 @@ class _ReflectionSheetState extends ConsumerState<ReflectionSheet> {
         MediaQuery.of(context).viewInsets.bottom + 32,
       ),
       decoration: const BoxDecoration(
-        color: AppPalette.card,
+        color: BookpaperPalette.card,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SingleChildScrollView(
@@ -82,7 +82,7 @@ class _ReflectionSheetState extends ConsumerState<ReflectionSheet> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppPalette.stroke,
+                  color: BookpaperPalette.stroke,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -91,14 +91,14 @@ class _ReflectionSheetState extends ConsumerState<ReflectionSheet> {
 
             const Row(
               children: [
-                Icon(Icons.spa_rounded, color: AppPalette.accent, size: 22),
+                Icon(Icons.spa_rounded, color: BookpaperPalette.accent, size: 22),
                 SizedBox(width: 8),
                 Text(
                   "Today's Reflection",
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
-                    color: AppPalette.text,
+                    color: BookpaperPalette.text,
                   ),
                 ),
               ],
@@ -106,7 +106,7 @@ class _ReflectionSheetState extends ConsumerState<ReflectionSheet> {
             const SizedBox(height: 6),
             const Text(
               'Did you do what mattered to you today?',
-              style: TextStyle(fontSize: 13, color: AppPalette.textDim),
+              style: TextStyle(fontSize: 13, color: BookpaperPalette.textDim),
             ),
 
             const SizedBox(height: 24),
@@ -118,19 +118,35 @@ class _ReflectionSheetState extends ConsumerState<ReflectionSheet> {
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.2,
-                color: AppPalette.textDim,
+                color: BookpaperPalette.textDim,
               ),
             ),
             const SizedBox(height: 10),
             Row(
               children: [
-                _feelingChip(ReflectionFeeling.notSatisfied, '🌧️', 'Reflecting'),
+                _feelingChip(
+                  ReflectionFeeling.notSatisfied,
+                  Icons.cloud_outlined,
+                  'Reflecting',
+                ),
                 const SizedBox(width: 8),
-                _feelingChip(ReflectionFeeling.okay, '☁️', 'Okay'),
+                _feelingChip(
+                  ReflectionFeeling.okay,
+                  Icons.remove_rounded,
+                  'Okay',
+                ),
                 const SizedBox(width: 8),
-                _feelingChip(ReflectionFeeling.good, '🌿', 'Good'),
+                _feelingChip(
+                  ReflectionFeeling.good,
+                  Icons.spa_outlined,
+                  'Good',
+                ),
                 const SizedBox(width: 8),
-                _feelingChip(ReflectionFeeling.proud, '🌟', 'Proud'),
+                _feelingChip(
+                  ReflectionFeeling.proud,
+                  Icons.check_circle_outline_rounded,
+                  'Proud',
+                ),
               ],
             ),
 
@@ -143,30 +159,28 @@ class _ReflectionSheetState extends ConsumerState<ReflectionSheet> {
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.2,
-                color: AppPalette.accent,
+                color: BookpaperPalette.accent,
               ),
             ),
             const SizedBox(height: 4),
             const Text(
               'What did you do today that you are glad you did?',
-              style: TextStyle(fontSize: 12, color: AppPalette.textDim),
+              style: TextStyle(fontSize: 12, color: BookpaperPalette.textDim),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: _proudCtrl,
-              style: const TextStyle(fontSize: 14, color: AppPalette.text),
+              style: const TextStyle(fontSize: 14, color: BookpaperPalette.text),
               decoration: InputDecoration(
-                hintText: 'misal: Aku belajar bahasa walau awalnya terasa lelah.',
-                hintStyle: const TextStyle(color: AppPalette.textDim, fontSize: 13),
                 filled: true,
-                fillColor: AppPalette.bg,
+                fillColor: BookpaperPalette.bg,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppPalette.stroke),
+                  borderSide: const BorderSide(color: BookpaperPalette.stroke),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppPalette.stroke),
+                  borderSide: const BorderSide(color: BookpaperPalette.stroke),
                 ),
               ),
               maxLines: 2,
@@ -181,25 +195,23 @@ class _ReflectionSheetState extends ConsumerState<ReflectionSheet> {
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.2,
-                color: AppPalette.textDim,
+                color: BookpaperPalette.textDim,
               ),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _noteCtrl,
-              style: const TextStyle(fontSize: 13, color: AppPalette.text),
+              style: const TextStyle(fontSize: 13, color: BookpaperPalette.text),
               decoration: InputDecoration(
-                hintText: 'Catatan tambahan tentang hari ini...',
-                hintStyle: const TextStyle(color: AppPalette.textDim, fontSize: 13),
                 filled: true,
-                fillColor: AppPalette.bg,
+                fillColor: BookpaperPalette.bg,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppPalette.stroke),
+                  borderSide: const BorderSide(color: BookpaperPalette.stroke),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppPalette.stroke),
+                  borderSide: const BorderSide(color: BookpaperPalette.stroke),
                 ),
               ),
               maxLines: 2,
@@ -210,10 +222,12 @@ class _ReflectionSheetState extends ConsumerState<ReflectionSheet> {
             // Submit Button
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: AppPalette.accent,
-                foregroundColor: Colors.black,
+                backgroundColor: BookpaperPalette.accent,
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
               onPressed: _save,
               child: const Text(
@@ -227,7 +241,7 @@ class _ReflectionSheetState extends ConsumerState<ReflectionSheet> {
     );
   }
 
-  Widget _feelingChip(ReflectionFeeling feeling, String emoji, String label) {
+  Widget _feelingChip(ReflectionFeeling feeling, IconData icon, String label) {
     final isSelected = _feeling == feeling;
     return Expanded(
       child: InkWell(
@@ -240,24 +254,30 @@ class _ReflectionSheetState extends ConsumerState<ReflectionSheet> {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: isSelected ? AppPalette.accent.withValues(alpha: 0.2) : AppPalette.bg,
+            color: isSelected
+                ? BookpaperPalette.accent.withValues(alpha: 0.2)
+                : BookpaperPalette.bg,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isSelected ? AppPalette.accent : AppPalette.stroke,
+              color: isSelected ? BookpaperPalette.accent : BookpaperPalette.stroke,
               width: isSelected ? 2 : 1,
             ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 20)),
+              Icon(
+                icon,
+                size: 20,
+                color: isSelected ? BookpaperPalette.accent : BookpaperPalette.textDim,
+              ),
               const SizedBox(height: 4),
               Text(
                 label,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  color: isSelected ? AppPalette.accent : AppPalette.textDim,
+                  color: isSelected ? BookpaperPalette.accent : BookpaperPalette.textDim,
                 ),
               ),
             ],

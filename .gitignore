@@ -4,6 +4,7 @@
 *.pyc
 *.swp
 *.tar.gz
+**/node_modules/
 .DS_Store
 .atom/
 .build/
@@ -31,9 +32,12 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-/build/*
-!/build/web
+/build/
+/build/web/fitrah/
+/build/web/focus/
+/build/web/sadar/
 /coverage/
+/.worktrees/
 
 # Symbolication related
 app.*.symbols
@@ -46,8 +50,9 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Firebase secrets (JANGAN commit ini)
+# Firebase app configuration uses public client identifiers; protect data with Rules.
 google-services.json
+!android/app/google-services.json
 GoogleService-Info.plist
 
 # API keys & env
@@ -65,3 +70,4 @@ secrets/
 .vercel
 release_dist/
 
+.env*

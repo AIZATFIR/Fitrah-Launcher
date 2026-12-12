@@ -1,13 +1,15 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'core/theme.dart';
-import 'data/isar_service.dart';
+import 'data/store/focus_store.dart';
+import 'data/store/store_factory.dart';
+import 'data/storage_unavailable_app.dart';
 import 'features/launcher/fitrah_launcher_shell.dart';
 import 'firebase_options.dart';
 import 'providers/providers.dart';
@@ -15,6 +17,7 @@ import 'services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureBundledFonts();
 
   try {
     await Firebase.initializeApp(
@@ -30,7 +33,7 @@ Future<void> main() async {
       size: Size(440, 840),
       minimumSize: Size(380, 600),
       center: true,
-      backgroundColor: AppPalette.bg,
+      backgroundColor: BookpaperPalette.bg,
       title: 'Fitrah Launcher',
     );
     await windowManager.waitUntilReadyToShow(windowOptions, () async {
@@ -39,24 +42,26 @@ Future<void> main() async {
     });
   }
 
-  late final IsarService isarService;
+  late final FocusStore store;
   try {
-    isarService = await IsarService.open();
+    store = await openFocusStore();
   } catch (e) {
-    isarService = IsarService.fallback();
+    debugPrint('Storage open failed: $e');
+    runApp(StorageUnavailableApp(onRetry: main));
+    return;
   }
 
   final notifier = NotificationService();
-  try {
-    await notifier.init();
-  } catch (e) {
-    debugPrint('Notification init: $e');
-  }
+  unawaited(
+    notifier.init().catchError((Object error) {
+      debugPrint('Notification init: $error');
+    }),
+  );
 
   runApp(
     ProviderScope(
       overrides: [
-        isarProvider.overrideWithValue(isarService.isar),
+        focusStoreProvider.overrideWithValue(store),
         notificationServiceProvider.overrideWithValue(notifier),
       ],
       child: const FitrahLauncherApp(),
@@ -72,16 +77,8 @@ class FitrahLauncherApp extends StatelessWidget {
     return MaterialApp(
       title: 'Fitrah Launcher',
       debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.dark,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: AppPalette.bg,
-        colorScheme: const ColorScheme.dark(
-          primary: AppPalette.accent,
-          surface: AppPalette.card,
-        ),
-        textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme),
-      ),
+      themeMode: ThemeMode.light,
+      theme: buildBookpaperTheme(),
       home: const FitrahLauncherShell(),
     );
   }
