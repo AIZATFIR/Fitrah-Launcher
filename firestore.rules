@@ -28,7 +28,8 @@ service cloud.firestore {
         && data.entityKey.size() > 0
         && (data.entityType == 'goal' || data.entityType == 'activity'
           || data.entityType == 'habit' || data.entityType == 'habitEntry'
-          || data.entityType == 'task' || data.entityType == 'reflection'
+          || data.entityType == 'task' || data.entityType == 'plannedTask'
+          || data.entityType == 'reflection'
           || data.entityType == 'focusSession' || data.entityType == 'dailyNote')
         && data.baseRevision is int
         && data.baseRevision >= 0
@@ -43,6 +44,8 @@ service cloud.firestore {
                 ? isValidHabitEntryPayload(data)
                 : data.entityType == 'task'
                   ? isValidTaskPayload(data)
+                : data.entityType == 'plannedTask'
+                  ? isValidPlannedTaskPayload(data)
                 : data.entityType == 'reflection'
                   ? isValidReflectionPayload(data)
                   : data.entityType == 'focusSession'
@@ -292,6 +295,37 @@ service cloud.firestore {
           && (payload.importance == 0 || payload.importance == 1)
           && (payload.deadline == null || (payload.deadline is string && payload.deadline.matches('^\\d{4}-\\d{2}-\\d{2}$')))
           && payload.isCompleted is bool
+          && payload.subtasks is list && payload.subtasks.size() <= 100
+          && payload.createdAtUtc is string && payload.createdAtUtc.matches('^.*Z$')
+          && payload.updatedAtUtc is string && payload.updatedAtUtc.matches('^.*Z$');
+    }
+
+    function isValidPlannedTaskPayload(data) {
+      let payload = data.payload;
+      let fields = [
+        'id', 'title', 'description', 'location', 'importance', 'deadline',
+        'isCompleted', 'activitySyncId', 'startMinute', 'endMinute', 'date',
+        'ampmHalf', 'subtasks', 'createdAtUtc', 'updatedAtUtc', 'revision'
+      ];
+      let uuid = '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
+      return data.tombstone
+        ? payload.keys().hasOnly(['id']) && payload.keys().hasAll(['id'])
+          && payload.id == data.entityKey && payload.id.matches(uuid)
+        : payload.keys().hasAll(fields) && payload.keys().hasOnly(fields)
+          && payload.id == data.entityKey && payload.id.matches(uuid)
+          && payload.revision == data.baseRevision + 1
+          && payload.title is string && payload.title.size() > 0 && payload.title.size() <= 300
+          && payload.description is string && payload.description.size() <= 5000
+          && (payload.location == null || (payload.location is string && payload.location.size() <= 300))
+          && (payload.importance == 0 || payload.importance == 1)
+          && (payload.deadline == null || (payload.deadline is string && payload.deadline.matches('^\\d{4}-\\d{2}-\\d{2}$')))
+          && payload.isCompleted is bool
+          && (payload.activitySyncId == null || (payload.activitySyncId is string && payload.activitySyncId.matches(uuid)))
+          && ((payload.startMinute == null && payload.endMinute == null)
+            || (payload.startMinute is int && payload.startMinute >= 0 && payload.startMinute <= 719
+              && payload.endMinute is int && payload.endMinute > payload.startMinute && payload.endMinute <= 720))
+          && (payload.date == null || (payload.date is string && payload.date.matches('^\\d{4}-\\d{2}-\\d{2}$')))
+          && (payload.ampmHalf == 'am' || payload.ampmHalf == 'pm')
           && payload.subtasks is list && payload.subtasks.size() <= 100
           && payload.createdAtUtc is string && payload.createdAtUtc.matches('^.*Z$')
           && payload.updatedAtUtc is string && payload.updatedAtUtc.matches('^.*Z$');

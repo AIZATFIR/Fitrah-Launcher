@@ -124,6 +124,21 @@ const validTaskOperation = (operationId = 'task-1') => ({
   },
 });
 
+const validPlannedTaskOperation = (operationId = 'planned-task-1') => ({
+  ...validOperation(operationId),
+  entityType: 'plannedTask',
+  entityKey: '423e4567-e89b-12d3-a456-426614174000',
+  payload: {
+    id: '423e4567-e89b-12d3-a456-426614174000',
+    title: 'Write client brief', description: '', location: null,
+    importance: 0, deadline: null, isCompleted: false,
+    activitySyncId: '523e4567-e89b-12d3-a456-426614174000',
+    startMinute: 540, endMinute: 600, date: '2026-11-25', ampmHalf: 'am',
+    subtasks: [], createdAtUtc: '2026-11-25T00:00:00.000Z',
+    updatedAtUtc: '2026-11-25T00:00:00.000Z', revision: 1,
+  },
+});
+
 const validReflectionOperation = (operationId = 'reflection-1') => ({
   ...validOperation(operationId),
   entityType: 'reflection',
@@ -225,6 +240,24 @@ test('task payloads use a strict portable schema and reject local IDs', async ()
     ...validTaskOperation('task-private'),
     payload: {...validTaskOperation().payload, activityId: 42},
   }));
+});
+
+test('planned task payloads accept stable IDs and reject device-local links', async () => {
+  const db = environment.authenticatedContext('owner', {
+    firebase: { sign_in_provider: 'google.com' },
+  }).firestore();
+  await assertSucceeds(
+    db.doc('users/owner/sync_v1/planned-task-1').set(validPlannedTaskOperation()),
+  );
+  await assertFails(
+    db.doc('users/owner/sync_v1/planned-task-private').set({
+      ...validPlannedTaskOperation('planned-task-private'),
+      payload: {
+        ...validPlannedTaskOperation().payload,
+        activityId: 42,
+      },
+    }),
+  );
 });
 
 test('reflection payloads allow only explicitly scoped personal fields', async () => {
