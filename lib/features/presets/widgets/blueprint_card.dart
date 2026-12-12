@@ -1,225 +1,117 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/theme.dart';
-import '../../../widgets/activity_icon.dart';
 import '../../../models/routine_blueprint.dart';
 import '../dialogs/apply_blueprint_dialog.dart';
 import '../dialogs/blueprint_detail_dialog.dart';
 import 'blueprint_clock_preview.dart';
 
 class BlueprintCard extends StatelessWidget {
-  final RoutineBlueprint blueprint;
-  final VoidCallback onCustomize;
-
   const BlueprintCard({
     super.key,
     required this.blueprint,
     required this.onCustomize,
   });
 
+  final RoutineBlueprint blueprint;
+  final VoidCallback onCustomize;
+
   @override
   Widget build(BuildContext context) {
     final b = blueprint;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppPalette.card,
-        borderRadius: BorderRadius.circular(20),
-        border: const Border.fromBorderSide(
-          BorderSide(color: AppPalette.stroke),
+    return Material(
+      color: AppPalette.card,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        onTap: () => BlueprintDetailDialog.show(
+          context,
+          blueprint: b,
+          onCustomize: onCustomize,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.25),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => BlueprintDetailDialog.show(
-            context,
-            blueprint: b,
-            onCustomize: onCustomize,
-          ),
-          borderRadius: BorderRadius.circular(20),
-          hoverColor: AppPalette.accent.withValues(alpha: 0.06),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top Row: Category Pill & Author
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppPalette.accent.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        b.category,
-                        style: const TextStyle(
-                          color: AppPalette.accent,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppPalette.cardHigh,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        b.author,
-                        style: TextStyle(
-                          color: AppPalette.textDim,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '${b.blocks.length} Blok',
-                      style: TextStyle(
+        borderRadius: BorderRadius.circular(22),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      b.category,
+                      style: const TextStyle(
                         color: AppPalette.textDim,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ],
+                  ),
+                  Text(
+                    '${b.blocks.length} blok',
+                    style: const TextStyle(
+                      color: AppPalette.textDim,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Text(
+                      b.name,
+                      style: const TextStyle(
+                        color: AppPalette.text,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  BlueprintClockPreview(blocks: b.blocks, size: 76),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                b.tagline,
+                style: const TextStyle(
+                  color: AppPalette.textDim,
+                  fontSize: 16,
+                  height: 1.4,
                 ),
-                const SizedBox(height: 16),
-                // Middle Row: Title + Clock Preview
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              ActivityIcon(
-                                iconKey: b.iconKey,
-                                size: 22,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  b.name,
-                                  style: const TextStyle(
-                                    color: AppPalette.text,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            b.tagline,
-                            style: TextStyle(
-                              color: AppPalette.text.withOpacity(0.65),
-                              fontSize: 12,
-                              height: 1.4,
-                            ),
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  TextButton(
+                    onPressed: onCustomize,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(84, 52),
+                      foregroundColor: AppPalette.textDim,
                     ),
-                    const SizedBox(width: 14),
-                    // Mini Visual Dial Preview
-                    BlueprintClockPreview(blocks: b.blocks, size: 78),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                const Divider(height: 1, color: AppPalette.stroke),
-                const SizedBox(height: 14),
-                // Bottom Action Buttons
-                Row(
-                  children: [
-                    TextButton.icon(
-                      onPressed: () => BlueprintDetailDialog.show(
-                        context,
-                        blueprint: b,
-                        onCustomize: onCustomize,
-                      ),
-                      icon: const Icon(
-                        Icons.menu_book_rounded,
-                        size: 16,
-                        color: AppPalette.textDim,
-                      ),
-                      label: const Text(
-                        'Baca Panduan',
-                        style: TextStyle(
-                          color: AppPalette.textDim,
-                          fontSize: 12,
-                        ),
-                      ),
+                    child: const Text('Ubah'),
+                  ),
+                  const Spacer(),
+                  FilledButton.icon(
+                    onPressed: () => ApplyBlueprintDialog.show(context, b),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(120, 52),
+                      backgroundColor: AppPalette.accent,
+                      foregroundColor: Colors.black,
                     ),
-                    const Spacer(),
-                    OutlinedButton.icon(
-                      onPressed: onCustomize,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppPalette.textDim,
-                        side: const BorderSide(color: AppPalette.stroke),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 8,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      icon: const Icon(Icons.edit_rounded, size: 14),
-                      label: const Text('Edit', style: TextStyle(fontSize: 11)),
-                    ),
-                    const SizedBox(width: 8),
-                    ElevatedButton.icon(
-                      onPressed: () => ApplyBlueprintDialog.show(context, b),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppPalette.accent,
-                        foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      icon: const Icon(Icons.bolt_rounded, size: 16),
-                      label: const Text(
-                        'Terapkan',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('Pakai'),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
