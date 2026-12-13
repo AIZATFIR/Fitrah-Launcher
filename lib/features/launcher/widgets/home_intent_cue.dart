@@ -95,7 +95,7 @@ class _HomeIntentCueState extends ConsumerState<HomeIntentCue> {
                       Icon(Icons.flag_outlined, size: 18, color: widget.accent),
                       const SizedBox(width: 8),
                       Text(
-                        'Tujuan utama',
+                        'Tujuan',
                         style: TextStyle(
                           color: widget.secondary,
                           fontSize: 13,
@@ -899,7 +899,7 @@ class _GoalEditor extends ConsumerWidget {
                               title: Text(goal.title),
                               subtitle: Text(
                                 goal.pinned
-                                    ? 'Tujuan utama di Home'
+                                    ? 'Tujuan di Home'
                                     : 'Ketuk untuk tampilkan di Home',
                               ),
                               selected: goal.pinned,

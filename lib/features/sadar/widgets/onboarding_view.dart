@@ -20,17 +20,71 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
   final PageController _pageCtrl = PageController();
   int _currentPage = 0;
 
-  final Set<String> _selectedTopics = {'Ibadah', 'Belajar', 'Olahraga'};
+  final Set<String> _selectedTopics = {};
+  final Set<int> _selectedInspirations = {};
 
-  static const List<({String title, String icon, int target, int color})>
-  _inspirations = [
-    (title: 'Fokus', icon: 'computer', target: 45, color: 0xFFF0C987),
-    (title: 'Olahraga', icon: 'running', target: 30, color: 0xFFF0C987),
-    (title: 'Membaca', icon: 'book', target: 20, color: 0xFFF0C987),
-    (title: 'Meditasi', icon: 'meditate', target: 15, color: 0xFFF0C987),
-    (title: 'Belajar bahasa', icon: 'language', target: 20, color: 0xFFF0C987),
-    (title: 'Menulis jurnal', icon: 'writing', target: 15, color: 0xFFF0C987),
+  static const List<
+    ({String title, String icon, String topic, int target, int color})
+  > _inspirations = [
+    (
+      title: 'Fokus',
+      icon: 'computer',
+      topic: 'Belajar',
+      target: 45,
+      color: 0xFFF0C987,
+    ),
+    (
+      title: 'Olahraga',
+      icon: 'running',
+      topic: 'Olahraga',
+      target: 30,
+      color: 0xFFF0C987,
+    ),
+    (
+      title: 'Membaca',
+      icon: 'book',
+      topic: 'Membaca',
+      target: 20,
+      color: 0xFFF0C987,
+    ),
+    (
+      title: 'Meditasi',
+      icon: 'meditate',
+      topic: 'Ibadah',
+      target: 15,
+      color: 0xFFF0C987,
+    ),
+    (
+      title: 'Belajar bahasa',
+      icon: 'language',
+      topic: 'Bahasa',
+      target: 20,
+      color: 0xFFF0C987,
+    ),
+    (
+      title: 'Menulis jurnal',
+      icon: 'writing',
+      topic: 'Kreativitas',
+      target: 15,
+      color: 0xFFF0C987,
+    ),
+    (
+      title: 'Waktu bersama keluarga',
+      icon: 'home',
+      topic: 'Keluarga',
+      target: 30,
+      color: 0xFFF0C987,
+    ),
   ];
+
+  List<int> get _visibleInspirations =>
+      List.generate(_inspirations.length, (i) => i)
+          .where(
+            (i) =>
+                _selectedTopics.isEmpty ||
+                _selectedTopics.contains(_inspirations[i].topic),
+          )
+          .toList();
 
   void _nextPage() {
     HapticFeedback.selectionClick();
@@ -46,22 +100,22 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
 
   Future<void> _finishOnboarding() async {
     HapticFeedback.mediumImpact();
-    // Ensure the selected starter habits are in repo
     final repo = ref.read(sadarRepoProvider);
-    final existing = await repo.getHabits();
-    if (existing.isEmpty) {
-      for (var i = 0; i < _inspirations.length; i++) {
-        final item = _inspirations[i];
-        final h = Habit()
-          ..name = item.title
-          ..iconKey = item.icon
-          ..target = item.target
-          ..unit = HabitUnit.min
-          ..colorValue = item.color
-          ..orderIndex = i
-          ..createdAt = DateTime.now();
-        await repo.upsertHabit(h);
-      }
+    final existingNames = (await repo.getHabits())
+        .map((habit) => habit.name.trim().toLowerCase())
+        .toSet();
+    for (final i in _selectedInspirations.toList()..sort()) {
+      final item = _inspirations[i];
+      if (existingNames.contains(item.title.toLowerCase())) continue;
+      final h = Habit()
+        ..name = item.title
+        ..iconKey = item.icon
+        ..target = item.target
+        ..unit = HabitUnit.min
+        ..colorValue = item.color
+        ..orderIndex = i
+        ..createdAt = DateTime.now();
+      await repo.upsertHabit(h);
     }
     widget.onComplete();
   }
@@ -202,9 +256,9 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
                 'Belajar',
                 'Olahraga',
                 'Bahasa',
+                'Membaca',
                 'Kreativitas',
                 'Keluarga',
-                'Refleksi',
               ].map((topic) {
                 final isSel = _selectedTopics.contains(topic);
                 return FilterChip(
@@ -240,7 +294,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
           ),
           onPressed: _nextPage,
           child: const Text(
-            'Next',
+            'Lanjut',
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
@@ -254,7 +308,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
       children: [
         const SizedBox(height: 16),
         const Text(
-          'Inspirasi Kebiasaan',
+          'Pilih kebiasaan',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
@@ -263,52 +317,80 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
         ),
         const SizedBox(height: 8),
         const Text(
-          'Mulai dari contoh kecil. Target bisa diubah kapan saja.',
+          'Pilih yang ingin kamu mulai. Pilihan bisa diubah nanti.',
           style: TextStyle(fontSize: 13, color: BookpaperPalette.textDim),
         ),
         const SizedBox(height: 20),
         Expanded(
           child: ListView.separated(
-            itemCount: _inspirations.length,
+            itemCount: _visibleInspirations.length,
             separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, i) {
-              final item = _inspirations[i];
-              return Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: BookpaperPalette.card,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: BookpaperPalette.stroke),
-                ),
-                child: Row(
-                  children: [
-                    ActivityIcon(
-                      iconKey: item.icon,
-                      size: 20,
-                      color: BookpaperPalette.accent,
+              final sourceIndex = _visibleInspirations[i];
+              final item = _inspirations[sourceIndex];
+              final selected = _selectedInspirations.contains(sourceIndex);
+              return InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => setState(() {
+                  if (selected) {
+                    _selectedInspirations.remove(sourceIndex);
+                  } else {
+                    _selectedInspirations.add(sourceIndex);
+                  }
+                }),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? BookpaperPalette.accent.withValues(alpha: 0.12)
+                        : BookpaperPalette.card,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: selected
+                          ? BookpaperPalette.accent
+                          : BookpaperPalette.stroke,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        item.title,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: BookpaperPalette.text,
+                  ),
+                  child: Row(
+                    children: [
+                      ActivityIcon(
+                        iconKey: item.icon,
+                        size: 20,
+                        color: BookpaperPalette.accent,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          item.title,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: BookpaperPalette.text,
+                          ),
                         ),
                       ),
-                    ),
-                    Text(
-                      '${item.target} min',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: BookpaperPalette.accent,
-                        fontWeight: FontWeight.bold,
+                      Text(
+                        '${item.target} min',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: BookpaperPalette.accent,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Icon(
+                        selected
+                            ? Icons.check_circle_rounded
+                            : Icons.add_circle_outline_rounded,
+                        size: 20,
+                        color: selected
+                            ? BookpaperPalette.accent
+                            : BookpaperPalette.textDim,
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
@@ -325,7 +407,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
           ),
           onPressed: _nextPage,
           child: const Text(
-            'Next',
+            'Lanjut',
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
@@ -339,7 +421,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
       children: [
         const Spacer(),
         const Text(
-          'Target yang masuk akal',
+          'Catat yang kamu jalani',
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
@@ -348,7 +430,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
         ),
         const SizedBox(height: 12),
         const Text(
-          'Mulai dengan ringan. Kebiasaan bisa tumbuh seiring waktu.',
+          'Timer mencatat durasi nyata. Kebiasaan bisa diubah kapan saja.',
           style: TextStyle(
             fontSize: 14,
             color: BookpaperPalette.textDim,
@@ -363,38 +445,11 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: BookpaperPalette.stroke),
           ),
-          child: const Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Fokus', style: TextStyle(fontWeight: FontWeight.bold)),
-                  Text('45 menit', style: TextStyle(color: BookpaperPalette.accent)),
-                ],
-              ),
-              Divider(height: 20, color: BookpaperPalette.stroke),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Olahraga',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  Text('30 menit', style: TextStyle(color: BookpaperPalette.accent)),
-                ],
-              ),
-              Divider(height: 20, color: BookpaperPalette.stroke),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Membaca',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  Text('20 menit', style: TextStyle(color: BookpaperPalette.accent)),
-                ],
-              ),
-            ],
+          child: Text(
+            _selectedInspirations.isEmpty
+                ? 'Belum ada kebiasaan dipilih. Kamu bisa menambahkannya nanti.'
+                : '${_selectedInspirations.length} kebiasaan dipilih. Kamu bisa mengubahnya kapan saja.',
+            style: const TextStyle(color: BookpaperPalette.text, height: 1.4),
           ),
         ),
         const Spacer(),
@@ -409,7 +464,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
           ),
           onPressed: _nextPage,
           child: const Text(
-            'Next',
+            'Lanjut',
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
         ),

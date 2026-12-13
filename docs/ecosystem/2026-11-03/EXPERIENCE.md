@@ -2,7 +2,7 @@
 name: Focus Clock ecosystem experience
 status: draft-for-owner-review
 created: 2026-11-03
-updated: 2026-11-23
+updated: 2026-12-13
 sources:
   - PRD.md
   - DESIGN.md
@@ -15,6 +15,19 @@ sources:
 Satu aplikasi Android dengan Focus Clock, Sadar dan Fitrah sebagai modul. User boleh mulai sebagai companion biasa. Menjadi default launcher adalah pilihan terpisah yang dibantu sistem Android. Web/desktop mendapat domain core ketika persistence dan capability-nya siap.
 
 PRD menetapkan kebutuhan, DESIGN menetapkan tampilan, dokumen ini mengikat interaksi. Semua layout baru di sini adalah usulan A3 sampai pemilik meninjau contoh visual. {colors.on-surface} dan {typography.body} merujuk token DESIGN.
+
+## Satu alur, tiga peran
+
+Focus Clock membantu menyusun kegiatan pada jalur waktu dan menjalankan timer. Fitrah Launcher menjadi tempat melihat tujuan yang disematkan, kegiatan saat ini/berikutnya, lalu membuka Focus Clock. Sadar mencatat kebiasaan, sesi, dan refleksi. Sadar boleh membaca tujuan Fitrah setelah izin; ia tidak membuat salinan tujuan atau jadwal sendiri.
+
+Alur pertama tetap singkat dan pilihan user:
+
+1. Tulis tujuan jika ada yang ingin diingat; boleh dilewati. Kolom tujuan dan catatan selalu kosong sampai user mengisinya.
+2. Di Focus Clock, buka **Susun hari** bila ingin merencanakan waktu. Geser rentang pada jalur, lalu beri nama kegiatan. Waktu kosong berarti belum dijadwalkan, bukan kegiatan yang gagal atau kewajiban tersembunyi.
+3. Di **Hari**, pilih kegiatan yang akan dikerjakan dan mulai timer. **Agenda** menampilkan kegiatan yang memang sudah dijadwalkan; keadaan kosong menyebut “Belum ada kegiatan terjadwal” dan menyediakan tambah kegiatan.
+4. Launcher menampilkan tujuan serta satu kegiatan berikutnya. Sadar menandai kebiasaan dan menyimpan sesi bila terhubung.
+
+Panduan awal menyebut tindakan yang terlihat di layar, bukan nama fitur internal. Jangan mengisi tujuan atau memilih kebiasaan untuk user. Contoh kebiasaan hanya tersimpan setelah disentuh; tujuan tidak memakai contoh spesifik. Hindari istilah “waktu luang” untuk blok kosong karena aplikasi tidak tahu apakah user sedang sengaja beristirahat.
 
 ## Information Architecture
 

@@ -1121,6 +1121,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                         ),
                         _AmPmMini(
                           half: half,
+                          compact: ultraCompact,
                           onChanged: (h) {
                             HapticFeedback.selectionClick();
                             ref.read(ampmHalfProvider.notifier).state = h;
@@ -2176,12 +2177,45 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
 }
 
 class _AmPmMini extends StatelessWidget {
-  const _AmPmMini({required this.half, required this.onChanged});
+  const _AmPmMini({
+    required this.half,
+    required this.onChanged,
+    this.compact = false,
+  });
   final AmPmHalf half;
   final ValueChanged<AmPmHalf> onChanged;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
+    if (compact) {
+      return PopupMenuButton<AmPmHalf>(
+        tooltip: 'Pilih AM atau PM',
+        onSelected: onChanged,
+        itemBuilder: (_) => const [
+          PopupMenuItem(value: AmPmHalf.am, child: Text('AM')),
+          PopupMenuItem(value: AmPmHalf.pm, child: Text('PM')),
+        ],
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: BookpaperPalette.card,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: BookpaperPalette.accent.withValues(alpha: 0.4),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(half.label),
+              const Icon(Icons.arrow_drop_down_rounded, size: 18),
+            ],
+          ),
+        ),
+      );
+    }
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
