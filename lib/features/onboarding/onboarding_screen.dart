@@ -20,7 +20,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       'icon': Icons.flag_outlined,
       'title': 'Tujuan di Home',
       'subtitle':
-          'Tujuan adalah arah; kegiatan adalah langkah hari ini. Keduanya boleh kosong.',
+          'Tulis tujuan bila perlu. Tambahkan kegiatan di Focus Clock; Fitrah menampilkan tujuan dan kegiatan berikutnya.',
     },
     {
       'icon': Icons.apps_rounded,
