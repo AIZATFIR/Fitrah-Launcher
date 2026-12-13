@@ -6,11 +6,10 @@ import '../../../core/theme.dart';
 import '../../../core/time_math.dart';
 import '../../../models/activity.dart';
 import '../../../providers/providers.dart';
-import '../../../services/natural_intent_parser.dart';
 import '../../../widgets/activity_icon.dart';
 import 'focus_session_view.dart';
 
-class NowNextCard extends ConsumerStatefulWidget {
+class NowNextCard extends ConsumerWidget {
   const NowNextCard({
     super.key,
     required this.activities,
@@ -23,80 +22,23 @@ class NowNextCard extends ConsumerStatefulWidget {
   final DateTime date;
 
   @override
-  ConsumerState<NowNextCard> createState() => _NowNextCardState();
-}
-
-class _NowNextCardState extends ConsumerState<NowNextCard> {
-  final TextEditingController _intentCtrl = TextEditingController();
-  final FocusNode _focusNode = FocusNode();
-  bool _isExpanded = false;
-
-  @override
-  void dispose() {
-    _intentCtrl.dispose();
-    _focusNode.dispose();
-    super.dispose();
-  }
-
-  void _submitIntent(String text) async {
-    final trimmed = text.trim();
-    if (trimmed.isEmpty) return;
-
-    final parsed = NaturalIntentParser.parse(
-      trimmed,
-      referenceTime: widget.now,
-      targetDate: widget.date,
-    );
-    final activity = parsed.toActivity();
-
-    final lead = ref.read(settingsProvider).valueOrNull?.notifLeadMinutes ?? 1;
-    await ref
-        .read(activityRepoProvider)
-        .upsert(activity, notifLeadMinutes: lead);
-
-    _intentCtrl.clear();
-    _focusNode.unfocus();
-    HapticFeedback.mediumImpact();
-
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              ActivityIcon(
-                iconKey: activity.iconKey,
-                size: 16,
-                color: BookpaperPalette.accent,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Jadwal "${activity.title}" (${activity.startMinute ~/ 60}:${(activity.startMinute % 60).toString().padLeft(2, '0')}) ditambahkan.',
-                ),
-              ),
-            ],
-          ),
-          duration: const Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = this.now;
+    final date = this.date;
+    final activities = this.activities;
     final is24h = ref.watch(
       settingsProvider.select((s) => s.valueOrNull?.is24hTime ?? false),
     );
-    final half = halfOfNow(widget.now);
-    final nowMinOfHalf = minuteOfHalf(widget.now);
-    final isToday = dateOnly(widget.date) == dateOnly(widget.now);
+    final half = halfOfNow(now);
+    final nowMinOfHalf = minuteOfHalf(now);
+    final isToday = dateOnly(date) == dateOnly(now);
+    final futureDate = dateOnly(date).isAfter(dateOnly(now));
 
     Activity? currentActivity;
     Activity? nextActivity;
 
     if (isToday) {
-      for (final a in widget.activities) {
+      for (final a in activities) {
         if (a.ampmHalf == half &&
             nowMinOfHalf >= a.startMinute &&
             nowMinOfHalf < a.endMinute) {
@@ -104,22 +46,23 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
           break;
         }
       }
+    }
 
-      final upcoming = widget.activities.where((a) {
-        if (a.ampmHalf == half) {
-          return a.startMinute > nowMinOfHalf;
-        }
-        return half == AmPmHalf.am && a.ampmHalf == AmPmHalf.pm;
-      }).toList();
+    if (isToday || futureDate) {
+      final upcoming =
+          activities.where((a) {
+            if (a.isCompleted) return false;
+            if (futureDate) return true;
+            if (a.ampmHalf == half) return a.startMinute > nowMinOfHalf;
+            return half == AmPmHalf.am && a.ampmHalf == AmPmHalf.pm;
+          }).toList()..sort((a, b) {
+            final halfOrder = a.ampmHalf.index.compareTo(b.ampmHalf.index);
+            return halfOrder != 0
+                ? halfOrder
+                : a.startMinute.compareTo(b.startMinute);
+          });
 
-      upcoming.sort((a, b) {
-        final hc = a.ampmHalf.index.compareTo(b.ampmHalf.index);
-        return hc != 0 ? hc : a.startMinute.compareTo(b.startMinute);
-      });
-
-      if (upcoming.isNotEmpty) {
-        nextActivity = upcoming.first;
-      }
+      if (upcoming.isNotEmpty) nextActivity = upcoming.first;
     }
 
     return Container(
@@ -130,14 +73,6 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
       decoration: BoxDecoration(
         color: BookpaperPalette.card.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: BookpaperPalette.stroke.withValues(alpha: 0.7)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -151,12 +86,12 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
               Expanded(
                 child: currentActivity != null
                     ? _buildCurrentFocusPill(currentActivity, nowMinOfHalf)
-                    : _buildFreeTimePill(nextActivity),
+                    : _buildAgendaPill(nextActivity, is24h),
               ),
 
               const SizedBox(width: 12),
 
-              // Action: Focus Button (if current active) or Natural Mic
+              // Start the current activity or open the day planner.
               if (currentActivity != null)
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
@@ -197,103 +132,30 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
                   },
                 )
               else
-                IconButton(
-                  icon: Icon(
-                    _isExpanded
-                        ? Icons.keyboard_arrow_down_rounded
-                        : Icons.keyboard_arrow_up_rounded,
-                    color: BookpaperPalette.accent,
-                    size: 22,
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: BookpaperPalette.accent,
+                    foregroundColor: BookpaperPalette.bg,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  tooltip: _isExpanded ? 'Sembunyikan Niat' : 'Buka Input Niat',
+                  icon: const Icon(Icons.schedule_rounded, size: 18),
+                  label: const Text(
+                    'Susun',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
                   onPressed: () {
                     HapticFeedback.selectionClick();
-                    setState(() => _isExpanded = !_isExpanded);
+                    ref.read(dayPlannerOpenProvider.notifier).state = true;
                   },
                 ),
             ],
           ),
-
-          if (_isExpanded) ...[
-            // Row 2: What's Next (Subtle indicator)
-            if (nextActivity != null && currentActivity != null) ...[
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 12,
-                    color: BookpaperPalette.textDim,
-                  ),
-                  const SizedBox(width: 6),
-                  ActivityIcon(
-                    iconKey: nextActivity.iconKey,
-                    size: 14,
-                    color: BookpaperPalette.textDim,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Berikutnya: ${nextActivity.title} (${formatMinuteOfHalf(nextActivity.startMinute, nextActivity.ampmHalf, is24h: is24h)})',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: BookpaperPalette.textDim,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-
-            const SizedBox(height: 12),
-            const Divider(height: 1, color: BookpaperPalette.stroke),
-            const SizedBox(height: 12),
-
-            // Keep the intent field open for the user's own wording.
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _intentCtrl,
-                    focusNode: _focusNode,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: BookpaperPalette.text,
-                    ),
-                    onSubmitted: _submitIntent,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      filled: true,
-                      fillColor: BookpaperPalette.bg,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: BookpaperPalette.stroke),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: BookpaperPalette.stroke),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: BookpaperPalette.accent),
-                      ),
-                      suffixIcon: IconButton(
-                        icon: const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 16,
-                          color: BookpaperPalette.accent,
-                        ),
-                        onPressed: () => _submitIntent(_intentCtrl.text),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
         ],
       ),
     );
@@ -348,23 +210,13 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
     );
   }
 
-  Widget _buildFreeTimePill(Activity? next) {
+  Widget _buildAgendaPill(Activity? next, bool is24h) {
     return Row(
       children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: BookpaperPalette.accent.withValues(alpha: 0.12),
-            shape: BoxShape.circle,
-            border: Border.all(color: BookpaperPalette.accent.withValues(alpha: 0.3)),
-          ),
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.wb_sunny_outlined,
-            size: 18,
-            color: BookpaperPalette.accent,
-          ),
+        const Icon(
+          Icons.schedule_rounded,
+          size: 22,
+          color: BookpaperPalette.accent,
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -373,7 +225,7 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                'Waktu Luang',
+                'Agenda',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
@@ -383,9 +235,14 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
               const SizedBox(height: 2),
               Text(
                 next != null
-                    ? 'Berikutnya: ${next.title}'
-                    : 'Tidak ada jadwal tersisa',
-                style: const TextStyle(fontSize: 11, color: BookpaperPalette.textDim),
+                    ? 'Berikutnya ${formatMinuteOfHalf(next.startMinute, next.ampmHalf, is24h: is24h)} · ${next.title}'
+                    : 'Belum ada kegiatan terjadwal',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: BookpaperPalette.textDim,
+                ),
               ),
             ],
           ),
