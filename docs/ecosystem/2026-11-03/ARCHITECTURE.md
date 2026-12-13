@@ -3,16 +3,28 @@ name: Focus Clock ecosystem architecture
 type: architecture-spine
 purpose: build-substrate
 altitude: initiative
-paradigm: modular monolith with repository-owned state
-status: draft-for-owner-review
+paradigm: three local-first apps with explicit ecosystem contracts
+status: current-build-guidance
 created: 2026-11-03
-updated: 2026-11-25
+updated: 2026-12-13
 sources:
   - PRD.md
   - EVIDENCE.md
 ---
 
 # Arsitektur Focus Clock ecosystem
+
+## Bentuk build yang berlaku sekarang
+
+Build saat ini tetap terdiri dari tiga app yang saling melengkapi:
+
+- **Fitrah Launcher** menjaga tujuan terlihat dan menjadi pintu ke app.
+- **Focus Clock** menyusun kegiatan dalam blok waktu dan menjalankan timer.
+- **Sadar** mencatat kebiasaan, sesi fokus, dan refleksi.
+
+Masing-masing app memiliki penyimpanan lokal dan menjadi pemilik data sesuai perannya. Integrasi memakai kontrak payload yang eksplisit, deep link untuk membuka aksi, dan sinkronisasi Firebase yang opsional serta berbasis persetujuan. Deep link hanya membuka konteks; ia tidak menjanjikan data tersinkron.
+
+Usulan modular monolith dan satu repository di bawah ini adalah opsi jangka panjang yang belum dipilih. Jangan memindahkan app, mengganti pemilik data, atau menambah jalur sync sebagai bagian dari build biasa tanpa keputusan baru. Invariant data dan sesi di bawah tetap menjadi panduan lintas-app.
 
 ## Paradigma dan pilihan distribusi
 
