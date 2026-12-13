@@ -9,6 +9,7 @@ import '../../../widgets/activity_icon.dart';
 import '../../../models/daily_reflection.dart';
 import '../../../models/habit.dart';
 import '../../../models/habit_entry.dart';
+import '../../../providers/intent_providers.dart';
 import '../../../providers/sadar_providers.dart';
 import 'habit_editor_sheet.dart';
 import 'reflection_sheet.dart';
@@ -44,9 +45,9 @@ class _TodayViewState extends ConsumerState<TodayView> {
 
   String _greeting() {
     final hour = _currentTime.hour;
-    if (hour < 12) return 'Selamat pagi, Zafir.';
-    if (hour < 17) return 'Selamat siang, Zafir.';
-    return 'Selamat malam, Zafir.';
+    if (hour < 12) return 'Selamat pagi';
+    if (hour < 17) return 'Selamat siang';
+    return 'Selamat malam';
   }
 
   String get _todayStr {
@@ -170,6 +171,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
     final rangeQuery = DateRangeQuery(start: _todayStr, end: _todayStr);
     final entriesAsync = ref.watch(habitEntriesStreamProvider(rangeQuery));
     final reflectionAsync = ref.watch(dailyReflectionProvider(_todayStr));
+    final pinnedGoal = ref.watch(intentStateProvider).valueOrNull?.pinnedGoal;
 
     final entriesMap = <int, HabitEntry>{};
     entriesAsync.whenData((entries) {
@@ -200,7 +202,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'How do you want to live today?',
+                'Hari ini ingin kamu jalani seperti apa?',
                 style: TextStyle(
                   fontSize: 15,
                   color: BookpaperPalette.textDim,
@@ -210,15 +212,55 @@ class _TodayViewState extends ConsumerState<TodayView> {
 
               const SizedBox(height: 28),
 
-              // 2. TODAY Header Line
+              if (pinnedGoal != null) ...[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.flag_outlined,
+                      size: 20,
+                      color: BookpaperPalette.accent,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Tujuan utama',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: BookpaperPalette.textDim,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            pinnedGoal.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: BookpaperPalette.text,
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+              ],
+
+              // 2. Today's focus
               Row(
                 children: [
                   const Text(
-                    'TODAY',
+                    'Hari ini',
                     style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 2.0,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
                       color: BookpaperPalette.accent,
                     ),
                   ),
@@ -240,7 +282,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                       child: Column(
                         children: [
                           const Text(
-                            'No things chosen for today yet.',
+                            'Belum ada kebiasaan hari ini.',
                             style: TextStyle(
                               fontSize: 13,
                               color: BookpaperPalette.textDim,
@@ -250,7 +292,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                           OutlinedButton.icon(
                             onPressed: () => _openHabitEditor(),
                             icon: const Icon(Icons.add_rounded, size: 18),
-                            label: const Text('Pilih yang Bermakna Hari Ini'),
+                            label: const Text('Tambah kebiasaan'),
                           ),
                         ],
                       ),
@@ -302,7 +344,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                               color: BookpaperPalette.accent,
                             ),
                             label: const Text(
-                              'Add',
+                              'Tambah',
                               style: TextStyle(
                                 color: BookpaperPalette.accent,
                                 fontWeight: FontWeight.w700,
@@ -312,7 +354,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                           ),
                           const Spacer(),
                           Text(
-                            '$completedCount / ${habits.length} done',
+                            '$completedCount/${habits.length} selesai',
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
@@ -335,7 +377,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
               const Divider(color: BookpaperPalette.stroke, height: 1),
               const SizedBox(height: 24),
 
-              // 4. Today's Reflection Card
+              // 4. Reflection
               reflectionAsync.when(
                 data: (reflection) {
                   final hasReflected =
@@ -370,7 +412,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                               ),
                               const SizedBox(width: 8),
                               const Text(
-                                "Today's reflection",
+                                'Refleksi hari ini',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
@@ -389,7 +431,7 @@ class _TodayViewState extends ConsumerState<TodayView> {
                                 )
                               else
                                 const Text(
-                                  '[ How did today feel? ]',
+                                  'Tulis refleksi',
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: BookpaperPalette.textDim,

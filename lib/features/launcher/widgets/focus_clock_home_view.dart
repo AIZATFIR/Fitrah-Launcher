@@ -794,7 +794,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
     final activities = state.valueOrNull ?? const <Activity>[];
     if (activities.isEmpty) {
       return {
-        'name': 'Belum ada jadwal',
+        'name': 'Belum ada kegiatan hari ini',
         'isFree': false,
         'color': BookpaperPalette.textDim,
       };
@@ -839,7 +839,7 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
       };
     }
     return {
-      'name': 'Tidak ada kegiatan terjadwal sekarang',
+      'name': 'Tidak ada kegiatan berikutnya',
       'remaining': null,
       'isFree': false,
       'color': BookpaperPalette.textDim,
