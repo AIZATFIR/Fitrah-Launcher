@@ -309,7 +309,7 @@ service cloud.firestore {
             || (payload.keys().hasAll(['startMinute', 'endMinute'])
               && ((payload.startMinute == null && payload.endMinute == null)
                 || (payload.startMinute is int && payload.startMinute >= 0 && payload.startMinute <= 719
-                  && payload.endMinute is int && payload.endMinute > payload.startMinute && payload.endMinute <= 720)))
+                  && payload.endMinute is int && payload.endMinute > payload.startMinute && payload.endMinute <= 720))))
           && (!payload.keys().hasAny(['date']) || payload.date == null
             || (payload.date is string && payload.date.matches('^\\d{4}-\\d{2}-\\d{2}$')))
           && (!payload.keys().hasAny(['ampmHalf']) || payload.ampmHalf == 'am' || payload.ampmHalf == 'pm')

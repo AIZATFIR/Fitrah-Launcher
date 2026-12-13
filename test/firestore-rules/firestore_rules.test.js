@@ -242,6 +242,29 @@ test('task payloads use a strict portable schema and reject local IDs', async ()
   }));
 });
 
+test('task payloads preserve Focus Clock planning fields', async () => {
+  const db = environment.authenticatedContext('owner', {
+    firebase: { sign_in_provider: 'google.com' },
+  }).firestore();
+  const operation = validTaskOperation('task-planned');
+  operation.entityKey = '623e4567-e89b-12d3-a456-426614174000';
+  operation.payload = {
+    ...operation.payload,
+    id: operation.entityKey,
+    location: 'Library',
+    activitySyncId: '723e4567-e89b-12d3-a456-426614174000',
+    startMinute: 540,
+    endMinute: 600,
+    date: '2026-11-25',
+    ampmHalf: 'am',
+    subtasks: [{ title: 'Open notes', isCompleted: false }],
+  };
+
+  await assertSucceeds(
+    db.doc('users/owner/sync_v1/task-planned').set(operation),
+  );
+});
+
 test('planned task payloads accept stable IDs and reject device-local links', async () => {
   const db = environment.authenticatedContext('owner', {
     firebase: { sign_in_provider: 'google.com' },
