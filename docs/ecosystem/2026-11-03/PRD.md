@@ -1,8 +1,8 @@
 ---
 title: Focus Clock ecosystem
-status: draft-for-owner-review
+status: current-owner-direction
 created: 2026-11-03
-updated: 2026-12-04
+updated: 2026-12-13
 ---
 
 # PRD: Focus Clock ecosystem
@@ -17,7 +17,7 @@ Nilai inti produk: Focus Clock menjaga hubungan antara **tujuan yang dipilih sen
 
 Nilai yang harus terasa saat dipakai: pengguna dapat melihat hal yang ia anggap penting, memilih langkah nyata berikutnya, menaruhnya ke waktu yang masuk akal, lalu melihat waktu yang benar-benar ia jalani. Ini menyelesaikan jarak antara niat dan hari yang mudah terpecah; Focus Clock bukan sekadar tempat menulis tujuan, task list, atau timer. Bagi Fahim, arah pribadinya ialah membangun keterampilan dan proyek yang memecahkan masalah bernilai serta memperbaiki hidup orang lain. Pengguna lain menentukan arah mereka sendiri, dan boleh membiarkannya kosong.
 
-**[ASSUMPTION A1]** Satu aplikasi Flutter Android menjadi produk utama pertama. Pemilik sudah memakai penggabungan fungsi sebagai solusi praktis; penetapan repo dan bentuk distribusi jangka panjang masih usulan. Aplikasi boleh dipakai sebagai companion biasa sebelum dijadikan launcher.
+**Keputusan pemilik:** produk tetap tiga app dengan peran jelas—Fitrah menjaga tujuan dan membuka app, Focus Clock menyusun waktu dan menjalankan timer, Sadar mencatat kebiasaan serta refleksi. Data tetap lokal secara default; kontrak sinkronisasi lintas-app/perangkat bersifat eksplisit dan opsional. Lihat [ARCHITECTURE](ARCHITECTURE.md) untuk batas integrasi. Satu app utama bukan arah build sekarang.
 
 ## 2. Pengguna dan situasi
 
@@ -146,7 +146,7 @@ Pada evaluasi pemakaian, user harus dapat menunjukkan kemajuan konkret pada arah
 
 **Companion berikutnya:** FR-21 setelah storage web lulus. Riwayat/fitur yang belum setara harus ditandai pada matriks kemampuan. FR-22 menyusul sebagai pekerjaan ekosistem tersendiri.
 
-**AI pendamping (tahap sesudah loop core dapat dipercaya):** percakapan curhat → tujuan → rencana yang disetujui → jadwal/habit → cue Home → sesi dan bukti. FR-04a/04b adalah kebutuhan produk; pelaksanaan provider menunggu kontrak Today/Goal/Schedule/session dan jalur mutasi durable agar AI tidak menulis ke model lokal yang berbeda. Model/provider bersifat dapat diganti dan BYOK opsional. Google Calendar sync, floating window desktop, app blocking, IoT fisik dan pemisahan tiga APK tetap ditunda. Data/konfigurasi lama dipertahankan saat migrasi; fitur lama yang belum didukung mempunyai jalur baca/ekspor yang jujur.
+**AI pendamping (sesudah loop core dapat dipercaya):** percakapan curhat → tujuan → rencana yang disetujui → jadwal/kebiasaan → cue Home → sesi dan bukti. FR-04a/04b adalah kebutuhan produk; provider menunggu kontrak Today/Goal/Schedule/session dan jalur mutasi durable agar AI tidak menulis ke model lokal yang berbeda. Model/provider dapat diganti dan BYOK opsional. **Google Calendar tidak termasuk produk; integrasinya sudah dihapus atas permintaan pemilik.** Floating window desktop, app blocking dan IoT fisik tetap backlog terpisah. Data/konfigurasi lama dipertahankan saat migrasi; fitur lama yang belum didukung mempunyai jalur baca/ekspor yang jujur.
 
 **Arah ekosistem yang pemilik minta:** setelah core harian nyaman, AI agent di aplikasi memakai key/provider pilihan user; kemudian integrasi WhatsApp dan MCP agar Focus Clock dapat dihubungkan ke tools lain; lalu source dirapikan sebagai open source dengan lisensi dan distribusi yang benar. Ini bukan syarat agar offline Focus Clock berfungsi. Setiap integrasi mengikuti kontrak proposal/approval FR-04b; detail auth, scope data, transport dan biaya diselesaikan dalam milestone masing-masing sebelum implementasi.
 
@@ -154,11 +154,11 @@ Pada evaluasi pemakaian, user harus dapat menunjukkan kemajuan konkret pada arah
 
 | ID | Usulan/ketidakpastian | Pemilik keputusan dan pemicu |
 |---|---|---|
-| A1 | Android satu app utama dalam repo Fitrah | Fahim, sebelum E0 mengunci build/distribusi |
+| A1 | Tiga app terpisah dengan peran Fitrah / Focus Clock / Sadar | Diputuskan pemilik; lihat Bentuk build yang berlaku di ARCHITECTURE |
 | A2 | Anggaran interaksi/performa di §5 | Fahim + builder, kalibrasi perangkat E0 dan evaluasi E4/E6 |
 | A3 | Home menampilkan dial + status + habits, tampilan detail tersedia | Fahim, review mockup sebelum E4 |
 | A4 | Energy tag manual opsional, tanpa inference energi otomatis | Fahim, setelah kebutuhan core terpenuhi; tidak memblokir E0–E6 |
 | A5 | Nama rilis tetap Fitrah Launcher sementara; Focus Clock nama ekosistem | Fahim, sebelum release publik; jangan ganti applicationId karena nama tampilan |
-| A6 | Firebase dipilih untuk sinkronisasi lintas perangkat; login opsional dan sync opt-in | Fahim, 25 Nov 2026. Implementasi E8 tetap menunggu security rules, data contract, outbox/merge, dan consent flow. |
+| A6 | Firebase untuk sinkronisasi lintas perangkat; login opsional dan sync opt-in | Diputuskan pemilik, 25 Nov 2026; implementasi dan kontrak diperiksa per rilis. |
 
 Asumsi adalah rancangan untuk ditinjau; tidak boleh diberi status owner-approved oleh agent berikutnya tanpa keputusan pemilik.
