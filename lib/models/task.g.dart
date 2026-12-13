@@ -15,69 +15,79 @@ extension GetTaskCollection on Isar {
 
 const TaskSchema = CollectionSchema(
   name: r'Task62620',
-  id: 154609635669561 * 10000 + 8699,
+  id: 1546096356695618699,
   properties: {
     r'activityId': PropertySchema(
       id: 0,
       name: r'activityId',
       type: IsarType.long,
     ),
-    r'ampmHalf': PropertySchema(
+    r'activitySyncId': PropertySchema(
       id: 1,
+      name: r'activitySyncId',
+      type: IsarType.string,
+    ),
+    r'ampmHalf': PropertySchema(
+      id: 2,
       name: r'ampmHalf',
       type: IsarType.byte,
       enumMap: _TaskampmHalfEnumValueMap,
     ),
     r'createdAt': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'createdAt',
       type: IsarType.dateTime,
     ),
-    r'date': PropertySchema(id: 3, name: r'date', type: IsarType.dateTime),
+    r'date': PropertySchema(id: 4, name: r'date', type: IsarType.dateTime),
     r'deadline': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'deadline',
       type: IsarType.dateTime,
     ),
     r'description': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'description',
       type: IsarType.string,
     ),
     r'endMinute': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'endMinute',
       type: IsarType.long,
     ),
     r'importance': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'importance',
       type: IsarType.int,
     ),
     r'isCompleted': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'isCompleted',
       type: IsarType.bool,
     ),
+    r'location': PropertySchema(
+      id: 10,
+      name: r'location',
+      type: IsarType.string,
+    ),
     r'startMinute': PropertySchema(
-      id: 9,
+      id: 11,
       name: r'startMinute',
       type: IsarType.long,
     ),
     r'subtasks': PropertySchema(
-      id: 10,
+      id: 12,
       name: r'subtasks',
       type: IsarType.stringList,
     ),
-    r'syncId': PropertySchema(id: 11, name: r'syncId', type: IsarType.string),
+    r'syncId': PropertySchema(id: 13, name: r'syncId', type: IsarType.string),
     r'syncRevision': PropertySchema(
-      id: 12,
+      id: 14,
       name: r'syncRevision',
       type: IsarType.long,
     ),
-    r'title': PropertySchema(id: 13, name: r'title', type: IsarType.string),
+    r'title': PropertySchema(id: 15, name: r'title', type: IsarType.string),
     r'updatedAt': PropertySchema(
-      id: 14,
+      id: 16,
       name: r'updatedAt',
       type: IsarType.dateTime,
     ),
@@ -90,7 +100,7 @@ const TaskSchema = CollectionSchema(
   idName: r'id',
   indexes: {
     r'syncId': IndexSchema(
-      id: 753859347980182 * 10000 + 7566,
+      id: 7538593479801827566,
       name: r'syncId',
       unique: false,
       replace: false,
@@ -119,7 +129,19 @@ int _taskEstimateSize(
 ) {
   var bytesCount = offsets.last;
   {
+    final value = object.activitySyncId;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
     final value = object.description;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.location;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
     }
@@ -143,20 +165,22 @@ void _taskSerialize(
   Map<Type, List<int>> allOffsets,
 ) {
   writer.writeLong(offsets[0], object.activityId);
-  writer.writeByte(offsets[1], object.ampmHalf.index);
-  writer.writeDateTime(offsets[2], object.createdAt);
-  writer.writeDateTime(offsets[3], object.date);
-  writer.writeDateTime(offsets[4], object.deadline);
-  writer.writeString(offsets[5], object.description);
-  writer.writeLong(offsets[6], object.endMinute);
-  writer.writeInt(offsets[7], object.importance);
-  writer.writeBool(offsets[8], object.isCompleted);
-  writer.writeLong(offsets[9], object.startMinute);
-  writer.writeStringList(offsets[10], object.subtasks);
-  writer.writeString(offsets[11], object.syncId);
-  writer.writeLong(offsets[12], object.syncRevision);
-  writer.writeString(offsets[13], object.title);
-  writer.writeDateTime(offsets[14], object.updatedAt);
+  writer.writeString(offsets[1], object.activitySyncId);
+  writer.writeByte(offsets[2], object.ampmHalf.index);
+  writer.writeDateTime(offsets[3], object.createdAt);
+  writer.writeDateTime(offsets[4], object.date);
+  writer.writeDateTime(offsets[5], object.deadline);
+  writer.writeString(offsets[6], object.description);
+  writer.writeLong(offsets[7], object.endMinute);
+  writer.writeInt(offsets[8], object.importance);
+  writer.writeBool(offsets[9], object.isCompleted);
+  writer.writeString(offsets[10], object.location);
+  writer.writeLong(offsets[11], object.startMinute);
+  writer.writeStringList(offsets[12], object.subtasks);
+  writer.writeString(offsets[13], object.syncId);
+  writer.writeLong(offsets[14], object.syncRevision);
+  writer.writeString(offsets[15], object.title);
+  writer.writeDateTime(offsets[16], object.updatedAt);
 }
 
 Task _taskDeserialize(
@@ -167,23 +191,25 @@ Task _taskDeserialize(
 ) {
   final object = Task();
   object.activityId = reader.readLongOrNull(offsets[0]);
+  object.activitySyncId = reader.readStringOrNull(offsets[1]);
   object.ampmHalf =
-      _TaskampmHalfValueEnumMap[reader.readByteOrNull(offsets[1])] ??
+      _TaskampmHalfValueEnumMap[reader.readByteOrNull(offsets[2])] ??
       AmPmHalf.am;
-  object.createdAt = reader.readDateTime(offsets[2]);
-  object.date = reader.readDateTimeOrNull(offsets[3]);
-  object.deadline = reader.readDateTimeOrNull(offsets[4]);
-  object.description = reader.readStringOrNull(offsets[5]);
-  object.endMinute = reader.readLongOrNull(offsets[6]);
+  object.createdAt = reader.readDateTime(offsets[3]);
+  object.date = reader.readDateTimeOrNull(offsets[4]);
+  object.deadline = reader.readDateTimeOrNull(offsets[5]);
+  object.description = reader.readStringOrNull(offsets[6]);
+  object.endMinute = reader.readLongOrNull(offsets[7]);
   object.id = id;
-  object.importance = reader.readInt(offsets[7]);
-  object.isCompleted = reader.readBool(offsets[8]);
-  object.startMinute = reader.readLongOrNull(offsets[9]);
-  object.subtasks = reader.readStringList(offsets[10]) ?? [];
-  object.syncId = reader.readString(offsets[11]);
-  object.syncRevision = reader.readLong(offsets[12]);
-  object.title = reader.readString(offsets[13]);
-  object.updatedAt = reader.readDateTimeOrNull(offsets[14]);
+  object.importance = reader.readInt(offsets[8]);
+  object.isCompleted = reader.readBool(offsets[9]);
+  object.location = reader.readStringOrNull(offsets[10]);
+  object.startMinute = reader.readLongOrNull(offsets[11]);
+  object.subtasks = reader.readStringList(offsets[12]) ?? [];
+  object.syncId = reader.readString(offsets[13]);
+  object.syncRevision = reader.readLong(offsets[14]);
+  object.title = reader.readString(offsets[15]);
+  object.updatedAt = reader.readDateTimeOrNull(offsets[16]);
   return object;
 }
 
@@ -197,34 +223,38 @@ P _taskDeserializeProp<P>(
     case 0:
       return (reader.readLongOrNull(offset)) as P;
     case 1:
+      return (reader.readStringOrNull(offset)) as P;
+    case 2:
       return (_TaskampmHalfValueEnumMap[reader.readByteOrNull(offset)] ??
               AmPmHalf.am)
           as P;
-    case 2:
-      return (reader.readDateTime(offset)) as P;
     case 3:
-      return (reader.readDateTimeOrNull(offset)) as P;
+      return (reader.readDateTime(offset)) as P;
     case 4:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 5:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 6:
-      return (reader.readLongOrNull(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 7:
-      return (reader.readInt(offset)) as P;
-    case 8:
-      return (reader.readBool(offset)) as P;
-    case 9:
       return (reader.readLongOrNull(offset)) as P;
+    case 8:
+      return (reader.readInt(offset)) as P;
+    case 9:
+      return (reader.readBool(offset)) as P;
     case 10:
-      return (reader.readStringList(offset) ?? []) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 11:
-      return (reader.readString(offset)) as P;
+      return (reader.readLongOrNull(offset)) as P;
     case 12:
-      return (reader.readLong(offset)) as P;
+      return (reader.readStringList(offset) ?? []) as P;
     case 13:
       return (reader.readString(offset)) as P;
     case 14:
+      return (reader.readLong(offset)) as P;
+    case 15:
+      return (reader.readString(offset)) as P;
+    case 16:
       return (reader.readDateTimeOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -446,6 +476,168 @@ extension TaskQueryFilter on QueryBuilder<Task, Task, QFilterCondition> {
           upper: upper,
           includeUpper: includeUpper,
         ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> activitySyncIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'activitySyncId'),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> activitySyncIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'activitySyncId'),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> activitySyncIdEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'activitySyncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> activitySyncIdGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'activitySyncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> activitySyncIdLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'activitySyncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> activitySyncIdBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'activitySyncId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> activitySyncIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'activitySyncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> activitySyncIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'activitySyncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> activitySyncIdContains(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'activitySyncId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> activitySyncIdMatches(
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'activitySyncId',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> activitySyncIdIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'activitySyncId', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> activitySyncIdIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'activitySyncId', value: ''),
       );
     });
   }
@@ -1071,6 +1263,168 @@ extension TaskQueryFilter on QueryBuilder<Task, Task, QFilterCondition> {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(property: r'isCompleted', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> locationIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'location'),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> locationIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'location'),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> locationEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'location',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> locationGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'location',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> locationLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'location',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> locationBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'location',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> locationStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'location',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> locationEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'location',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> locationContains(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'location',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> locationMatches(
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'location',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> locationIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'location', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> locationIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'location', value: ''),
       );
     });
   }
@@ -1795,6 +2149,18 @@ extension TaskQuerySortBy on QueryBuilder<Task, Task, QSortBy> {
     });
   }
 
+  QueryBuilder<Task, Task, QAfterSortBy> sortByActivitySyncId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'activitySyncId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterSortBy> sortByActivitySyncIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'activitySyncId', Sort.desc);
+    });
+  }
+
   QueryBuilder<Task, Task, QAfterSortBy> sortByAmpmHalf() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'ampmHalf', Sort.asc);
@@ -1891,6 +2257,18 @@ extension TaskQuerySortBy on QueryBuilder<Task, Task, QSortBy> {
     });
   }
 
+  QueryBuilder<Task, Task, QAfterSortBy> sortByLocation() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'location', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterSortBy> sortByLocationDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'location', Sort.desc);
+    });
+  }
+
   QueryBuilder<Task, Task, QAfterSortBy> sortByStartMinute() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'startMinute', Sort.asc);
@@ -1962,6 +2340,18 @@ extension TaskQuerySortThenBy on QueryBuilder<Task, Task, QSortThenBy> {
   QueryBuilder<Task, Task, QAfterSortBy> thenByActivityIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'activityId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterSortBy> thenByActivitySyncId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'activitySyncId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterSortBy> thenByActivitySyncIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'activitySyncId', Sort.desc);
     });
   }
 
@@ -2073,6 +2463,18 @@ extension TaskQuerySortThenBy on QueryBuilder<Task, Task, QSortThenBy> {
     });
   }
 
+  QueryBuilder<Task, Task, QAfterSortBy> thenByLocation() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'location', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterSortBy> thenByLocationDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'location', Sort.desc);
+    });
+  }
+
   QueryBuilder<Task, Task, QAfterSortBy> thenByStartMinute() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'startMinute', Sort.asc);
@@ -2141,6 +2543,17 @@ extension TaskQueryWhereDistinct on QueryBuilder<Task, Task, QDistinct> {
     });
   }
 
+  QueryBuilder<Task, Task, QDistinct> distinctByActivitySyncId({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'activitySyncId',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
+
   QueryBuilder<Task, Task, QDistinct> distinctByAmpmHalf() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'ampmHalf');
@@ -2188,6 +2601,14 @@ extension TaskQueryWhereDistinct on QueryBuilder<Task, Task, QDistinct> {
   QueryBuilder<Task, Task, QDistinct> distinctByIsCompleted() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isCompleted');
+    });
+  }
+
+  QueryBuilder<Task, Task, QDistinct> distinctByLocation({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'location', caseSensitive: caseSensitive);
     });
   }
 
@@ -2245,6 +2666,12 @@ extension TaskQueryProperty on QueryBuilder<Task, Task, QQueryProperty> {
     });
   }
 
+  QueryBuilder<Task, String?, QQueryOperations> activitySyncIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'activitySyncId');
+    });
+  }
+
   QueryBuilder<Task, AmPmHalf, QQueryOperations> ampmHalfProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'ampmHalf');
@@ -2290,6 +2717,12 @@ extension TaskQueryProperty on QueryBuilder<Task, Task, QQueryProperty> {
   QueryBuilder<Task, bool, QQueryOperations> isCompletedProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isCompleted');
+    });
+  }
+
+  QueryBuilder<Task, String?, QQueryOperations> locationProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'location');
     });
   }
 

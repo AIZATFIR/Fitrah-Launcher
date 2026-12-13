@@ -77,6 +77,7 @@ class TaskRepository {
       return task.id;
     }
     return isar!.writeTxn(() async {
+      await _captureActivitySyncId(task);
       task
         ..syncId = task.syncId.isEmpty ? const Uuid().v4() : task.syncId
         ..createdAt = DateTime.now()
@@ -98,6 +99,7 @@ class TaskRepository {
     return isar!.writeTxn(() async {
       final existing = await isar!.tasks.get(task.id);
       if (existing == null) return false;
+      await _captureActivitySyncId(task);
       final baseRevision = existing.syncRevision;
       task
         ..syncId = existing.syncId
@@ -112,6 +114,13 @@ class TaskRepository {
       );
       return true;
     });
+  }
+
+  Future<void> _captureActivitySyncId(Task task) async {
+    final activityId = task.activityId;
+    if (activityId == null) return;
+    final activity = await isar!.activitys.get(activityId);
+    if (activity != null) task.activitySyncId = activity.syncId;
   }
 
   Future<bool> delete(int id) async {

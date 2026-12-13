@@ -41,7 +41,10 @@ class TaskSyncCoordinator {
     try {
       final remote =
           (await _service.pullOperations())
-              .where((op) => op.entityType == 'task')
+              .where(
+                (op) =>
+                    op.entityType == 'task' || op.entityType == 'plannedTask',
+              )
               .toList()
             ..sort(_compare);
       await _requireAuthorized(user.uid);

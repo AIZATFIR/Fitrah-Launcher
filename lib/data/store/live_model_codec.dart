@@ -155,12 +155,14 @@ class LiveModelCodec {
         'syncRevision': _integer(x.syncRevision),
         'title': x.title,
         'description': x.description,
+        'location': x.location,
         'importance': _integer(x.importance),
         'deadline': x.deadline == null ? null : _date(x.deadline!, true),
         'isCompleted': x.isCompleted,
         'createdAt': _date(x.createdAt, false),
         'updatedAt': x.updatedAt == null ? null : _date(x.updatedAt!, false),
         'activityId': x.activityId == null ? null : _integer(x.activityId!),
+        'activitySyncId': x.activitySyncId,
         'startMinute': x.startMinute == null ? null : _integer(x.startMinute!),
         'endMinute': x.endMinute == null ? null : _integer(x.endMinute!),
         'date': x.date == null ? null : _date(x.date!, true),
@@ -376,6 +378,7 @@ class LiveModelCodec {
           ..description = m['description'] == null
               ? null
               : m['description'] as String
+          ..location = m['location'] as String?
           ..importance = _readInt(m['importance'])
           ..deadline = m['deadline'] == null
               ? null
@@ -388,6 +391,7 @@ class LiveModelCodec {
           ..activityId = m['activityId'] == null
               ? null
               : _readInt(m['activityId'])
+          ..activitySyncId = m['activitySyncId'] as String?
           ..startMinute = m['startMinute'] == null
               ? null
               : _readInt(m['startMinute'])

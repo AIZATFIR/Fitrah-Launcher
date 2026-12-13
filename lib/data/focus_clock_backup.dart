@@ -237,12 +237,14 @@ class FocusClockBackupCodec {
             'id': x.id,
             'title': x.title,
             'description': x.description,
+            'location': x.location,
             'importance': x.importance,
             'deadline': _dateString(x.deadline),
             'isCompleted': x.isCompleted,
             'createdAt': _dateString(x.createdAt),
             'updatedAt': _dateString(x.updatedAt),
             'activityId': x.activityId,
+            'activitySyncId': x.activitySyncId,
             'startMinute': x.startMinute,
             'endMinute': x.endMinute,
             'date': _dateString(x.date),
@@ -363,16 +365,18 @@ class FocusClockBackupCodec {
         )
         .toList(),
     'dailyNotes': d.dailyNotes
-        .map((x) => {
-          'id': x.id,
-          'dateKey': x.dateKey,
-          'text': x.text,
-          'syncRevision': x.syncRevision,
-          'baseRevision': x.baseRevision,
-          'localOnlyChange': x.localOnlyChange,
-          'isDeleted': x.isDeleted,
-          'updatedAt': _dateString(x.updatedAt),
-        })
+        .map(
+          (x) => {
+            'id': x.id,
+            'dateKey': x.dateKey,
+            'text': x.text,
+            'syncRevision': x.syncRevision,
+            'baseRevision': x.baseRevision,
+            'localOnlyChange': x.localOnlyChange,
+            'isDeleted': x.isDeleted,
+            'updatedAt': _dateString(x.updatedAt),
+          },
+        )
         .toList(),
     'launcherSettings': _launcherSettingsToJson(d.launcherSettings),
   };
@@ -509,9 +513,18 @@ class FocusClockBackupCodec {
                 ..id = _int(m['id'], 'dailyNotes.id')
                 ..dateKey = _string(m['dateKey'], 'dailyNotes.dateKey')
                 ..text = _string(m['text'], 'dailyNotes.text')
-                ..syncRevision = _int(m['syncRevision'], 'dailyNotes.syncRevision')
-                ..baseRevision = _int(m['baseRevision'], 'dailyNotes.baseRevision')
-                ..localOnlyChange = _bool(m['localOnlyChange'], 'dailyNotes.localOnlyChange')
+                ..syncRevision = _int(
+                  m['syncRevision'],
+                  'dailyNotes.syncRevision',
+                )
+                ..baseRevision = _int(
+                  m['baseRevision'],
+                  'dailyNotes.baseRevision',
+                )
+                ..localOnlyChange = _bool(
+                  m['localOnlyChange'],
+                  'dailyNotes.localOnlyChange',
+                )
                 ..isDeleted = _bool(m['isDeleted'], 'dailyNotes.isDeleted')
                 ..updatedAt = _date(m['updatedAt'], 'dailyNotes.updatedAt'),
             )
@@ -616,12 +629,17 @@ class FocusClockBackupCodec {
     ..id = _int(m['id'], 'tasks.id')
     ..title = _string(m['title'], 'tasks.title')
     ..description = _nullableString(m['description'], 'tasks.description')
+    ..location = _nullableString(m['location'], 'tasks.location')
     ..importance = _int(m['importance'], 'tasks.importance')
     ..deadline = _nullableDate(m['deadline'], 'tasks.deadline')
     ..isCompleted = _bool(m['isCompleted'], 'tasks.isCompleted')
     ..createdAt = _date(m['createdAt'], 'tasks.createdAt')
     ..updatedAt = _nullableDate(m['updatedAt'], 'tasks.updatedAt')
     ..activityId = _nullableInt(m['activityId'], 'tasks.activityId')
+    ..activitySyncId = _nullableString(
+      m['activitySyncId'],
+      'tasks.activitySyncId',
+    )
     ..startMinute = _nullableInt(m['startMinute'], 'tasks.startMinute')
     ..endMinute = _nullableInt(m['endMinute'], 'tasks.endMinute')
     ..date = _nullableDate(m['date'], 'tasks.date')
@@ -838,9 +856,13 @@ class FocusClockBackupCodec {
     _unique(d.dailyNotes.map((x) => x.id), 'dailyNotes');
     final noteDates = d.dailyNotes.map((x) => x.dateKey).toSet();
     if (noteDates.length != d.dailyNotes.length ||
-        d.dailyNotes.any((x) =>
-            !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(x.dateKey) ||
-            x.syncRevision < 0 || x.baseRevision < 0 || x.text.length > 10000)) {
+        d.dailyNotes.any(
+          (x) =>
+              !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(x.dateKey) ||
+              x.syncRevision < 0 ||
+              x.baseRevision < 0 ||
+              x.text.length > 10000,
+        )) {
       throw const FormatException('Invalid daily notes');
     }
     final terminalIds = d.terminalFocusSessions.map((x) => x.sessionId).toSet();

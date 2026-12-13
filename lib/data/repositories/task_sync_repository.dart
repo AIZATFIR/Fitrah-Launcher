@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:uuid/uuid.dart';
 
 import '../../domain/sync_operation.dart';
@@ -19,9 +21,18 @@ class TaskSyncRepository {
     List<SyncOperation> remote,
   ) async {
     final known = remote
-        .where((op) => op.entityType == 'task')
+        .where(
+          (op) => op.entityType == 'task' || op.entityType == 'plannedTask',
+        )
         .map((op) => op.entityKey)
         .toSet();
+    final activitiesById = {
+      for (final activity in await _store.activitys.all())
+        activity.id: activity,
+    };
+    final activitiesBySyncId = {
+      for (final activity in activitiesById.values) activity.syncId: activity,
+    };
     final pending = (await _outbox.pendingFor(
       _store,
       ownerUid,
@@ -30,7 +41,23 @@ class TaskSyncRepository {
     )).map((op) => op.entityKey).toSet();
     await _store.writeTxn(() async {
       for (final task in await _store.tasks.all()) {
-        if (known.contains(task.syncId) || pending.contains(task.syncId)) {
+        var parentChanged = false;
+        if (task.activityId != null) {
+          final parent = activitiesById[task.activityId];
+          if (parent != null && task.activitySyncId != parent.syncId) {
+            task.activitySyncId = parent.syncId;
+            parentChanged = true;
+          }
+        } else if (task.activitySyncId != null) {
+          final parentId = activitiesBySyncId[task.activitySyncId]?.id;
+          if (parentId != null && task.activityId != parentId) {
+            task.activityId = parentId;
+            parentChanged = true;
+          }
+        }
+        if (parentChanged) await _store.tasks.put(task);
+        if (pending.contains(task.syncId) ||
+            (known.contains(task.syncId) && !parentChanged)) {
           continue;
         }
         final base = task.syncRevision;
@@ -52,7 +79,8 @@ class TaskSyncRepository {
     SyncOperation operation, {
     required Future<bool> Function() isStillAuthorized,
   }) async {
-    if (operation.entityType != 'task') {
+    if (operation.entityType != 'task' &&
+        operation.entityType != 'plannedTask') {
       throw const FormatException('Expected a task operation');
     }
     return _store.writeTxn(() async {
@@ -61,6 +89,10 @@ class TaskSyncRepository {
           .where((row) => row.syncId == operation.entityKey)
           .toList();
       final existing = rows.firstOrNull;
+      if (existing?.activityId != null && existing!.activitySyncId == null) {
+        final activity = await _store.activitys.get(existing.activityId!);
+        if (activity != null) existing.activitySyncId = activity.syncId;
+      }
       if (operation.tombstone) {
         if (existing == null) return RemoteTaskApplyResult.unchanged;
         if (existing.syncRevision != operation.baseRevision) {
@@ -73,9 +105,15 @@ class TaskSyncRepository {
         return RemoteTaskApplyResult.applied;
       }
       final revision = operation.payload['revision'] as int;
+      final imported = decodeTaskSyncPayload(
+        Map<String, dynamic>.from(operation.payload),
+        existing: existing,
+      );
       if (existing != null && existing.syncRevision == revision) {
-        return existing.title == operation.payload['title'] &&
-                existing.isCompleted == operation.payload['isCompleted']
+        return _canonical(
+                  encodeTaskSyncPayload(existing, revision: revision),
+                ) ==
+                _canonical(encodeTaskSyncPayload(imported, revision: revision))
             ? RemoteTaskApplyResult.unchanged
             : RemoteTaskApplyResult.conflict;
       }
@@ -87,10 +125,12 @@ class TaskSyncRepository {
       if ((existing?.syncRevision ?? 0) != operation.baseRevision) {
         return RemoteTaskApplyResult.conflict;
       }
-      final imported = decodeTaskSyncPayload(
-        Map<String, dynamic>.from(operation.payload),
-        existing: existing,
-      );
+      if (imported.activitySyncId != null) {
+        final parent = (await _store.activitys.all())
+            .where((activity) => activity.syncId == imported.activitySyncId)
+            .firstOrNull;
+        imported.activityId = parent?.id;
+      }
       if (!await isStillAuthorized()) {
         throw StateError('Task consent changed during import.');
       }
@@ -193,5 +233,14 @@ class TaskSyncRepository {
       }
       return 1;
     });
+  }
+
+  String _canonical(Object? value) {
+    if (value is Map) {
+      final keys = value.keys.cast<String>().toList()..sort();
+      return '{${keys.map((key) => '${jsonEncode(key)}:${_canonical(value[key])}').join(',')}}';
+    }
+    if (value is List) return '[${value.map(_canonical).join(',')}]';
+    return jsonEncode(value);
   }
 }

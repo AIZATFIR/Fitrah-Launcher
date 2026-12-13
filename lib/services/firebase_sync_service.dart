@@ -415,7 +415,7 @@ class FirebaseSyncService {
       switch (entityType) {
         'activity' => _consent.hasActivityConsent(uid),
         'habit' || 'habitEntry' => _consent.hasHabitConsent(uid),
-        'task' => _consent.hasTaskConsent(uid),
+        'task' || 'plannedTask' => _consent.hasTaskConsent(uid),
         'reflection' => _consent.hasReflectionConsent(uid),
         'focusSession' => _consent.hasFocusSessionConsent(uid),
         'dailyNote' => _consent.hasDailyNoteConsent(uid),
@@ -471,7 +471,9 @@ class FirebaseSyncService {
     if (await _consent.hasHabitConsent(user.uid)) {
       allowedTypes.addAll(['habit', 'habitEntry']);
     }
-    if (await _consent.hasTaskConsent(user.uid)) allowedTypes.add('task');
+    if (await _consent.hasTaskConsent(user.uid)) {
+      allowedTypes.addAll(['task', 'plannedTask']);
+    }
     if (await _consent.hasReflectionConsent(user.uid)) {
       allowedTypes.add('reflection');
     }
@@ -542,7 +544,8 @@ class FirebaseSyncService {
         await _consent.hasHabitConsent(uid)) {
       return true;
     }
-    if (entityTypes.contains('task') && await _consent.hasTaskConsent(uid)) {
+    if ((entityTypes.contains('task') || entityTypes.contains('plannedTask')) &&
+        await _consent.hasTaskConsent(uid)) {
       return true;
     }
     if (entityTypes.contains('reflection') &&

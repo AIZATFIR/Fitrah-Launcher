@@ -18,6 +18,9 @@ class Task {
 
   String? description;
 
+  /// Optional place, shared with Focus Clock planned tasks.
+  String? location;
+
   /// 0 = low, 1 = high
   short importance = 0;
 
@@ -33,6 +36,9 @@ class Task {
 
   /// The ID of the Activity block this task is assigned to
   int? activityId;
+
+  /// Stable parent reference for tasks synced before their activity arrives.
+  String? activitySyncId;
 
   /// The start minute of this task within the clock face
   int? startMinute;

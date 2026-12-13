@@ -29,6 +29,7 @@ class SyncOperation {
     'habit',
     'habitEntry',
     'task',
+    'plannedTask',
     'reflection',
     'focusSession',
     'dailyNote',
@@ -423,6 +424,14 @@ class SyncOperation {
       'updatedAtUtc',
       'revision',
     };
+    const optionalFields = {
+      'location',
+      'activitySyncId',
+      'startMinute',
+      'endMinute',
+      'date',
+      'ampmHalf',
+    };
     if (tombstone) {
       if (payload.length != 1 ||
           payload['id'] != entityKey ||
@@ -435,7 +444,15 @@ class SyncOperation {
     final updated = DateTime.tryParse(payload['updatedAtUtc'] as String? ?? '');
     final deadline = payload['deadline'];
     final subtasks = payload['subtasks'];
-    if (payload.keys.toSet().difference(fields).isNotEmpty ||
+    final startMinute = payload['startMinute'];
+    final endMinute = payload['endMinute'];
+    final activitySyncId = payload['activitySyncId'];
+    final location = payload['location'];
+    final date = payload['date'];
+    if (payload.keys.toSet().difference({
+          ...fields,
+          ...optionalFields,
+        }).isNotEmpty ||
         fields.difference(payload.keys.toSet()).isNotEmpty ||
         payload['id'] != entityKey ||
         !_isUuid(entityKey) ||
@@ -447,16 +464,31 @@ class SyncOperation {
         (payload['description'] as String).length > 5000 ||
         !_boundedInt(payload['importance'], 0, 1) ||
         (deadline != null && !_validDateValue(deadline)) ||
+        (location != null && (location is! String || location.length > 300)) ||
+        (activitySyncId != null &&
+            (activitySyncId is! String || !_isUuid(activitySyncId))) ||
+        ((startMinute == null) != (endMinute == null)) ||
+        (startMinute != null &&
+            (!_boundedInt(startMinute, 0, 719) ||
+                !_boundedInt(endMinute, 1, 720) ||
+                (startMinute as int) >= (endMinute as int))) ||
+        (date != null && !_validDateValue(date)) ||
+        (payload.containsKey('ampmHalf') &&
+            !{'am', 'pm'}.contains(payload['ampmHalf'])) ||
         payload['isCompleted'] is! bool ||
         subtasks is! List ||
         subtasks.length > 100 ||
         !subtasks.every(
-          (item) =>
-              item is Map &&
-              item.keys.toSet().difference({'title', 'isCompleted'}).isEmpty &&
-              item['title'] is String &&
-              (item['title'] as String).length <= 300 &&
-              item['isCompleted'] is bool,
+          (item) => item is String
+              ? item.length <= 500
+              : item is Map &&
+                    item.keys.toSet().difference({
+                      'title',
+                      'isCompleted',
+                    }).isEmpty &&
+                    item['title'] is String &&
+                    (item['title'] as String).length <= 300 &&
+                    item['isCompleted'] is bool,
         ) ||
         created == null ||
         !created.isUtc ||
@@ -756,7 +788,7 @@ class SyncOperation {
       );
       return;
     }
-    if (entityType == 'task') {
+    if (entityType == 'task' || entityType == 'plannedTask') {
       _validateTaskPayload(
         payload,
         entityKey: entityKey,
@@ -792,11 +824,12 @@ class SyncOperation {
                   (payload['text'] as String).length > 10000 ||
                   (isSnapshot
                       ? payload['revision'] is! int ||
-                          (payload['revision'] as int) < 1
+                            (payload['revision'] as int) < 1
                       : payload['revision'] != baseRevision + 1) ||
                   (payload.containsKey('_snapshot') && !isSnapshot) ||
-                  DateTime.tryParse(payload['updatedAtUtc'] as String? ?? '')
-                      ?.isUtc !=
+                  DateTime.tryParse(
+                        payload['updatedAtUtc'] as String? ?? '',
+                      )?.isUtc !=
                       true))) {
         throw const FormatException('Invalid daily-note payload');
       }
