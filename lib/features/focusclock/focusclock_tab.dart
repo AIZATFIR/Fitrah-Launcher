@@ -1120,16 +1120,20 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
                             ),
                           ),
                         ),
-                        _AmPmMini(
-                          half: half,
-                          compact: ultraCompact,
-                          onChanged: (h) {
-                            HapticFeedback.selectionClick();
-                            ref.read(ampmHalfProvider.notifier).state = h;
-                          },
-                        ),
+                        if (!is24h)
+                          _AmPmMini(
+                            half: half,
+                            compact: ultraCompact,
+                            onChanged: (h) {
+                              HapticFeedback.selectionClick();
+                              ref.read(ampmHalfProvider.notifier).state = h;
+                            },
+                          ),
                         Text(
-                          formatTimeOfDay(now, is24h: is24h),
+                          formatTimeOfDay(
+                            now,
+                            is24h: is24h || isCompactHeader,
+                          ),
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
