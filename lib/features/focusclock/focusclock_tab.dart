@@ -482,6 +482,7 @@ class _FocusClockTabState extends ConsumerState<FocusClockTab>
           // This page is capped at 500dp inside the launcher. Use its actual
           // available width, not the device's wider MediaQuery, for the header.
           final isCompactHeader = constraints.maxWidth < 600;
+          final ultraCompact = constraints.maxWidth < 440;
           return Stack(
             children: [
               Positioned.fill(
