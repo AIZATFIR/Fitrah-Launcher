@@ -195,7 +195,7 @@ class RoutineBlueprint {
       104,
       'Hari Seimbang',
       'Gabungkan tanggung jawab, gerak, dan waktu untuk diri sendiri.',
-      'Pakai sebagai kerangka ringan. Geser blok sesuai kebutuhan hari ini.',
+      'Susun blok utama, lalu atur sisa harimu sendiri.',
       'Seimbang',
       [
         (420, 480, 'Mulai hari perlahan'),
@@ -203,7 +203,6 @@ class RoutineBlueprint {
         (600, 630, 'Jeda dan makan'),
         (630, 720, 'Tanggung jawab'),
         (780, 840, 'Gerak atau keluar rumah'),
-        (840, 900, 'Waktu bebas'),
       ],
     ),
     _template(
@@ -240,7 +239,7 @@ class RoutineBlueprint {
       107,
       'Rutinitas Rumah',
       'Atur urusan rumah tanpa memenuhi seluruh hari.',
-      'Gabungkan pekerjaan rumah dalam beberapa blok, lalu sisakan waktu bebas.',
+      'Gabungkan pekerjaan rumah dalam beberapa blok, lalu atur sisanya sesuai kebutuhan.',
       'Rumah',
       [
         (420, 480, 'Mulai hari dan sarapan'),

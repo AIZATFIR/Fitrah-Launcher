@@ -174,8 +174,8 @@ class VoiceAssistantService {
           .read(activityRepoProvider)
           .getByDate(dateOnly(now));
       if (acts.isEmpty) {
-        final resp =
-            'Jadwal hari ini masih kosong, Pak/Bu. Anda dapat meminta saya membuatkan Fitrah Blueprint.';
+        const resp =
+            'Belum ada kegiatan hari ini. Buka Focus Clock lalu pilih Susun hari.';
         statusMessage.value = resp;
         await speak(resp);
         return resp;
