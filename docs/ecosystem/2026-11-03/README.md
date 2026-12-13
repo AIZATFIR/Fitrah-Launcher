@@ -23,7 +23,7 @@ Hari kosong berarti belum ada rencana. App tidak menyebutnya waktu luang atau me
 ## Data dan batas platform
 
 - Data lokal tetap menjadi dasar pemakaian. Login dan sinkronisasi Firebase bersifat opsional; aktifkan hanya untuk data yang ingin dibawa lintas perangkat.
-- Sinkronisasi tujuan yang dibagikan dan jembatan timer lintas app berbeda dari sinkronisasi penuh seluruh agenda. Status sync kegiatan praktis harus dinyatakan sesuai bukti rilis, bukan diasumsikan hanya karena tombol login tersedia.
+- Tujuan bersama dan handoff timer punya jalur tersendiri. Sinkronisasi agenda Focus Clock ↔ Fitrah belum tersambung: Focus Clock menulis `plannedTask`, sedangkan Fitrah menerima `task`. Samakan kontrak dan pertahankan waktu, blok induk, serta tempat sebelum fitur ini dinyatakan siap.
 - Handoff timer ke panel Sadar berlaku pada Android ketika panel diaktifkan dan izin overlay diberikan. Picture-in-Picture web mengikuti dukungan browser dan tidak tampil di atas app lain secara universal.
 - AI bukan syarat untuk menulis tujuan, menyusun waktu, memulai timer, atau mencatat kebiasaan. Percakapan tidak disimpan setelah sesi berakhir.
 
