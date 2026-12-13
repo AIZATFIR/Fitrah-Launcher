@@ -190,11 +190,17 @@ jobs:
           Extract `Fitrah-Launcher-Windows-x64.zip` and run `focus_clock.exe`. Extract `Fitrah-Launcher-Linux-x64.tar.gz` and run `./focus_clock`.
 
           ## Web
-          Fitrah: https://fitrah-web-three.vercel.app/
+          Fitrah: https://fitrah-web-three-five.vercel.app/
           Focus Clock: https://focus-clock-web.vercel.app/
           Sadar: https://sadar-web.vercel.app/
+          Latest Android and desktop releases: Fitrah https://github.com/AIZATFIR/Fitrah-Launcher/releases/latest · Focus Clock https://github.com/AIZATFIR/focus-clock-internal/releases/latest · Sadar https://github.com/AIZATFIR/Sadar/releases/latest
 
-          The web ZIP files are static exports for separate hosting. Local app data is not synchronized between Android and web or between browsers.
+          ## Mulai pakai
+          1. Di Fitrah, simpan tujuan di Home bila sudah siap. Boleh dibiarkan kosong.
+          2. Di tab Hari Focus Clock, buka Susun untuk menjadwalkan kegiatan yang kamu pilih. Rentang kosong berarti belum dijadwalkan—bukan tugas yang harus diisi. Pilih kegiatan lalu mulai fokus.
+          3. Di Sadar, catat kebiasaan dan refleksi untuk melihat bagaimana harimu berjalan.
+
+          Ketiga aplikasi punya peran berbeda: Fitrah menjaga tujuan tetap terlihat, Focus Clock membantu memakai waktu, dan Sadar membantu melihat pola kebiasaan. Web ZIP adalah snapshot untuk hosting terpisah; versi web terbaru ada di tautan di atas. Sinkronisasi cloud bersifat opsional. Periksa statusnya di Akun & Sinkronisasi sebelum mengandalkan data di perangkat lain.
 
           Verify the six platform files with `sha256sum --check SHA256SUMS.txt`.
           INSTALL_EOF
