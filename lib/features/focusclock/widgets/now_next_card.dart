@@ -7,7 +7,6 @@ import '../../../core/time_math.dart';
 import '../../../models/activity.dart';
 import '../../../providers/providers.dart';
 import '../../../widgets/activity_icon.dart';
-import '../../activity_detail/activity_detail_sheet.dart';
 import 'focus_session_view.dart';
 
 class NowNextCard extends ConsumerWidget {
@@ -147,29 +146,12 @@ class NowNextCard extends ConsumerWidget {
                   ),
                   icon: const Icon(Icons.add_rounded, size: 18),
                   label: const Text(
-                    'Tambah kegiatan',
+                    'Susun hari',
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                   ),
-                  onPressed: () async {
+                  onPressed: () {
                     HapticFeedback.selectionClick();
-                    final start = snap5(minuteOfHalf(now)).clamp(0, 715);
-                    final createdAt = DateTime.now();
-                    final activity = Activity()
-                      ..title = ''
-                      ..startMinute = start
-                      ..endMinute = (start + 30).clamp(start + 5, 720)
-                      ..ampmHalf = halfOfNow(now)
-                      ..date = date
-                      ..colorValue = BookpaperPalette.accent.toARGB32()
-                      ..description = ''
-                      ..recurrence = 'none'
-                      ..createdAt = createdAt
-                      ..updatedAt = createdAt;
-                    await showActivityDetailSheet(
-                      context,
-                      activity: activity,
-                      mode: DetailMode.create,
-                    );
+                    ref.read(dayPlannerOpenProvider.notifier).state = true;
                   },
                 ),
             ],
