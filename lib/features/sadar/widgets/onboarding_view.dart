@@ -25,7 +25,8 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
 
   static const List<
     ({String title, String icon, String topic, int target, int color})
-  > _inspirations = [
+  >
+  _inspirations = [
     (
       title: 'Fokus',
       icon: 'computer',
@@ -88,7 +89,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
 
   void _nextPage() {
     HapticFeedback.selectionClick();
-    if (_currentPage < 4) {
+    if (_currentPage < 2) {
       _pageCtrl.nextPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
@@ -131,20 +132,30 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(5, (index) {
-                  final active = index == _currentPage;
-                  return AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: active ? 24 : 8,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: active ? BookpaperPalette.accent : BookpaperPalette.stroke,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  );
-                }),
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: List.generate(3, (index) {
+                      final active = index == _currentPage;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        margin: const EdgeInsets.only(right: 8),
+                        width: active ? 24 : 8,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: active
+                              ? BookpaperPalette.accent
+                              : BookpaperPalette.stroke,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      );
+                    }),
+                  ),
+                  TextButton(
+                    onPressed: _finishOnboarding,
+                    child: const Text('Lewati'),
+                  ),
+                ],
               ),
             ),
 
@@ -152,13 +163,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
               child: PageView(
                 controller: _pageCtrl,
                 onPageChanged: (i) => setState(() => _currentPage = i),
-                children: [
-                  _buildStep1(),
-                  _buildStep2(),
-                  _buildStep3(),
-                  _buildStep4(),
-                  _buildStep5(),
-                ],
+                children: [_buildStep1(), _buildStep2(), _buildStep3()],
               ),
             ),
           ],
@@ -176,7 +181,9 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
           decoration: BoxDecoration(
             color: BookpaperPalette.accent.withValues(alpha: 0.15),
             shape: BoxShape.circle,
-            border: Border.all(color: BookpaperPalette.accent.withValues(alpha: 0.4)),
+            border: Border.all(
+              color: BookpaperPalette.accent.withValues(alpha: 0.4),
+            ),
           ),
           child: const Icon(
             Icons.spa_rounded,
@@ -186,17 +193,16 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
         ),
         const SizedBox(height: 32),
         const Text(
-          'SADAR',
+          'Sadar',
           style: TextStyle(
             fontSize: 28,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 4.0,
+            fontWeight: FontWeight.w600,
             color: BookpaperPalette.text,
           ),
         ),
         const SizedBox(height: 12),
         const Text(
-          'Lihat tujuanmu. Pilih satu langkah untuk hari ini.',
+          'Catat kebiasaan dan refleksi. Mulai kosong jika belum ingin memilih kebiasaan.',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 15,
@@ -216,7 +222,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
           ),
           onPressed: _nextPage,
           child: const Text(
-            'Mulai',
+            'Lanjut',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
           ),
         ),
@@ -405,116 +411,10 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
               borderRadius: BorderRadius.circular(16),
             ),
           ),
-          onPressed: _nextPage,
-          child: const Text(
-            'Lanjut',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ),
-        const SizedBox(height: 24),
-      ],
-    );
-  }
-
-  Widget _buildStep4() {
-    return _buildContainer(
-      children: [
-        const Spacer(),
-        const Text(
-          'Catat yang kamu jalani',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: BookpaperPalette.text,
-          ),
-        ),
-        const SizedBox(height: 12),
-        const Text(
-          'Timer mencatat durasi nyata. Kebiasaan bisa diubah kapan saja.',
-          style: TextStyle(
-            fontSize: 14,
-            color: BookpaperPalette.textDim,
-            height: 1.5,
-          ),
-        ),
-        const SizedBox(height: 24),
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: BookpaperPalette.card,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: BookpaperPalette.stroke),
-          ),
-          child: Text(
-            _selectedInspirations.isEmpty
-                ? 'Belum ada kebiasaan dipilih. Kamu bisa menambahkannya nanti.'
-                : '${_selectedInspirations.length} kebiasaan dipilih. Kamu bisa mengubahnya kapan saja.',
-            style: const TextStyle(color: BookpaperPalette.text, height: 1.4),
-          ),
-        ),
-        const Spacer(),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: BookpaperPalette.accent,
-            foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(50),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-          onPressed: _nextPage,
-          child: const Text(
-            'Lanjut',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ),
-        const SizedBox(height: 24),
-      ],
-    );
-  }
-
-  Widget _buildStep5() {
-    return _buildContainer(
-      children: [
-        const Spacer(),
-        const Icon(
-          Icons.check_circle_outline_rounded,
-          size: 64,
-          color: BookpaperPalette.accent,
-        ),
-        const SizedBox(height: 24),
-        const Text(
-          'Siap mulai',
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.w900,
-            color: BookpaperPalette.text,
-          ),
-        ),
-        const SizedBox(height: 12),
-        const Text(
-          'Tujuanmu tersimpan. Pilih satu tindakan untuk memulainya.',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 15,
-            color: BookpaperPalette.textDim,
-            height: 1.5,
-          ),
-        ),
-        const Spacer(),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: BookpaperPalette.accent,
-            foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(52),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
           onPressed: _finishOnboarding,
           child: const Text(
-            'Buka Sadar',
-            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+            'Mulai',
+            style: TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
         const SizedBox(height: 24),
