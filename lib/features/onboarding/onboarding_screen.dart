@@ -17,22 +17,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   final List<Map<String, dynamic>> _slides = [
     {
-      'icon': Icons.access_time_filled_rounded,
-      'title': 'Jam Analog Interaktif',
-      'subtitle': 'Geser jarum jam untuk memblokir waktu fokus secara visual dan presisi tanpa mengetik manual.',
-      'badge': 'LANGKAH 1 DARI 3',
+      'icon': Icons.flag_outlined,
+      'title': 'Tujuan di Home',
+      'subtitle':
+          'Tujuan dan kegiatan berikutnya terlihat di sini. Tujuan boleh kosong.',
     },
     {
-      'icon': Icons.auto_awesome_rounded,
-      'title': 'Gemini AI Assistant',
-      'subtitle': 'Ketik prompt natural atau gunakan suara. AI akan merapikan agenda dan mencegah bentrok waktu.',
-      'badge': 'LANGKAH 2 DARI 3',
+      'icon': Icons.apps_rounded,
+      'title': 'Temukan aplikasi',
+      'subtitle':
+          'Geser ke daftar aplikasi. Gunakan huruf di sisi layar untuk lompat ke kelompoknya.',
     },
     {
-      'icon': Icons.bolt_rounded,
-      'title': 'Simple Mode & Command Palette',
-      'subtitle': 'Fokus mendalam tanpa distraksi dengan Simple Mode, serta akses kilat via shortcut Ctrl + K.',
-      'badge': 'LANGKAH 3 DARI 3',
+      'icon': Icons.schedule_rounded,
+      'title': 'Susun dan jalani',
+      'subtitle':
+          'Focus Clock untuk menyusun waktu dan timer. Sadar untuk kebiasaan dan refleksi.',
     },
   ];
 
@@ -81,17 +81,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
-                    'FOCUS CLOCK',
+                    'Fitrah',
                     style: TextStyle(
-                      letterSpacing: 3,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       fontSize: 14,
                       color: AppPalette.accent,
                     ),
                   ),
                   TextButton(
                     onPressed: _finishOnboarding,
-                    child: const Text('Lewati', style: TextStyle(color: AppPalette.textDim)),
+                    child: const Text(
+                      'Lewati',
+                      style: TextStyle(color: AppPalette.textDim),
+                    ),
                   ),
                 ],
               ),
@@ -110,57 +112,28 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(28),
-                          decoration: BoxDecoration(
-                            color: AppPalette.card,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: AppPalette.accent.withValues(alpha: 0.4), width: 2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppPalette.accent.withValues(alpha: 0.25),
-                                blurRadius: 30,
-                                spreadRadius: 4,
-                              ),
-                            ],
-                          ),
-                          child: Icon(slide['icon'] as IconData, size: 72, color: AppPalette.accent),
+                        Icon(
+                          slide['icon'] as IconData,
+                          size: 48,
+                          color: AppPalette.accent,
                         ),
-                        const SizedBox(height: 36),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppPalette.accent.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            slide['badge'] as String,
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: AppPalette.accent,
-                              letterSpacing: 1.5,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 28),
                         Text(
                           slide['title'] as String,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: -0.5,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
                         Text(
                           slide['subtitle'] as String,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontSize: 14,
+                            fontSize: 16,
                             color: AppPalette.textDim,
-                            height: 1.5,
+                            height: 1.45,
                           ),
                         ),
                       ],
@@ -185,7 +158,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         width: _currentPage == idx ? 24 : 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: _currentPage == idx ? AppPalette.accent : AppPalette.stroke,
+                          color: _currentPage == idx
+                              ? AppPalette.accent
+                              : AppPalette.stroke,
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -205,8 +180,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       ),
                       onPressed: _nextPage,
                       child: Text(
-                        _currentPage == _slides.length - 1 ? 'Mulai Sekarang' : 'Lanjut',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        _currentPage == _slides.length - 1
+                            ? 'Mulai Sekarang'
+                            : 'Lanjut',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
