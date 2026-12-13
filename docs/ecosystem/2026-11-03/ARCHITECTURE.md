@@ -26,18 +26,18 @@ Masing-masing app memiliki penyimpanan lokal dan menjadi pemilik data sesuai per
 
 Usulan modular monolith dan satu repository di bawah ini adalah opsi jangka panjang yang belum dipilih. Jangan memindahkan app, mengganti pemilik data, atau menambah jalur sync sebagai bagian dari build biasa tanpa keputusan baru. Invariant data dan sesi di bawah tetap menjadi panduan lintas-app.
 
-## Paradigma dan pilihan distribusi
+## Opsi arsitektur jangka panjang — belum dipilih
 
-**Usulan:** modular monolith dalam satu aplikasi utama. UI Focus Clock, Sadar dan Fitrah memanggil use case yang sama, mengamati repository yang sama dan tidak menyimpan salinan domain sendiri. Adapter menangani OS, database dan koneksi eksternal. Ini memperbaiki jalur data di repo yang ada secara bertahap; bukan instruksi menulis ulang app.
+Usulan lama: modular monolith dalam satu aplikasi utama, dengan UI Focus Clock, Sadar dan Fitrah pada use case dan repository bersama. Ini **bukan** arsitektur build sekarang dan bukan instruksi menulis ulang atau memindahkan app.
 
 | Pilihan | Batas yang harus ditanggung | Status usulan |
 |---|---|---|
-| Satu app, modul internal | Satu proses/data owner; koordinasi lintas fitur langsung | Pilihan awal |
+| Satu app, modul internal | Satu proses/data owner; koordinasi lintas fitur langsung | Opsi masa depan; belum dipilih |
 | Tiga APK dengan IPC/ContentProvider | Owner data, proses mati, izin, signature, versi dan availability | Ditunda sampai alasan distribusinya jelas |
-| Tiga APK dengan backend bersama | Akun, antrean offline, konflik, device authority | Jalur lanjutan setelah E8, jika masih dibutuhkan |
+| Tiga app dengan backend bersama | Akun, antrean offline, konflik, device authority | Bentuk saat ini; sync tetap opsional dan berbasis persetujuan |
 | Deep link saja | Navigasi dan payload per aksi; tidak menjamin replikasi data | Tidak memenuhi kontrak sinkronisasi |
 
-Repository awal yang diusulkan: `/home/aizatfir/Project/Fitrah-Launcher`. Repo Sadar dan Focus Clock lama menjadi sumber referensi/import; fitur baru tidak disalin manual ke tiga repo. Keputusan ini belum memindahkan folder atau mengubah remote.
+Tiga repository tetap menjadi source masing-masing. Diagram berikut menggambarkan target modular-monolith lama untuk pertimbangan, bukan sistem yang sedang dirilis.
 
 ```mermaid
 flowchart TB
