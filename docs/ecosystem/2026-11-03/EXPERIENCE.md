@@ -23,7 +23,7 @@ Focus Clock membantu menyusun kegiatan pada jalur waktu dan menjalankan timer. F
 Alur pertama tetap singkat dan pilihan user:
 
 1. Tulis tujuan jika ada yang ingin diingat; boleh dilewati. Kolom tujuan dan catatan selalu kosong sampai user mengisinya.
-2. Di Focus Clock, buka **Susun hari** bila ingin merencanakan waktu. Geser rentang pada jalur, lalu beri nama kegiatan. Waktu kosong berarti belum dijadwalkan, bukan kegiatan yang gagal atau kewajiban tersembunyi.
+2. Di Focus Clock, buka **Hari** atau **Agenda**, pilih **Tambah kegiatan**, isi nama dan waktu, lalu simpan. Dial memvisualisasikan blok yang tersusun; geser boleh dipakai untuk mengubah waktu, tetapi bukan satu-satunya cara membuat jadwal. Waktu kosong berarti belum dijadwalkan, bukan “waktu luang” atau kewajiban tersembunyi.
 3. Di **Hari**, pilih kegiatan yang akan dikerjakan dan mulai timer. **Agenda** menampilkan kegiatan yang memang sudah dijadwalkan; keadaan kosong menyebut “Belum ada kegiatan terjadwal” dan menyediakan tambah kegiatan.
 4. Launcher menampilkan tujuan serta satu kegiatan berikutnya. Sadar menandai kebiasaan dan menyimpan sesi bila terhubung.
 

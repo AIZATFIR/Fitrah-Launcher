@@ -407,7 +407,7 @@ class _HomeIntentCueState extends ConsumerState<HomeIntentCue> {
           Text(
             choice?.completed == true
                 ? 'Pilihan hari ini selesai: ${choice!.title}'
-                : 'Belum ada tindakan yang dipilih hari ini',
+                : 'Belum memilih fokus hari ini',
             style: TextStyle(color: widget.secondary),
           ),
           if (choice?.habit?.effectiveHabitType == 'progression' &&

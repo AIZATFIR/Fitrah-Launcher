@@ -20,7 +20,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       'icon': Icons.flag_outlined,
       'title': 'Tujuan di Home',
       'subtitle':
-          'Tujuan dan kegiatan berikutnya terlihat di sini. Tujuan boleh kosong.',
+          'Tujuan adalah arah; kegiatan adalah langkah hari ini. Keduanya boleh kosong.',
     },
     {
       'icon': Icons.apps_rounded,
