@@ -147,6 +147,34 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
 
   int _navigationRevision = 0;
 
+  String _nearestAvailableLetter(String letter) {
+    final apps = ref.read(installedAppsFutureProvider).valueOrNull ?? [];
+    final hidden = ref.read(hiddenPackagesProvider);
+    final favorites = ref.read(favoritePackagesProvider);
+    final available = <String>{
+      for (final app in apps)
+        if (!hidden.contains(app.packageName)) app.firstLetter,
+      if (apps.any(
+        (app) =>
+            !hidden.contains(app.packageName) &&
+            favorites.contains(app.packageName),
+      ))
+        '☆',
+      if (apps.any((app) => !hidden.contains(app.packageName))) '○',
+    };
+    if (available.isEmpty || available.contains(letter)) return letter;
+
+    final target = _alphabet.indexOf(letter);
+    if (target < 0) return letter;
+    return available.reduce((closest, candidate) {
+      final closestIndex = _alphabet.indexOf(closest);
+      final candidateIndex = _alphabet.indexOf(candidate);
+      return (candidateIndex - target).abs() < (closestIndex - target).abs()
+          ? candidate
+          : closest;
+    });
+  }
+
   Future<void> _scrollToLetter(String letter) async {
     final revision = ++_navigationRevision;
     if (!_scrollCtrl.hasClients) return;
@@ -648,26 +676,27 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                   width: 48,
                   child: NiagaraWaveScrubber(
                     alphabet: _alphabet,
-                    selectedLetter: '',
+                    selectedLetter: _scrubLetter ?? '',
                     onLetterSelected: (letter) {
                       if (_isScrubbing) {
                         final selectionRevision = ++_navigationRevision;
-                        if (letter != '○' && _scrollCtrl.hasClients) {
+                        final availableLetter = _nearestAvailableLetter(letter);
+                        if (availableLetter != '○' && _scrollCtrl.hasClients) {
                           _scrollCtrl.jumpTo(0);
                         }
-                        setState(() => _scrubLetter = letter);
-                        if (letter == '○') {
+                        setState(() => _scrubLetter = availableLetter);
+                        if (availableLetter == '○') {
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             if (mounted &&
                                 selectionRevision == _navigationRevision &&
                                 _isScrubbing &&
-                                _scrubLetter == letter) {
-                              _scrollToLetter(letter);
+                                _scrubLetter == availableLetter) {
+                              _scrollToLetter(availableLetter);
                             }
                           });
                         }
                       } else {
-                        _scrollToLetter(letter);
+                        _scrollToLetter(_nearestAvailableLetter(letter));
                       }
                     },
                     onScrubStart: () {
