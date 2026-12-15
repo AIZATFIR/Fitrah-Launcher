@@ -33,12 +33,6 @@ const TerminalFocusSessionSchema = CollectionSchema(
       name: r'completedAt',
       type: IsarType.dateTime,
     ),
-    r'goalId': PropertySchema(id: 10, name: r'goalId', type: IsarType.string),
-    r'goalTitleSnapshot': PropertySchema(
-      id: 11,
-      name: r'goalTitleSnapshot',
-      type: IsarType.string,
-    ),
     r'habitId': PropertySchema(id: 3, name: r'habitId', type: IsarType.long),
     r'sessionId': PropertySchema(
       id: 4,
@@ -69,6 +63,12 @@ const TerminalFocusSessionSchema = CollectionSchema(
     r'titleSnapshot': PropertySchema(
       id: 9,
       name: r'titleSnapshot',
+      type: IsarType.string,
+    ),
+    r'goalId': PropertySchema(id: 10, name: r'goalId', type: IsarType.string),
+    r'goalTitleSnapshot': PropertySchema(
+      id: 11,
+      name: r'goalTitleSnapshot',
       type: IsarType.string,
     ),
   },
@@ -141,15 +141,15 @@ void _terminalFocusSessionSerialize(
   writer.writeLong(offsets[0], object.activityId);
   writer.writeLong(offsets[1], object.actualDurationSeconds);
   writer.writeDateTime(offsets[2], object.completedAt);
-  writer.writeString(offsets[3], object.goalId);
-  writer.writeString(offsets[4], object.goalTitleSnapshot);
-  writer.writeLong(offsets[5], object.habitId);
-  writer.writeString(offsets[6], object.sessionId);
-  writer.writeString(offsets[7], object.sourceIdentity);
-  writer.writeString(offsets[8], object.sourceKind);
-  writer.writeDateTime(offsets[9], object.startedAt);
-  writer.writeByte(offsets[10], object.status.index);
-  writer.writeString(offsets[11], object.titleSnapshot);
+  writer.writeString(offsets[10], object.goalId);
+  writer.writeString(offsets[11], object.goalTitleSnapshot);
+  writer.writeLong(offsets[3], object.habitId);
+  writer.writeString(offsets[4], object.sessionId);
+  writer.writeString(offsets[5], object.sourceIdentity);
+  writer.writeString(offsets[6], object.sourceKind);
+  writer.writeDateTime(offsets[7], object.startedAt);
+  writer.writeByte(offsets[8], object.status.index);
+  writer.writeString(offsets[9], object.titleSnapshot);
 }
 
 TerminalFocusSession _terminalFocusSessionDeserialize(
@@ -162,20 +162,20 @@ TerminalFocusSession _terminalFocusSessionDeserialize(
   object.activityId = reader.readLongOrNull(offsets[0]);
   object.actualDurationSeconds = reader.readLong(offsets[1]);
   object.completedAt = reader.readDateTime(offsets[2]);
-  object.goalId = reader.readStringOrNull(offsets[3]);
-  object.goalTitleSnapshot = reader.readStringOrNull(offsets[4]);
-  object.habitId = reader.readLongOrNull(offsets[5]);
+  object.goalId = reader.readStringOrNull(offsets[10]);
+  object.goalTitleSnapshot = reader.readStringOrNull(offsets[11]);
+  object.habitId = reader.readLongOrNull(offsets[3]);
   object.id = id;
-  object.sessionId = reader.readString(offsets[6]);
-  object.sourceIdentity = reader.readStringOrNull(offsets[7]);
-  object.sourceKind = reader.readString(offsets[8]);
-  object.startedAt = reader.readDateTime(offsets[9]);
+  object.sessionId = reader.readString(offsets[4]);
+  object.sourceIdentity = reader.readStringOrNull(offsets[5]);
+  object.sourceKind = reader.readString(offsets[6]);
+  object.startedAt = reader.readDateTime(offsets[7]);
   object.status =
       _TerminalFocusSessionstatusValueEnumMap[reader.readByteOrNull(
-        offsets[10],
+        offsets[8],
       )] ??
       TerminalSessionStatus.completed;
-  object.titleSnapshot = reader.readString(offsets[11]);
+  object.titleSnapshot = reader.readString(offsets[9]);
   return object;
 }
 

@@ -44,23 +44,12 @@ const HabitEntrySchema = CollectionSchema(
     ),
     r'habitId': PropertySchema(id: 5, name: r'habitId', type: IsarType.long),
     r'note': PropertySchema(id: 6, name: r'note', type: IsarType.string),
-    r'progressionCompletionSnapshotJson': PropertySchema(
-      id: 12,
-      name: r'progressionCompletionSnapshotJson',
-      type: IsarType.string,
-    ),
     r'source': PropertySchema(id: 7, name: r'source', type: IsarType.string),
     r'status': PropertySchema(
       id: 8,
       name: r'status',
       type: IsarType.byte,
       enumMap: _HabitEntrystatusEnumValueMap,
-    ),
-    r'syncId': PropertySchema(id: 13, name: r'syncId', type: IsarType.string),
-    r'syncRevision': PropertySchema(
-      id: 14,
-      name: r'syncRevision',
-      type: IsarType.long,
     ),
     r'targetSnapshot': PropertySchema(
       id: 9,
@@ -75,6 +64,17 @@ const HabitEntrySchema = CollectionSchema(
     r'valueCompleted': PropertySchema(
       id: 11,
       name: r'valueCompleted',
+      type: IsarType.long,
+    ),
+    r'progressionCompletionSnapshotJson': PropertySchema(
+      id: 12,
+      name: r'progressionCompletionSnapshotJson',
+      type: IsarType.string,
+    ),
+    r'syncId': PropertySchema(id: 13, name: r'syncId', type: IsarType.string),
+    r'syncRevision': PropertySchema(
+      id: 14,
+      name: r'syncRevision',
       type: IsarType.long,
     ),
   },
@@ -171,14 +171,14 @@ void _habitEntrySerialize(
   writer.writeString(offsets[4], object.dateString);
   writer.writeLong(offsets[5], object.habitId);
   writer.writeString(offsets[6], object.note);
-  writer.writeString(offsets[7], object.progressionCompletionSnapshotJson);
-  writer.writeString(offsets[8], object.source);
-  writer.writeByte(offsets[9], object.status.index);
-  writer.writeString(offsets[10], object.syncId);
-  writer.writeLong(offsets[11], object.syncRevision);
-  writer.writeLong(offsets[12], object.targetSnapshot);
-  writer.writeDateTime(offsets[13], object.updatedAt);
-  writer.writeLong(offsets[14], object.valueCompleted);
+  writer.writeString(offsets[12], object.progressionCompletionSnapshotJson);
+  writer.writeString(offsets[7], object.source);
+  writer.writeByte(offsets[8], object.status.index);
+  writer.writeString(offsets[13], object.syncId);
+  writer.writeLong(offsets[14], object.syncRevision);
+  writer.writeLong(offsets[9], object.targetSnapshot);
+  writer.writeDateTime(offsets[10], object.updatedAt);
+  writer.writeLong(offsets[11], object.valueCompleted);
 }
 
 HabitEntry _habitEntryDeserialize(
@@ -197,17 +197,17 @@ HabitEntry _habitEntryDeserialize(
   object.id = id;
   object.note = reader.readStringOrNull(offsets[6]);
   object.progressionCompletionSnapshotJson = reader.readStringOrNull(
-    offsets[7],
+    offsets[12],
   );
-  object.source = reader.readString(offsets[8]);
+  object.source = reader.readString(offsets[7]);
   object.status =
-      _HabitEntrystatusValueEnumMap[reader.readByteOrNull(offsets[9])] ??
+      _HabitEntrystatusValueEnumMap[reader.readByteOrNull(offsets[8])] ??
       HabitStatus.unmarked;
-  object.syncId = reader.readString(offsets[10]);
-  object.syncRevision = reader.readLong(offsets[11]);
-  object.targetSnapshot = reader.readLong(offsets[12]);
-  object.updatedAt = reader.readDateTime(offsets[13]);
-  object.valueCompleted = reader.readLong(offsets[14]);
+  object.syncId = reader.readString(offsets[13]);
+  object.syncRevision = reader.readLong(offsets[14]);
+  object.targetSnapshot = reader.readLong(offsets[9]);
+  object.updatedAt = reader.readDateTime(offsets[10]);
+  object.valueCompleted = reader.readLong(offsets[11]);
   return object;
 }
 

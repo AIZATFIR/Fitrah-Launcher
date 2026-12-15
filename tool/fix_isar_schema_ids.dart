@@ -88,8 +88,19 @@ String transformPreservedPropertyIds(String source, String fileName) {
   var properties = source.substring(propertiesStart, propertiesEnd);
   final generatedIds = <String, int>{};
   final propertyPattern = RegExp(r"r'([^']+)': PropertySchema\(\s*id:\s*(\d+)");
-  for (final match in propertyPattern.allMatches(properties)) {
-    generatedIds[match.group(1)!] = int.parse(match.group(2)!);
+  final propertyMatches = propertyPattern.allMatches(properties).toList();
+  final propertyEntries = <(String, int)>[];
+  for (var index = 0; index < propertyMatches.length; index++) {
+    final match = propertyMatches[index];
+    final name = match.group(1)!;
+    generatedIds[name] = int.parse(match.group(2)!);
+    final end = index + 1 < propertyMatches.length
+        ? propertyMatches[index + 1].start
+        : properties.length;
+    propertyEntries.add((
+      properties.substring(match.start, end).trimRight(),
+      desiredIds[name]!,
+    ));
   }
   if (generatedIds.keys
           .toSet()
@@ -102,15 +113,22 @@ String transformPreservedPropertyIds(String source, String fileName) {
     throw StateError('Unexpected Isar properties in $fileName.');
   }
 
-  for (final entry in desiredIds.entries) {
-    final pattern = RegExp(
-      "(r'${RegExp.escape(entry.key)}': PropertySchema\\(\\s*id:\\s*)\\d+",
-    );
-    properties = properties.replaceFirstMapped(
-      pattern,
-      (match) => '${match.group(1)}${entry.value}',
+  final stableIds = desiredIds.values.toSet();
+  if (stableIds.length != desiredIds.length ||
+      stableIds.any((id) => id < 0 || id >= desiredIds.length)) {
+    throw StateError(
+      'Stable Isar property IDs must be contiguous in $fileName.',
     );
   }
+  // Isar serializes the property map in insertion order; keep it aligned with
+  // the stable IDs so native query offsets and generated accessors agree.
+  propertyEntries.sort((a, b) => a.$2.compareTo(b.$2));
+  final propertyPrefix = properties.substring(0, propertyMatches.first.start);
+  properties =
+      '$propertyPrefix${propertyEntries.map((entry) {
+        final name = propertyPattern.firstMatch(entry.$1)!.group(1)!;
+        return entry.$1.replaceFirstMapped(RegExp("(r'${RegExp.escape(name)}': PropertySchema\\(\\s*id:\\s*)\\d+"), (match) => '${match.group(1)}${entry.$2}');
+      }).join('\n    ')}';
   var transformed =
       source.substring(0, propertiesStart) +
       properties +
@@ -121,15 +139,61 @@ String transformPreservedPropertyIds(String source, String fileName) {
     'timer_session.g.dart' => '_timerSessionDeserializeProp',
     _ => '_terminalFocusSessionDeserializeProp',
   };
+  final remappedIds = {
+    for (final entry in generatedIds.entries)
+      entry.value: desiredIds[entry.key]!,
+  };
+  final modelPrefix = switch (fileName) {
+    'habit_entry.g.dart' => '_habitEntry',
+    'timer_session.g.dart' => '_timerSession',
+    _ => '_terminalFocusSession',
+  };
+  final modelType = switch (fileName) {
+    'habit_entry.g.dart' => 'HabitEntry',
+    'timer_session.g.dart' => 'TimerSession',
+    _ => 'TerminalFocusSession',
+  };
+  for (final functionSuffix in ['Serialize', 'Deserialize']) {
+    final signature = functionSuffix == 'Serialize'
+        ? 'void $modelPrefix$functionSuffix('
+        : '$modelType $modelPrefix$functionSuffix(';
+    final start = transformed.indexOf(signature);
+    if (start < 0) continue;
+    final bodyStart = transformed.indexOf('{', start);
+    final end = transformed.indexOf('\n}', bodyStart) + 2;
+    if (bodyStart < 0 || end < 2) continue;
+    var body = transformed.substring(bodyStart, end);
+    body = body.replaceAllMapped(RegExp(r'offsets\[(\d+)\],\s*object\.(\w+)'), (
+      match,
+    ) {
+      final stableId = desiredIds[match.group(2)];
+      return stableId == null
+          ? match[0]!
+          : 'offsets[$stableId], object.${match.group(2)}';
+    });
+    body = body.replaceAllMapped(
+      RegExp(r'object\.(\w+)\s*=[^;]*?reader\.[^;]*?offsets\[(\d+)\][^;]*;'),
+      (match) {
+        final stableId = desiredIds[match.group(1)];
+        return stableId == null
+            ? match[0]!
+            : match[0]!.replaceFirst(
+                'offsets[${match.group(2)}]',
+                'offsets[$stableId]',
+              );
+      },
+    );
+    transformed =
+        transformed.substring(0, bodyStart) + body + transformed.substring(end);
+  }
+
+  // Offset rewrites above can change string lengths, so locate this function
+  // only after the earlier edits are complete.
   final functionStart = transformed.indexOf('P $functionName<P>');
   if (functionStart < 0) return transformed;
   final functionEnd = transformed.indexOf('\n}\n', functionStart) + 2;
   if (functionEnd < 2) return transformed;
   var function = transformed.substring(functionStart, functionEnd);
-  final remappedIds = {
-    for (final entry in generatedIds.entries)
-      entry.value: desiredIds[entry.key]!,
-  };
   function = function.replaceAllMapped(RegExp(r'case (\d+):'), (match) {
     final oldId = int.parse(match.group(1)!);
     return 'case ${remappedIds[oldId] ?? oldId}:';

@@ -42,12 +42,6 @@ const TimerSessionSchema = CollectionSchema(
       name: r'clockElapsedRealtimeMillis',
       type: IsarType.long,
     ),
-    r'goalId': PropertySchema(id: 18, name: r'goalId', type: IsarType.string),
-    r'goalTitleSnapshot': PropertySchema(
-      id: 19,
-      name: r'goalTitleSnapshot',
-      type: IsarType.string,
-    ),
     r'habitId': PropertySchema(id: 5, name: r'habitId', type: IsarType.long),
     r'habitName': PropertySchema(
       id: 6,
@@ -59,27 +53,11 @@ const TimerSessionSchema = CollectionSchema(
       name: r'habitTargetSnapshot',
       type: IsarType.long,
     ),
-    r'hybridRestSeconds': PropertySchema(
-      id: 20,
-      name: r'hybridRestSeconds',
-      type: IsarType.long,
-    ),
-    r'hybridSetCount': PropertySchema(
-      id: 21,
-      name: r'hybridSetCount',
-      type: IsarType.long,
-    ),
-    r'hybridWorkSeconds': PropertySchema(
-      id: 22,
-      name: r'hybridWorkSeconds',
-      type: IsarType.long,
-    ),
     r'pausedAt': PropertySchema(
       id: 8,
       name: r'pausedAt',
       type: IsarType.dateTime,
     ),
-    r'revision': PropertySchema(id: 23, name: r'revision', type: IsarType.long),
     r'runningSince': PropertySchema(
       id: 9,
       name: r'runningSince',
@@ -126,6 +104,28 @@ const TimerSessionSchema = CollectionSchema(
       name: r'updatedAt',
       type: IsarType.dateTime,
     ),
+    r'goalId': PropertySchema(id: 18, name: r'goalId', type: IsarType.string),
+    r'goalTitleSnapshot': PropertySchema(
+      id: 19,
+      name: r'goalTitleSnapshot',
+      type: IsarType.string,
+    ),
+    r'hybridRestSeconds': PropertySchema(
+      id: 20,
+      name: r'hybridRestSeconds',
+      type: IsarType.long,
+    ),
+    r'hybridSetCount': PropertySchema(
+      id: 21,
+      name: r'hybridSetCount',
+      type: IsarType.long,
+    ),
+    r'hybridWorkSeconds': PropertySchema(
+      id: 22,
+      name: r'hybridWorkSeconds',
+      type: IsarType.long,
+    ),
+    r'revision': PropertySchema(id: 23, name: r'revision', type: IsarType.long),
   },
 
   estimateSize: _timerSessionEstimateSize,
@@ -194,25 +194,25 @@ void _timerSessionSerialize(
   writer.writeString(offsets[2], object.attributionLocalDate);
   writer.writeLong(offsets[3], object.clockBootCount);
   writer.writeLong(offsets[4], object.clockElapsedRealtimeMillis);
-  writer.writeString(offsets[5], object.goalId);
-  writer.writeString(offsets[6], object.goalTitleSnapshot);
-  writer.writeLong(offsets[7], object.habitId);
-  writer.writeString(offsets[8], object.habitName);
-  writer.writeLong(offsets[9], object.habitTargetSnapshot);
-  writer.writeLong(offsets[10], object.hybridRestSeconds);
-  writer.writeLong(offsets[11], object.hybridSetCount);
-  writer.writeLong(offsets[12], object.hybridWorkSeconds);
-  writer.writeDateTime(offsets[13], object.pausedAt);
-  writer.writeLong(offsets[14], object.revision);
-  writer.writeDateTime(offsets[15], object.runningSince);
-  writer.writeString(offsets[16], object.sessionId);
-  writer.writeLong(offsets[17], object.sourceColorValue);
-  writer.writeString(offsets[18], object.sourceIdentity);
-  writer.writeLong(offsets[19], object.sourceKindIndex);
-  writer.writeDateTime(offsets[20], object.startedAt);
-  writer.writeByte(offsets[21], object.status.index);
-  writer.writeLong(offsets[22], object.targetSeconds);
-  writer.writeDateTime(offsets[23], object.updatedAt);
+  writer.writeString(offsets[18], object.goalId);
+  writer.writeString(offsets[19], object.goalTitleSnapshot);
+  writer.writeLong(offsets[5], object.habitId);
+  writer.writeString(offsets[6], object.habitName);
+  writer.writeLong(offsets[7], object.habitTargetSnapshot);
+  writer.writeLong(offsets[20], object.hybridRestSeconds);
+  writer.writeLong(offsets[21], object.hybridSetCount);
+  writer.writeLong(offsets[22], object.hybridWorkSeconds);
+  writer.writeDateTime(offsets[8], object.pausedAt);
+  writer.writeLong(offsets[23], object.revision);
+  writer.writeDateTime(offsets[9], object.runningSince);
+  writer.writeString(offsets[10], object.sessionId);
+  writer.writeLong(offsets[11], object.sourceColorValue);
+  writer.writeString(offsets[12], object.sourceIdentity);
+  writer.writeLong(offsets[13], object.sourceKindIndex);
+  writer.writeDateTime(offsets[14], object.startedAt);
+  writer.writeByte(offsets[15], object.status.index);
+  writer.writeLong(offsets[16], object.targetSeconds);
+  writer.writeDateTime(offsets[17], object.updatedAt);
 }
 
 TimerSession _timerSessionDeserialize(
@@ -227,28 +227,28 @@ TimerSession _timerSessionDeserialize(
   object.attributionLocalDate = reader.readStringOrNull(offsets[2]);
   object.clockBootCount = reader.readLongOrNull(offsets[3]);
   object.clockElapsedRealtimeMillis = reader.readLongOrNull(offsets[4]);
-  object.goalId = reader.readStringOrNull(offsets[5]);
-  object.goalTitleSnapshot = reader.readStringOrNull(offsets[6]);
-  object.habitId = reader.readLong(offsets[7]);
-  object.habitName = reader.readString(offsets[8]);
-  object.habitTargetSnapshot = reader.readLongOrNull(offsets[9]);
-  object.hybridRestSeconds = reader.readLong(offsets[10]);
-  object.hybridSetCount = reader.readLong(offsets[11]);
-  object.hybridWorkSeconds = reader.readLong(offsets[12]);
+  object.goalId = reader.readStringOrNull(offsets[18]);
+  object.goalTitleSnapshot = reader.readStringOrNull(offsets[19]);
+  object.habitId = reader.readLong(offsets[5]);
+  object.habitName = reader.readString(offsets[6]);
+  object.habitTargetSnapshot = reader.readLongOrNull(offsets[7]);
+  object.hybridRestSeconds = reader.readLong(offsets[20]);
+  object.hybridSetCount = reader.readLong(offsets[21]);
+  object.hybridWorkSeconds = reader.readLong(offsets[22]);
   object.id = id;
-  object.pausedAt = reader.readDateTimeOrNull(offsets[13]);
-  object.revision = reader.readLong(offsets[14]);
-  object.runningSince = reader.readDateTimeOrNull(offsets[15]);
-  object.sessionId = reader.readStringOrNull(offsets[16]);
-  object.sourceColorValue = reader.readLongOrNull(offsets[17]);
-  object.sourceIdentity = reader.readStringOrNull(offsets[18]);
-  object.sourceKindIndex = reader.readLongOrNull(offsets[19]);
-  object.startedAt = reader.readDateTimeOrNull(offsets[20]);
+  object.pausedAt = reader.readDateTimeOrNull(offsets[8]);
+  object.revision = reader.readLong(offsets[23]);
+  object.runningSince = reader.readDateTimeOrNull(offsets[9]);
+  object.sessionId = reader.readStringOrNull(offsets[10]);
+  object.sourceColorValue = reader.readLongOrNull(offsets[11]);
+  object.sourceIdentity = reader.readStringOrNull(offsets[12]);
+  object.sourceKindIndex = reader.readLongOrNull(offsets[13]);
+  object.startedAt = reader.readDateTimeOrNull(offsets[14]);
   object.status =
-      _TimerSessionstatusValueEnumMap[reader.readByteOrNull(offsets[21])] ??
+      _TimerSessionstatusValueEnumMap[reader.readByteOrNull(offsets[15])] ??
       TimerStateStatus.idle;
-  object.targetSeconds = reader.readLong(offsets[22]);
-  object.updatedAt = reader.readDateTime(offsets[23]);
+  object.targetSeconds = reader.readLong(offsets[16]);
+  object.updatedAt = reader.readDateTime(offsets[17]);
   return object;
 }
 
