@@ -9,6 +9,7 @@ if ! command -v flutter >/dev/null; then
 fi
 bash scripts/prepare_browser_storage.sh
 flutter pub get
+dart run tool/fix_isar_schema_ids.dart
 
 bundle_dir="build/web"
 args=("$@")
