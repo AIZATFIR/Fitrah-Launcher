@@ -2115,17 +2115,26 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        _formatHour(hr),
-                        style: TextStyle(
-                          color: tc.textPrimary,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w600,
+                      SizedBox(
+                        width: double.infinity,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _formatHour(hr),
+                            style: TextStyle(
+                              color: tc.textPrimary,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         currentAct['name'] as String,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: tc.textSecondary, height: 1.3),
                       ),
                       const SizedBox(height: 12),
