@@ -1189,12 +1189,13 @@ class _FocusClockHomeViewState extends ConsumerState<FocusClockHomeView> {
       }
       if (!mounted) return;
       final block = _blocksFromActivities([activity]).single;
+      final taskMinutes = task.startMinute != null && task.endMinute != null
+          ? task.endMinute! - task.startMinute!
+          : ((block.endHour - block.startHour) * 60).round();
       await _startTimer(
-        block.name,
-        math.max(1, ((block.endHour - block.startHour) * 60).round()),
-        source: 'block',
-        sourceId: activity.id,
-        identity: block.identity,
+        task.title,
+        taskMinutes > 0 ? taskMinutes : homeQuickTaskFocusMinutes,
+        source: 'free',
         goalId: goalId,
         goalTitle: goalTitle,
       );
