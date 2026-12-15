@@ -3,7 +3,8 @@
 .dart_tool
 build/app
 build
-tool
+tool/*
+!tool/fix_isar_schema_ids.dart
 docs
 _bmad
 _bmad-output
