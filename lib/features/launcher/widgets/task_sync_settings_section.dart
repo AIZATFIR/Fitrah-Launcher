@@ -46,7 +46,7 @@ class _TaskSyncSettingsSectionState
           SwitchListTile(
             title: const Text('Sinkronkan tugas'),
             subtitle: const Text(
-              'Judul, deskripsi, prioritas, tenggat, status selesai, dan subtugas. Tautan jadwal lokal tidak dikirim.',
+              'Jadwal dan aktivitas terkait ikut tersinkron setelah izin.',
             ),
             value: enabled,
             onChanged: snapshot.hasData && !_busy ? _changeConsent : null,

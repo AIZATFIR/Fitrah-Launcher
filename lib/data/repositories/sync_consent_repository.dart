@@ -37,8 +37,9 @@ class SyncConsentRepository {
     'Habits and their progress history: names, targets, plans, completion values, notes and measured focus duration. Allowed-app package lists remain on this device.',
   ];
   static const taskDataScope = <String>[
-    'Tasks: title, description, priority, due date, completion status, and subtasks. Device-local schedule links are not included.',
+    'Tasks: title, notes, place, priority, due date, completion, subtasks, planned date and time, and the linked activity.',
   ];
+  static const taskDataScopeVersion = 2;
   static const reflectionDataScope = <String>[
     'Daily reflections: feeling, what you were glad about, private note, and completion counts.',
   ];
@@ -121,6 +122,7 @@ class SyncConsentRepository {
     final data = await _read(uid);
     return data['uid'] == uid &&
         data['taskEnabled'] == true &&
+        data['taskDataScopeVersion'] == taskDataScopeVersion &&
         DateTime.tryParse(data['taskAcceptedAtUtc'] as String? ?? '') != null;
   }
 
@@ -130,6 +132,7 @@ class SyncConsentRepository {
     await _write(uid, {
       ...current,
       'taskEnabled': true,
+      'taskDataScopeVersion': taskDataScopeVersion,
       'taskAcceptedAtUtc': acceptedAtUtc.toUtc().toIso8601String(),
     });
   }
@@ -231,6 +234,7 @@ class SyncConsentRepository {
     if (!_validUid(uid)) return;
     final current = await _read(uid);
     current.remove('taskEnabled');
+    current.remove('taskDataScopeVersion');
     current.remove('taskAcceptedAtUtc');
     if (!_hasOtherConsent(current)) {
       await _storage.delete(_key(uid));
