@@ -389,7 +389,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
             ),
             const SizedBox(height: 4),
             Text(
-              'Cue kecil dan batas harian yang lembut. Keduanya mati secara default.',
+              'Opsional. Mati secara default.',
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: BookpaperPalette.textDim),
@@ -412,7 +412,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
               contentPadding: EdgeInsets.zero,
               title: const Text('Tampilkan cue waktu layar'),
               subtitle: const Text(
-                'Menampilkan menit hari ini dan aksi Tujuan.',
+                'Menit hari ini, ketuk untuk Tujuan.',
               ),
               value: settings.screenTimeCueEnabled,
               onChanged: android ? _toggleCue : null,
@@ -421,7 +421,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
               contentPadding: EdgeInsets.zero,
               title: const Text('Batas harian lembut'),
               subtitle: const Text(
-                'Jeda singkat saat membuka aplikasi dari drawer Fitrah.',
+                'Jeda sebelum membuka aplikasi.',
               ),
               value: settings.gentleLimitEnabled,
               onChanged: android ? _toggleLimit : null,
@@ -453,7 +453,7 @@ class _FitrahSettingsScreenState extends ConsumerState<FitrahSettingsScreen>
               ),
               const SizedBox(height: 4),
               Text(
-                'Aplikasi sistem dan jalur darurat tetap dapat digunakan. Statistik bisa tidak tersedia bila akses dicabut.',
+                'Aplikasi sistem dan darurat tetap bebas. Statistik perlu izin.',
                 style: Theme.of(
                   context,
                 ).textTheme.bodySmall?.copyWith(color: BookpaperPalette.textDim),
