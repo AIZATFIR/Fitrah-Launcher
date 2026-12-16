@@ -12,6 +12,7 @@ import '../../../providers/providers.dart';
 import '../models/launcher_settings.dart';
 import '../providers/launcher_settings_provider.dart';
 import '../services/app_launcher_service.dart';
+import '../services/screen_time_launch_guard.dart';
 import '../utils/hijri_date.dart';
 import 'app_icon_widget.dart';
 import 'fitrah_settings_screen.dart';
@@ -123,25 +124,27 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
     );
   }
 
-  void _launchDockPackage(String pkg) {
+  void _launchDockPackage(String pkg, InstalledApp? app) {
     HapticFeedback.lightImpact();
-    if (pkg.contains('dialer') || pkg.contains('phone')) {
+    final systemShortcut = app?.isSystem ?? isSystemShortcutPackage(pkg);
+    if (systemShortcut && (pkg.contains('dialer') || pkg.contains('phone'))) {
       runLauncherAction(
         context,
         ref.read(appLauncherServiceProvider),
         (service) => service.launchDialer(),
       );
-    } else if (pkg.contains('camera')) {
+    } else if (systemShortcut && pkg.contains('camera')) {
       runLauncherAction(
         context,
         ref.read(appLauncherServiceProvider),
         (service) => service.launchCamera(),
       );
     } else {
-      runLauncherAction(
-        context,
-        ref.read(appLauncherServiceProvider),
-        (service) => service.launchApp(pkg),
+      launchAppWithScreenTimeGuard(
+        context: context,
+        ref: ref,
+        packageName: pkg,
+        isSystem: systemShortcut,
       );
     }
   }
@@ -1129,7 +1132,7 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
           return Tooltip(
             message: label,
             child: InkWell(
-              onTap: () => _launchDockPackage(pkg),
+              onTap: () => _launchDockPackage(pkg, app),
               onLongPress: () {
                 HapticFeedback.mediumImpact();
                 _openCustomization();
@@ -1163,10 +1166,11 @@ class _FitrahHomeViewState extends ConsumerState<FitrahHomeView> {
     return InkWell(
       onTap: () {
         HapticFeedback.lightImpact();
-        runLauncherAction(
-          context,
-          ref.read(appLauncherServiceProvider),
-          (service) => service.launchApp(app.packageName),
+        launchAppWithScreenTimeGuard(
+          context: context,
+          ref: ref,
+          packageName: app.packageName,
+          isSystem: app.isSystem,
         );
       },
       onLongPress: () {

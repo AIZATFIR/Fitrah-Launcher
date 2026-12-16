@@ -9,7 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme.dart';
 import '../providers/launcher_settings_provider.dart';
 import '../services/app_launcher_service.dart';
-import '../services/screen_time_service.dart';
+import '../services/screen_time_launch_guard.dart';
 import 'app_icon_widget.dart';
 import 'fitrah_settings_screen.dart';
 import 'niagara_wave_scrubber.dart';
@@ -225,85 +225,12 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
 
   void _launchApp(InstalledApp app) {
     HapticFeedback.lightImpact();
-    _launchAfterScreenTimeCheck(app);
-  }
-
-  Future<void> _launchAfterScreenTimeCheck(InstalledApp app) async {
-    final settings = ref.read(launcherSettingsProvider);
-    final screenTime = ScreenTimeService();
-    if (settings.gentleLimitEnabled && !app.isSystem && screenTime.supported) {
-      final usage = await screenTime.today();
-      if (!mounted) return;
-      if (usage.available &&
-          usage.minutes != null &&
-          usage.minutes! >= settings.dailyLimitMinutes) {
-        var remaining = settings.gentleWaitSeconds;
-        Timer? timer;
-        // Android draws this overlay above Flutter dialogs, so suspend it for
-        // the limit prompt and restore the user's opt-in in every exit path.
-        await screenTime.sync(cueEnabled: false);
-        bool? shouldContinue;
-        try {
-          if (!mounted) return;
-          shouldContinue = await showDialog<bool>(
-            context: context,
-            barrierDismissible: false,
-            builder: (dialogContext) => StatefulBuilder(
-              builder: (context, refresh) {
-                timer ??= Timer.periodic(const Duration(seconds: 1), (tick) {
-                  if (remaining <= 1) {
-                    tick.cancel();
-                    refresh(() => remaining = 0);
-                  } else {
-                    refresh(() => remaining--);
-                  }
-                });
-                return AlertDialog(
-                  title: const Text('Saatnya melihat tujuan'),
-                  content: Text(
-                    'Hari ini sudah ${usage.minutes} menit. Ambil jeda singkat sebelum membuka aplikasi berikutnya.',
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () {
-                        timer?.cancel();
-                        Navigator.pop(dialogContext, false);
-                      },
-                      child: const Text('Lihat tujuan'),
-                    ),
-                    FilledButton(
-                      onPressed: remaining == 0
-                          ? () {
-                              timer?.cancel();
-                              Navigator.pop(dialogContext, true);
-                            }
-                          : null,
-                      child: Text(
-                        remaining == 0
-                            ? 'Lanjutkan'
-                            : 'Lanjut setelah $remaining dtk',
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          );
-        } finally {
-          timer?.cancel();
-          await screenTime.sync(cueEnabled: settings.screenTimeCueEnabled);
-        }
-        if (shouldContinue != true) {
-          widget.onBackToHome?.call();
-          return;
-        }
-      }
-    }
-    if (!mounted) return;
-    runLauncherAction(
-      context,
-      ref.read(appLauncherServiceProvider),
-      (service) => service.launchApp(app.packageName),
+    launchAppWithScreenTimeGuard(
+      context: context,
+      ref: ref,
+      packageName: app.packageName,
+      isSystem: app.isSystem,
+      onReturnToGoal: widget.onBackToHome,
     );
   }
 

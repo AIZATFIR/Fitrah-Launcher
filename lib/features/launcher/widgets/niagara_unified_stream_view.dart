@@ -11,6 +11,7 @@ import '../../../widgets/activity_icon.dart';
 import '../models/launcher_settings.dart';
 import '../providers/launcher_settings_provider.dart';
 import '../services/app_launcher_service.dart';
+import '../services/screen_time_launch_guard.dart';
 import '../utils/hijri_date.dart';
 import 'app_icon_widget.dart';
 import 'fitrah_settings_screen.dart';
@@ -144,25 +145,18 @@ class _NiagaraUnifiedStreamViewState
 
   void _scrollToSection(String letter) {
     setState(() => _selectedLetter = letter);
-    if (letter == '★') {
-      if (_scrollCtrl.hasClients) {
-        _scrollCtrl.animateTo(
-          0,
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-        );
-      }
-      return;
-    }
-
     final key = _sectionKeys[letter];
     if (key?.currentContext != null) {
       Scrollable.ensureVisible(
         key!.currentContext!,
-        duration: const Duration(milliseconds: 220),
+        duration: _isScrubbing
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
         alignment: 0.08,
       );
+    } else if (letter == '★' && _scrollCtrl.hasClients) {
+      _scrollCtrl.jumpTo(0);
     }
   }
 
@@ -182,10 +176,15 @@ class _NiagaraUnifiedStreamViewState
 
   void _launchApp(InstalledApp app) {
     HapticFeedback.lightImpact();
-    runLauncherAction(
-      context,
-      ref.read(appLauncherServiceProvider),
-      (service) => service.launchApp(app.packageName),
+    _launchPackage(app.packageName, isSystem: app.isSystem);
+  }
+
+  void _launchPackage(String packageName, {bool isSystem = false}) {
+    launchAppWithScreenTimeGuard(
+      context: context,
+      ref: ref,
+      packageName: packageName,
+      isSystem: isSystem,
     );
   }
 
@@ -558,11 +557,7 @@ class _NiagaraUnifiedStreamViewState
                   GestureDetector(
                     onTap: () {
                       HapticFeedback.selectionClick();
-                      runLauncherAction(
-                        context,
-                        ref.read(appLauncherServiceProvider),
-                        (service) => service.launchSadar(),
-                      );
+                      _launchPackage('com.aizatfir.sadar');
                     },
                     child: Container(
                       constraints: const BoxConstraints(
@@ -1058,11 +1053,7 @@ class _NiagaraUnifiedStreamViewState
                   GestureDetector(
                     onTap: () {
                       HapticFeedback.selectionClick();
-                      runLauncherAction(
-                        context,
-                        ref.read(appLauncherServiceProvider),
-                        (service) => service.launchSadar(),
-                      );
+                      _launchPackage('com.aizatfir.sadar');
                     },
                     child: Container(
                       constraints: const BoxConstraints(
@@ -1223,11 +1214,7 @@ class _NiagaraUnifiedStreamViewState
                       tooltip: 'Buka Sadar',
                       onPressed: () {
                         HapticFeedback.lightImpact();
-                        runLauncherAction(
-                          context,
-                          ref.read(appLauncherServiceProvider),
-                          (service) => service.launchSadar(),
-                        );
+                        _launchPackage('com.aizatfir.sadar');
                       },
                     ),
                   ],
@@ -1260,11 +1247,8 @@ class _NiagaraUnifiedStreamViewState
                           child: Row(
                             children: pendingHabits.skip(1).map((h) {
                               return GestureDetector(
-                                onTap: () => runLauncherAction(
-                                  context,
-                                  ref.read(appLauncherServiceProvider),
-                                  (service) => service.launchSadar(),
-                                ),
+                                onTap: () =>
+                                    _launchPackage('com.aizatfir.sadar'),
                                 child: Container(
                                   constraints: const BoxConstraints(
                                     minWidth: 48,

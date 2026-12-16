@@ -1,4 +1,3 @@
-import '../../launcher/widgets/launcher_action_feedback.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -9,7 +8,9 @@ import '../../../models/habit.dart';
 import '../../../models/timer_session.dart';
 import '../../../providers/providers.dart';
 import '../../../providers/sadar_providers.dart';
+import '../../launcher/widgets/launcher_action_feedback.dart';
 import '../../launcher/services/app_launcher_service.dart';
+import '../../launcher/services/screen_time_launch_guard.dart';
 import '../../../services/chime_service.dart';
 import '../../../services/sadar_timer_engine.dart';
 import '../../../core/theme.dart';
@@ -362,7 +363,10 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView> {
                     const Text(
                       'Android memerlukan Usage Access agar Fitrah bisa membatasi aplikasi yang kamu pilih selama sesi fokus. Fitrah hanya memeriksa aplikasi aktif ketika sesi ini berjalan.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: BookpaperPalette.textDim, height: 1.5),
+                      style: TextStyle(
+                        color: BookpaperPalette.textDim,
+                        height: 1.5,
+                      ),
                     ),
                     const SizedBox(height: 20),
                     SizedBox(
@@ -641,15 +645,11 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView> {
                                             return InkWell(
                                               onTap: () {
                                                 HapticFeedback.lightImpact();
-                                                runLauncherAction(
-                                                  context,
-                                                  ref.read(
-                                                    appLauncherServiceProvider,
-                                                  ),
-                                                  (service) =>
-                                                      service.launchApp(
-                                                        app.packageName,
-                                                      ),
+                                                launchAppWithScreenTimeGuard(
+                                                  context: context,
+                                                  ref: ref,
+                                                  packageName: app.packageName,
+                                                  isSystem: app.isSystem,
                                                 );
                                               },
                                               borderRadius:
@@ -665,7 +665,8 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView> {
                                                   borderRadius:
                                                       BorderRadius.circular(14),
                                                   border: Border.all(
-                                                    color: BookpaperPalette.stroke,
+                                                    color:
+                                                        BookpaperPalette.stroke,
                                                   ),
                                                 ),
                                                 child: Row(
@@ -673,14 +674,16 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView> {
                                                     const Icon(
                                                       Icons.open_in_new_rounded,
                                                       size: 14,
-                                                      color: BookpaperPalette.textDim,
+                                                      color: BookpaperPalette
+                                                          .textDim,
                                                     ),
                                                     const SizedBox(width: 8),
                                                     Text(
                                                       app.appName,
                                                       style: const TextStyle(
                                                         fontSize: 13,
-                                                        color: BookpaperPalette.text,
+                                                        color: BookpaperPalette
+                                                            .text,
                                                       ),
                                                     ),
                                                   ],
@@ -749,7 +752,8 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView> {
                                                       fontSize: 15,
                                                       fontWeight:
                                                           FontWeight.w600,
-                                                      color: BookpaperPalette.text,
+                                                      color:
+                                                          BookpaperPalette.text,
                                                     ),
                                                   ),
                                                 ),
@@ -845,9 +849,8 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView> {
                                       color: Colors.transparent,
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
-                                        color: BookpaperPalette.danger.withOpacity(
-                                          0.35,
-                                        ),
+                                        color: BookpaperPalette.danger
+                                            .withOpacity(0.35),
                                       ),
                                     ),
                                     child: Stack(
@@ -886,7 +889,8 @@ class _SadarYptFocusViewState extends ConsumerState<SadarYptFocusView> {
                                                   style: const TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w500,
-                                                    color: BookpaperPalette.danger,
+                                                    color:
+                                                        BookpaperPalette.danger,
                                                   ),
                                                 ),
                                               ),
