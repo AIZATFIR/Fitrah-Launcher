@@ -140,6 +140,23 @@ class SadarTimerEngine extends StateNotifier<TimerState>
     with WidgetsBindingObserver {
   SadarTimerEngine(this._repo, [this._notifier, this._clockSnapshotReader])
     : super(const TimerState()) {
+    var previousCueState = state;
+    addListener((timer) {
+      final changed =
+          previousCueState.status != timer.status ||
+          previousCueState.habitName != timer.habitName ||
+          previousCueState.goalTitleSnapshot != timer.goalTitleSnapshot ||
+          previousCueState.targetSeconds != timer.targetSeconds;
+      previousCueState = timer;
+      if (!changed) return;
+      if (!_androidFloatingCueEnabled) return;
+      if (timer.status == TimerStateStatus.idle) {
+        _androidFloatingCueEnabled = false;
+        unawaited(_publishAndroidTimerCue(timer, enabled: false));
+      } else {
+        unawaited(_publishAndroidTimerCue(timer, enabled: true));
+      }
+    });
     WidgetsBinding.instance.addObserver(this);
     _restoreFuture = _restoreSavedSession();
   }
@@ -156,8 +173,38 @@ class SadarTimerEngine extends StateNotifier<TimerState>
   _AndroidClockSnapshot? _androidClockSnapshot;
   static const _androidClockChannel = MethodChannel('fitrah_launcher/apps');
   static const _runningCheckpointIntervalSeconds = 15;
+  bool _androidFloatingCueEnabled = false;
 
   TimerState get currentState => state;
+
+  Future<bool> showAndroidFloatingTimerCue() async {
+    if (!Platform.isAndroid || !state.isActive) return false;
+    final shown = await _publishAndroidTimerCue(state, enabled: true);
+    _androidFloatingCueEnabled = shown;
+    return shown;
+  }
+
+  Future<bool> _publishAndroidTimerCue(
+    TimerState timer, {
+    required bool enabled,
+  }) async {
+    if (!Platform.isAndroid) return false;
+    try {
+      return await _androidClockChannel
+              .invokeMethod<bool>('syncSadarTimerCue', {
+                'enabled': enabled,
+                'title': timer.habitName,
+                'goal': timer.goalTitleSnapshot ?? '',
+                'remainingSeconds': timer.remainingSeconds,
+                'isRunning': timer.isRunning,
+                'isCompleted': timer.isCompleted,
+              }) ??
+          false;
+    } on PlatformException catch (error) {
+      debugPrint('Android floating timer unavailable: ${error.message}');
+      return false;
+    }
+  }
 
   Future<void> reconcileTimerReminder() async {
     await _restoreFuture;
@@ -176,6 +223,7 @@ class SadarTimerEngine extends StateNotifier<TimerState>
   String? _attributionLocalDate;
   int _accumulatedSeconds = 0;
   Size? _savedWindowSize;
+  bool _floatingCompact = false;
   int? _pendingActualDurationSeconds;
   String? _sourceIdentity;
   int? _sourceColorValue;
@@ -1286,6 +1334,27 @@ class SadarTimerEngine extends StateNotifier<TimerState>
     }
   }
 
+  bool get isFloatingCompact => _floatingCompact;
+
+  Future<bool> setFloatingCompact(bool compact) async {
+    if (kIsWeb ||
+        !(Platform.isWindows || Platform.isLinux || Platform.isMacOS) ||
+        !state.isFloating) {
+      return false;
+    }
+    try {
+      await windowManager.setSize(
+        compact ? const Size(72, 72) : const Size(280, 150),
+      );
+      await windowManager.setResizable(false);
+      _floatingCompact = compact;
+      return true;
+    } catch (e) {
+      debugPrint('setFloatingCompact error: $e');
+      return false;
+    }
+  }
+
   Future<void> makeFloatingWindow() async {
     if (kIsWeb ||
         !(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
@@ -1294,7 +1363,9 @@ class SadarTimerEngine extends StateNotifier<TimerState>
 
     try {
       _savedWindowSize = await windowManager.getSize();
+      _floatingCompact = false;
       await windowManager.setAlwaysOnTop(true);
+      await windowManager.setMinimumSize(const Size(72, 72));
       await windowManager.setSize(const Size(280, 150));
       await windowManager.setResizable(false);
       state = TimerState(
@@ -1319,6 +1390,7 @@ class SadarTimerEngine extends StateNotifier<TimerState>
       );
     } catch (e) {
       debugPrint('makeFloatingWindow error: $e');
+      await restoreNormalWindow();
     }
   }
 
@@ -1330,8 +1402,10 @@ class SadarTimerEngine extends StateNotifier<TimerState>
 
     try {
       await windowManager.setAlwaysOnTop(false);
+      await windowManager.setMinimumSize(const Size(540, 600));
       await windowManager.setSize(_savedWindowSize ?? const Size(820, 720));
       await windowManager.setResizable(true);
+      _floatingCompact = false;
       state = TimerState(
         habitId: state.habitId,
         habitTargetSnapshot: state.habitTargetSnapshot,

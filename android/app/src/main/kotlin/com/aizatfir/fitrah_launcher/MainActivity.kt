@@ -35,14 +35,23 @@ class MainActivity : FlutterActivity() {
     private var screenTimeTucked = false
     private var screenTimeOnLeft = false
     private var screenTimeLabel = ""
+    private var cachedScreenTimeMinutes: Int? = null
+    private var lastScreenTimeQueryElapsedRealtime = 0L
+    private var sadarTimerEnabled = false
+    private var sadarTimerTitle = ""
+    private var sadarTimerGoal = ""
+    private var sadarTimerRemainingSeconds = 0
+    private var sadarTimerEndElapsedRealtime: Long? = null
+    private var sadarTimerCompleted = false
     private val screenTimeRefresh = object : Runnable {
         override fun run() {
-            if (!screenTimeEnabled || !Settings.canDrawOverlays(this@MainActivity)) {
+            if ((!screenTimeEnabled && !sadarTimerEnabled) ||
+                !Settings.canDrawOverlays(this@MainActivity)) {
                 removeScreenTimeCue()
                 return
             }
             refreshScreenTimeCue()
-            screenTimeHandler.postDelayed(this, 60_000L)
+            screenTimeHandler.postDelayed(this, if (sadarTimerEnabled) 1_000L else 60_000L)
         }
     }
 
@@ -77,11 +86,11 @@ class MainActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (screenTimeEnabled) {
+        if (screenTimeEnabled || sadarTimerEnabled) {
             if (!Settings.canDrawOverlays(this)) {
                 removeScreenTimeCue()
             } else {
-                refreshScreenTimeCue()
+                ensureScreenTimeCue()
             }
         }
     }
@@ -119,15 +128,55 @@ class MainActivity : FlutterActivity() {
 
     private fun refreshScreenTimeCue() {
         val view = screenTimeView ?: return
-        val minutes = todayUsageMinutes()
-        screenTimeLabel = if (minutes == null) "— mnt · Tujuan" else "${minutes} mnt · Tujuan"
+        val nowElapsed = android.os.SystemClock.elapsedRealtime()
+        if (screenTimeEnabled && (lastScreenTimeQueryElapsedRealtime == 0L ||
+                nowElapsed - lastScreenTimeQueryElapsedRealtime >= 60_000L)) {
+            cachedScreenTimeMinutes = todayUsageMinutes()
+            lastScreenTimeQueryElapsedRealtime = nowElapsed
+        }
+        val minutes = if (screenTimeEnabled) cachedScreenTimeMinutes else null
+        val remaining = when {
+            sadarTimerCompleted -> "Selesai"
+            sadarTimerEndElapsedRealtime != null -> {
+                val seconds = ((sadarTimerEndElapsedRealtime!! - android.os.SystemClock.elapsedRealtime() + 999L) / 1_000L)
+                    .coerceAtLeast(0L)
+                    .toInt()
+                sadarTimerRemainingSeconds = seconds
+                "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+            }
+            sadarTimerEnabled -> "${sadarTimerRemainingSeconds / 60}:${(sadarTimerRemainingSeconds % 60).toString().padStart(2, '0')}"
+            else -> null
+        }
+        screenTimeLabel = if (sadarTimerEnabled) {
+            listOfNotNull(
+                listOfNotNull(
+                    sadarTimerTitle.takeIf { it.isNotBlank() },
+                    remaining?.let { "sisa $it" },
+                )
+                    .joinToString(" · "),
+                sadarTimerGoal.takeIf { it.isNotBlank() },
+                if (screenTimeEnabled && minutes != null) "$minutes mnt layar" else null,
+            ).joinToString("\n")
+        } else if (minutes == null) {
+            "— mnt · Tujuan"
+        } else {
+            "$minutes mnt · Tujuan"
+        }
         if (!screenTimeTucked) view.text = screenTimeLabel
-        view.contentDescription = if (minutes == null) {
+        view.contentDescription = if (sadarTimerEnabled) {
+            listOfNotNull(
+                sadarTimerTitle.takeIf { it.isNotBlank() },
+                remaining?.let { "sisa $it" },
+                sadarTimerGoal.takeIf { it.isNotBlank() },
+                minutes?.let { "waktu layar $it menit" },
+                "Ketuk untuk kembali ke timer.",
+            ).joinToString(". ")
+        } else if (minutes == null) {
             "Data waktu layar tidak tersedia. Ketuk untuk kembali ke tujuan."
         } else {
             "Waktu layar hari ini: $minutes menit. Ketuk untuk kembali ke tujuan."
         }
-        view.alpha = if (minutes == null) 0.82f else 1f
+        view.alpha = if (minutes == null && !sadarTimerEnabled) 0.82f else 1f
     }
 
     private fun removeScreenTimeCue() {
@@ -137,29 +186,76 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun syncScreenTimeCue(enabled: Boolean): Boolean {
+        if (enabled != screenTimeEnabled) lastScreenTimeQueryElapsedRealtime = 0L
         screenTimeEnabled = enabled
+        return ensureScreenTimeCue()
+    }
+
+    private fun syncSadarTimerCue(
+        enabled: Boolean,
+        title: String?,
+        goal: String?,
+        remainingSeconds: Int,
+        isRunning: Boolean,
+        isCompleted: Boolean,
+    ): Boolean {
+        if (enabled) {
+            if (!Settings.canDrawOverlays(this)) {
+                sadarTimerEnabled = false
+                return false
+            }
+            sadarTimerEnabled = true
+            sadarTimerTitle = title.orEmpty().take(120)
+            sadarTimerGoal = goal.orEmpty().take(120)
+            sadarTimerRemainingSeconds = remainingSeconds.coerceAtLeast(0)
+            sadarTimerCompleted = isCompleted
+            sadarTimerEndElapsedRealtime = if (isRunning && !isCompleted) {
+                android.os.SystemClock.elapsedRealtime() + sadarTimerRemainingSeconds * 1_000L
+            } else {
+                null
+            }
+        } else {
+            sadarTimerEnabled = false
+            sadarTimerEndElapsedRealtime = null
+            sadarTimerRemainingSeconds = 0
+            sadarTimerCompleted = false
+            sadarTimerTitle = ""
+            sadarTimerGoal = ""
+        }
+        return ensureScreenTimeCue()
+    }
+
+    private fun ensureScreenTimeCue(): Boolean {
         screenTimeHandler.removeCallbacks(screenTimeRefresh)
-        if (!enabled || !Settings.canDrawOverlays(this) || !hasUsageAccess()) {
+        if (!Settings.canDrawOverlays(this)) {
+            removeScreenTimeCue()
+            return false
+        }
+        if (screenTimeEnabled && !hasUsageAccess()) screenTimeEnabled = false
+        if (!screenTimeEnabled && !sadarTimerEnabled) {
             removeScreenTimeCue()
             return false
         }
         if (screenTimeView == null) {
             val view = TextView(this).apply {
-                setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11f)
-                setTextColor(0xFFF5EEE0.toInt())
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                setTextColor(0xFF29251F.toInt())
                 gravity = Gravity.CENTER
                 isFocusable = true
-                setPadding(10, 6, 10, 6)
+                maxLines = 2
+                maxWidth = (resources.displayMetrics.density * 260).toInt()
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(12, 8, 12, 8)
                 background = GradientDrawable().apply {
-                    setColor(0xEE23222B.toInt())
+                    setColor(0xF7F3EBDD.toInt())
                     cornerRadius = 28f
-                    setStroke(1, 0x88F0C987.toInt())
+                    setStroke(1, 0x88C7A86B.toInt())
                 }
                 setOnClickListener {
                     if (screenTimeTucked) {
                         screenTimeTucked = false
                         text = screenTimeLabel
-                        setPadding(14, 10, 14, 10)
+                        setPadding(12, 8, 12, 8)
                         val restored = (layoutParams as WindowManager.LayoutParams).apply {
                             width = WindowManager.LayoutParams.WRAP_CONTENT
                             x = 0
@@ -235,7 +331,7 @@ class MainActivity : FlutterActivity() {
             } catch (_: Exception) { return false }
         }
         refreshScreenTimeCue()
-        screenTimeHandler.postDelayed(screenTimeRefresh, 60_000L)
+        screenTimeHandler.postDelayed(screenTimeRefresh, if (sadarTimerEnabled) 1_000L else 60_000L)
         return screenTimeView != null
     }
 
@@ -611,6 +707,18 @@ class MainActivity : FlutterActivity() {
                 "getTodayScreenTimeMinutes" -> result.success(todayUsageMinutes())
                 "syncScreenTimeCue" -> {
                     result.success(syncScreenTimeCue(call.argument<Boolean>("enabled") ?: false))
+                }
+                "syncSadarTimerCue" -> {
+                    result.success(
+                        syncSadarTimerCue(
+                            enabled = call.argument<Boolean>("enabled") ?: false,
+                            title = call.argument<String>("title"),
+                            goal = call.argument<String>("goal"),
+                            remainingSeconds = call.argument<Int>("remainingSeconds") ?: 0,
+                            isRunning = call.argument<Boolean>("isRunning") ?: false,
+                            isCompleted = call.argument<Boolean>("isCompleted") ?: false,
+                        )
+                    )
                 }
                 "getForegroundApp" -> {
                     try {

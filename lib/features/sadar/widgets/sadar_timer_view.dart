@@ -9,6 +9,7 @@ import '../../../widgets/activity_icon.dart';
 import '../../../models/habit.dart';
 import '../../../providers/sadar_providers.dart';
 import '../../../services/sadar_timer_engine.dart';
+import '../../launcher/services/screen_time_service.dart';
 
 class SadarTimerView extends ConsumerStatefulWidget {
   const SadarTimerView({
@@ -233,9 +234,12 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
               ),
             ),
 
-            // Desktop Floating Pip Top Right
+            // Floating timer on desktop and Android.
             if (!kIsWeb &&
-                (Platform.isWindows || Platform.isLinux || Platform.isMacOS) &&
+                (Platform.isAndroid ||
+                    Platform.isWindows ||
+                    Platform.isLinux ||
+                    Platform.isMacOS) &&
                 !timer.isCompleted)
               Positioned(
                 top: 16,
@@ -246,10 +250,27 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
                     color: BookpaperPalette.textDim,
                     size: 22,
                   ),
-                  tooltip: 'Floating Timer',
+                  tooltip: 'Tampilkan timer di atas',
                   onPressed: () async {
                     HapticFeedback.selectionClick();
                     final messenger = ScaffoldMessenger.of(context);
+                    final screenTime = ScreenTimeService();
+                    if (Platform.isAndroid &&
+                        !await screenTime.hasOverlayAccess()) {
+                      final opened = await screenTime.openOverlaySettings();
+                      if (mounted) {
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              opened
+                                  ? 'Izinkan tampil di atas aplikasi, lalu ketuk lagi.'
+                                  : 'Izin overlay Android tidak dapat dibuka.',
+                            ),
+                          ),
+                        );
+                      }
+                      return;
+                    }
                     final engine = ref.read(timerEngineProvider.notifier);
                     final started = await engine.start(
                       widget.habit,
@@ -266,7 +287,21 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
                       }
                       return;
                     }
-                    await engine.makeFloatingWindow();
+                    if (Platform.isAndroid) {
+                      final shown = await engine.showAndroidFloatingTimerCue();
+                      if (!shown) {
+                        if (mounted) {
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text('Timer mengambang belum tersedia.'),
+                            ),
+                          );
+                        }
+                        return;
+                      }
+                    } else {
+                      await engine.makeFloatingWindow();
+                    }
                     widget.onClose();
                   },
                 ),

@@ -5,8 +5,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../services/sadar_timer_engine.dart';
 
-class DesktopFloatingTimer extends ConsumerWidget {
+class DesktopFloatingTimer extends ConsumerStatefulWidget {
   const DesktopFloatingTimer({super.key});
+
+  @override
+  ConsumerState<DesktopFloatingTimer> createState() =>
+      _DesktopFloatingTimerState();
+}
+
+class _DesktopFloatingTimerState extends ConsumerState<DesktopFloatingTimer> {
+  late bool _compact;
+
+  @override
+  void initState() {
+    super.initState();
+    _compact = ref.read(timerEngineProvider.notifier).isFloatingCompact;
+  }
 
   String _format(int sec) {
     final m = sec ~/ 60;
@@ -15,9 +29,53 @@ class DesktopFloatingTimer extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final timer = ref.watch(timerEngineProvider);
     final engine = ref.read(timerEngineProvider.notifier);
+
+    if (_compact) {
+      final remainingMinutes = (timer.remainingSeconds / 60).ceil();
+      return Scaffold(
+        backgroundColor: BookpaperPalette.bg,
+        body: Center(
+          child: Tooltip(
+            message: 'Perbesar timer',
+            child: Semantics(
+              button: true,
+              label: 'Perbesar timer, sisa $remainingMinutes menit',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(36),
+                onTap: () async {
+                  if (await engine.setFloatingCompact(false) && mounted) {
+                    setState(() => _compact = false);
+                  }
+                },
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: BookpaperPalette.card,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: BookpaperPalette.accent.withValues(alpha: 0.55),
+                    ),
+                  ),
+                  child: Text(
+                    '$remainingMinutes′',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: BookpaperPalette.text,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: BookpaperPalette.bg,
@@ -46,6 +104,21 @@ class DesktopFloatingTimer extends ConsumerWidget {
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Kecilkan timer',
+                  onPressed: () async {
+                    if (await engine.setFloatingCompact(true) && mounted) {
+                      setState(() => _compact = true);
+                    }
+                  },
+                  icon: const Icon(Icons.remove_rounded, size: 18),
+                  color: BookpaperPalette.textDim,
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 40,
+                    height: 40,
                   ),
                 ),
                 InkWell(
