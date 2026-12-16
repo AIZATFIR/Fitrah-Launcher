@@ -41,6 +41,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
   bool _isScrubbing = false;
   String? _scrubLetter;
   Timer? _clockTicker;
+  Timer? _scrubReleaseTimer;
   int _focusRevision = 0;
 
   static const List<String> _alphabet = [
@@ -139,6 +140,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
   void dispose() {
     _focusRevision++;
     _clockTicker?.cancel();
+    _scrubReleaseTimer?.cancel();
     _searchCtrl.dispose();
     _searchFocusNode.dispose();
     _scrollCtrl.dispose();
@@ -627,6 +629,7 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                       }
                     },
                     onScrubStart: () {
+                      _scrubReleaseTimer?.cancel();
                       _navigationRevision++;
                       setState(() {
                         _isScrubbing = true;
@@ -636,18 +639,28 @@ class _MinimalistAppDrawerState extends ConsumerState<MinimalistAppDrawer> {
                     onScrubEnd: () {
                       final selectedLetter = _scrubLetter;
                       final releaseRevision = ++_navigationRevision;
-                      setState(() {
-                        _isScrubbing = false;
-                        _scrubLetter = null;
-                      });
-                      if (selectedLetter != null) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted &&
-                              releaseRevision == _navigationRevision) {
-                            _scrollToLetter(selectedLetter);
-                          }
-                        });
+                      setState(() => _isScrubbing = false);
+                      if (selectedLetter == null) {
+                        setState(() => _scrubLetter = null);
+                        return;
                       }
+                      _scrubReleaseTimer = Timer(
+                        const Duration(milliseconds: 180),
+                        () {
+                          if (!mounted ||
+                              releaseRevision != _navigationRevision ||
+                              _scrubLetter != selectedLetter) {
+                            return;
+                          }
+                          setState(() => _scrubLetter = null);
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted &&
+                                releaseRevision == _navigationRevision) {
+                              _scrollToLetter(selectedLetter);
+                            }
+                          });
+                        },
+                      );
                     },
                   ),
                 ),
