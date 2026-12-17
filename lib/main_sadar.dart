@@ -13,6 +13,7 @@ import 'data/store/focus_store.dart';
 import 'data/store/store_factory.dart';
 import 'data/storage_unavailable_app.dart';
 import 'features/sadar/sadar_home_screen.dart';
+import 'features/sadar/widgets/web_floating_timer_overlay.dart';
 import 'features/launcher/widgets/goal_sync_lifecycle.dart';
 import 'firebase_options.dart';
 import 'providers/providers.dart';
@@ -108,6 +109,8 @@ class SadarStandaloneApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.light,
       theme: buildBookpaperTheme(),
+      builder: (context, child) =>
+          WebFloatingTimerOverlay(child: child ?? const SizedBox.shrink()),
       home: const SadarHomeScreen(),
     );
   }

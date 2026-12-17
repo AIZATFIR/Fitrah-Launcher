@@ -9,6 +9,7 @@ import '../../../widgets/activity_icon.dart';
 import '../../../models/habit.dart';
 import '../../../providers/sadar_providers.dart';
 import '../../../services/sadar_timer_engine.dart';
+import 'web_floating_timer_overlay.dart';
 import '../../launcher/services/screen_time_service.dart';
 
 class SadarTimerView extends ConsumerStatefulWidget {
@@ -60,6 +61,9 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
       });
     }
     try {
+      if (kIsWeb) {
+        ref.read(webTimerMinimizedProvider.notifier).state = false;
+      }
       final engine = ref.read(timerEngineProvider.notifier);
       final attached = await engine.start(
         widget.habit,
@@ -222,13 +226,17 @@ class _SadarTimerViewState extends ConsumerState<SadarTimerView>
               left: 20,
               child: IconButton(
                 icon: const Icon(
-                  Icons.close_rounded,
+                  kIsWeb ? Icons.remove_rounded : Icons.close_rounded,
                   color: BookpaperPalette.textDim,
                   size: 24,
                 ),
-                tooltip: 'Keluar',
+                tooltip: kIsWeb && timer.isActive ? 'Kecilkan timer' : 'Keluar',
                 onPressed: () {
                   HapticFeedback.selectionClick();
+                  if (kIsWeb && timer.isActive) {
+                    ref.read(webTimerCompactProvider.notifier).state = true;
+                    ref.read(webTimerMinimizedProvider.notifier).state = true;
+                  }
                   widget.onClose();
                 },
               ),

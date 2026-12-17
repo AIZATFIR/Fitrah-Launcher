@@ -11,6 +11,7 @@ import 'data/store/focus_store.dart';
 import 'data/store/store_factory.dart';
 import 'data/storage_unavailable_app.dart';
 import 'features/launcher/fitrah_launcher_shell.dart';
+import 'features/sadar/widgets/web_floating_timer_overlay.dart';
 import 'firebase_options.dart';
 import 'providers/providers.dart';
 import 'services/notification_service.dart';
@@ -79,6 +80,8 @@ class FitrahLauncherApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.light,
       theme: buildBookpaperTheme(),
+      builder: (context, child) =>
+          WebFloatingTimerOverlay(child: child ?? const SizedBox.shrink()),
       home: const FitrahLauncherShell(),
     );
   }

@@ -16,6 +16,7 @@ import 'data/storage_unavailable_app.dart';
 import 'features/focusclock/focus_clock_standalone.dart';
 import 'features/launcher/fitrah_launcher_shell.dart';
 import 'features/launcher/widgets/goal_sync_lifecycle.dart';
+import 'features/sadar/widgets/web_floating_timer_overlay.dart';
 import 'firebase_options.dart';
 import 'providers/providers.dart';
 import 'services/notification_service.dart';
@@ -257,6 +258,8 @@ class _FitrahLauncherAppState extends ConsumerState<FitrahLauncherApp> {
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.light,
       theme: buildBookpaperTheme(),
+      builder: (context, child) =>
+          WebFloatingTimerOverlay(child: child ?? const SizedBox.shrink()),
       scrollBehavior: const MaterialScrollBehavior().copyWith(
         dragDevices: {
           PointerDeviceKind.mouse,
