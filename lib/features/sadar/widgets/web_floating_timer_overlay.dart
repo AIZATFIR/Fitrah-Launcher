@@ -21,6 +21,47 @@ class WebFloatingTimerOverlay extends ConsumerWidget {
     return '${minutes.toString().padLeft(2, '0')}:${remainder.toString().padLeft(2, '0')}';
   }
 
+  int _remainingMinutes(int seconds) => math.max(0, (seconds / 60).ceil());
+
+  Future<void> _toggleTimer(
+    BuildContext context,
+    SadarTimerEngine engine,
+    bool isRunning,
+  ) async {
+    try {
+      if (isRunning) {
+        await engine.pause();
+      } else {
+        await engine.resume();
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Perubahan belum tersimpan. Coba lagi.'),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _finishTimer(
+    BuildContext context,
+    SadarTimerEngine engine,
+  ) async {
+    try {
+      await engine.finishEarly();
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Timer belum selesai tersimpan. Coba lagi.'),
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen<TimerState>(timerEngineProvider, (previous, next) {
@@ -48,11 +89,11 @@ class WebFloatingTimerOverlay extends ConsumerWidget {
             child: compact
                 ? Tooltip(
                     message:
-                        '${timer.habitName}, ${timer.remainingSeconds ~/ 60} menit tersisa',
+                        '${timer.habitName}, ${_remainingMinutes(timer.remainingSeconds)} menit tersisa',
                     child: Semantics(
                       button: true,
                       label:
-                          'Timer ${timer.habitName}, ${timer.remainingSeconds ~/ 60} menit tersisa. Ketuk untuk melihat tujuan dan kontrol.',
+                          'Timer ${timer.habitName}, ${_remainingMinutes(timer.remainingSeconds)} menit tersisa. Ketuk untuk melihat tujuan dan kontrol.',
                       child: InkWell(
                         customBorder: const CircleBorder(),
                         onTap: () =>
@@ -165,11 +206,11 @@ class WebFloatingTimerOverlay extends ConsumerWidget {
                               children: [
                                 TextButton.icon(
                                   onPressed: () async {
-                                    if (timer.isRunning) {
-                                      await engine.pause();
-                                    } else {
-                                      await engine.resume();
-                                    }
+                                    await _toggleTimer(
+                                      context,
+                                      engine,
+                                      timer.isRunning,
+                                    );
                                   },
                                   icon: Icon(
                                     timer.isRunning
@@ -182,7 +223,8 @@ class WebFloatingTimerOverlay extends ConsumerWidget {
                                 ),
                                 const Spacer(),
                                 TextButton(
-                                  onPressed: () => engine.finishEarly(),
+                                  onPressed: () =>
+                                      _finishTimer(context, engine),
                                   child: const Text('Selesai'),
                                 ),
                               ],
