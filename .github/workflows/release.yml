@@ -201,7 +201,7 @@ jobs:
           Install `Fitrah-Launcher-Android-APK.apk`. For upgrades, install over the existing app to retain local data. Set Fitrah Launcher as the phone's Home app in Android settings if desired. The APK uses the owner-preview signing key; it is not Play Store signed.
 
           ## Desktop
-          Extract `Fitrah-Launcher-Windows-x64.zip` and run `focus_clock.exe`. Extract `Fitrah-Launcher-Linux-x64.tar.gz` and run `./focus_clock`.
+          Extract `Fitrah-Launcher-Windows-x64.zip` and run `focus_clock.exe`. Extract `Fitrah-Launcher-Linux-x64.tar.gz` and run `./fitrah_launcher`.
 
           macOS: extract `Fitrah-Launcher-macOS.zip` and open `fitrah_launcher.app`. This preview is ad-hoc signed but not notarized; use Finder's Open command the first time.
 
@@ -209,7 +209,7 @@ jobs:
           Fitrah: https://fitrah-web-three-five.vercel.app/
           Focus Clock: https://focus-clock-web.vercel.app/
           Sadar: https://sadar-web.vercel.app/
-          Android and desktop downloads: Fitrah https://github.com/AIZATFIR/Fitrah-Launcher/releases/latest · Focus Clock https://github.com/AIZATFIR/focus-clock-internal/releases/latest · Sadar https://github.com/AIZATFIR/Sadar/releases/latest
+          Android and desktop downloads: Fitrah https://github.com/AIZATFIR/Fitrah-Launcher/releases/latest · Focus Clock https://github.com/AIZATFIR/focus-clock/releases/latest · Sadar https://github.com/AIZATFIR/Sadar/releases/latest
 
           ## Mulai pakai
           1. Di Fitrah, simpan tujuan di Home bila sudah siap. Boleh dibiarkan kosong.
