@@ -95,15 +95,31 @@ class _DesktopFloatingTimerState extends ConsumerState<DesktopFloatingTimer> {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    timer.habitName,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: BookpaperPalette.text,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        timer.habitName,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: BookpaperPalette.text,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (timer.goalTitleSnapshot?.trim().isNotEmpty == true)
+                        Text(
+                          timer.goalTitleSnapshot!,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: BookpaperPalette.textDim,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
                   ),
                 ),
                 IconButton(
