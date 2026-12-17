@@ -65,12 +65,12 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyB7F4Hjqs9K3R2qu1AJ8eobgdW_eXHTlDw',
-    appId: '1:607666586504:ios:0141bd10c4ca3fde58303d',
+    apiKey: 'AIzaSyAmCyzZ8kzda7iSAASFPL-SR5lVRSpLNlQ',
+    appId: '1:607666586504:ios:c7464ec3e4687baf58303d',
     messagingSenderId: '607666586504',
     projectId: 'rync432',
     storageBucket: 'rync432.firebasestorage.app',
-    iosBundleId: 'com.aizatfir.focusClock',
+    iosBundleId: 'com.aizatfir.fitrah.launcher',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(

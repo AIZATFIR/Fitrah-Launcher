@@ -7,9 +7,17 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      build_target:
+        description: Build every platform or validate macOS only
+        type: choice
+        options: [all, macos]
+        default: all
+        required: true
 
 jobs:
   build-android:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_target != 'macos' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -74,6 +82,7 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
 
   build-linux:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_target != 'macos' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -97,6 +106,7 @@ jobs:
           path: Fitrah-Launcher-Linux-x64.tar.gz
 
   build-windows:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_target != 'macos' }}
     runs-on: windows-latest
     env:
       CMAKE_POLICY_VERSION_MINIMUM: "3.5"
@@ -122,6 +132,7 @@ jobs:
           path: Fitrah-Launcher-Windows-x64.zip
 
   build-web:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_target != 'macos' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -138,9 +149,27 @@ jobs:
         with:
           name: Fitrah-Launcher-Web-Fitrah
           path: Fitrah-Launcher-Web-Fitrah.zip
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+          channel: 'stable'
+      - run: flutter pub get
+      - name: Build macOS app
+        run: flutter build macos --release
+      - name: Package macOS app
+        run: ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Release/fitrah_launcher.app Fitrah-Launcher-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fitrah-Launcher-macOS
+          path: Fitrah-Launcher-macOS.zip
+
   publish-release:
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [build-android, build-linux, build-windows, build-web]
+    needs: [build-android, build-linux, build-windows, build-web, build-macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -158,8 +187,9 @@ jobs:
           mv release-assets/Fitrah-Launcher-Linux-x64/Fitrah-Launcher-Linux-x64.tar.gz release-assets/Fitrah-Launcher-Linux-x64.tar.gz
           mv release-assets/Fitrah-Launcher-Windows-x64/Fitrah-Launcher-Windows-x64.zip release-assets/Fitrah-Launcher-Windows-x64.zip
           mv release-assets/Fitrah-Launcher-Web-Fitrah/Fitrah-Launcher-Web-Fitrah.zip release-assets/Fitrah-Launcher-Web-Fitrah.zip
+          mv release-assets/Fitrah-Launcher-macOS/Fitrah-Launcher-macOS.zip release-assets/Fitrah-Launcher-macOS.zip
           cd release-assets
-          sha256sum Fitrah-Launcher-Android-APK.apk Fitrah-Launcher-Linux-x64.tar.gz Fitrah-Launcher-Windows-x64.zip Fitrah-Launcher-Web-Fitrah.zip > SHA256SUMS.txt
+          sha256sum Fitrah-Launcher-Android-APK.apk Fitrah-Launcher-Linux-x64.tar.gz Fitrah-Launcher-Windows-x64.zip Fitrah-Launcher-macOS.zip Fitrah-Launcher-Web-Fitrah.zip > SHA256SUMS.txt
           version="${TAG_NAME#v}"
           bundle_name="Focus_Clock_Ecosystem_${version/-/_}.zip"
           cat > INSTALL.md <<'INSTALL_EOF'
@@ -172,6 +202,8 @@ jobs:
 
           ## Desktop
           Extract `Fitrah-Launcher-Windows-x64.zip` and run `focus_clock.exe`. Extract `Fitrah-Launcher-Linux-x64.tar.gz` and run `./focus_clock`.
+
+          macOS: extract `Fitrah-Launcher-macOS.zip` and open `fitrah_launcher.app`. This preview is ad-hoc signed but not notarized; use Finder's Open command the first time.
 
           ## Web
           Fitrah: https://fitrah-web-three-five.vercel.app/
@@ -186,7 +218,7 @@ jobs:
 
           Fitrah menjaga tujuan tetap terlihat, Focus Clock membantu menyusun waktu dan memulai kegiatan, lalu Sadar membantu melihat kebiasaan dan refleksi. Rentang waktu kosong tetap belum dijadwalkan. Periksa status di Akun & Sinkronisasi sebelum mengandalkan data di perangkat lain.
 
-          Verify the four Fitrah files with `sha256sum --check SHA256SUMS.txt`.
+          Verify the five Fitrah files with `sha256sum --check SHA256SUMS.txt`.
           INSTALL_EOF
           cat > BUILD-MANIFEST.json <<MANIFEST_EOF
           {
@@ -197,6 +229,7 @@ jobs:
               "Fitrah-Launcher-Android-APK.apk",
               "Fitrah-Launcher-Linux-x64.tar.gz",
               "Fitrah-Launcher-Windows-x64.zip",
+              "Fitrah-Launcher-macOS.zip",
               "Fitrah-Launcher-Web-Fitrah.zip"
             ]
           }
@@ -205,6 +238,7 @@ jobs:
             Fitrah-Launcher-Android-APK.apk \
             Fitrah-Launcher-Linux-x64.tar.gz \
             Fitrah-Launcher-Windows-x64.zip \
+            Fitrah-Launcher-macOS.zip \
             Fitrah-Launcher-Web-Fitrah.zip \
             INSTALL.md BUILD-MANIFEST.json SHA256SUMS.txt
           sha256sum "$bundle_name" >> SHA256SUMS.txt
