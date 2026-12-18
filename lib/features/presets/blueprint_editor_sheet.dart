@@ -65,51 +65,14 @@ class _BlueprintEditorSheetState extends ConsumerState<BlueprintEditorSheet> {
     _nameController = TextEditingController(
       text: b != null
           ? (b.author == 'Official Dev' ? '${b.name} (Custom)' : b.name)
-          : 'Rutinitas Harian Saya',
+          : '',
     );
-    _taglineController = TextEditingController(
-      text: b?.tagline ?? 'Pola waktu harian yang sadar dan produktif.',
-    );
-    _descController = TextEditingController(
-      text: b?.description ?? 'Alasan dan filosofi di balik rutinitas ini.',
-    );
+    _taglineController = TextEditingController(text: b?.tagline ?? '');
+    _descController = TextEditingController(text: b?.description ?? '');
     _category = b?.category ?? 'Balance & Wellness';
     _iconKey = b?.iconKey ?? 'bolt';
-    _blocks = b != null ? List.from(b.blocks) : _defaultSeedBlocks();
+    _blocks = b != null ? List.from(b.blocks) : <BlueprintBlock>[];
   }
-
-  List<BlueprintBlock> _defaultSeedBlocks() => [
-    const BlueprintBlock(
-      title: 'Deep Work Session',
-      startMinute: 360, // 06:00 AM
-      endMinute: 540, // 09:00 AM
-      ampmHalf: AmPmHalf.am,
-      iconKey: 'computer',
-      colorValue: 0xFF3B82F6,
-      philosophy: 'Fokus mendalam tanpa gangguan.',
-      category: 'Deepwork',
-    ),
-    const BlueprintBlock(
-      title: 'Midday Reset & Lunch',
-      startMinute: 0, // 12:00 PM
-      endMinute: 90, // 01:30 PM
-      ampmHalf: AmPmHalf.pm,
-      iconKey: 'nutrition',
-      colorValue: 0xFFEAB308,
-      philosophy: 'Makan bergizi dan istirahat sejenak.',
-      category: 'Rest',
-    ),
-    const BlueprintBlock(
-      title: 'Exercise & Health',
-      startMinute: 300, // 05:00 PM
-      endMinute: 420, // 07:00 PM
-      ampmHalf: AmPmHalf.pm,
-      iconKey: 'running',
-      colorValue: 0xFF10B981,
-      philosophy: 'Aktivitas fisik menjaga kebugaran.',
-      category: 'Exercise',
-    ),
-  ];
 
   @override
   void dispose() {
@@ -123,13 +86,13 @@ class _BlueprintEditorSheetState extends ConsumerState<BlueprintEditorSheet> {
     setState(() {
       _blocks.add(
         const BlueprintBlock(
-          title: 'Aktivitas Baru',
+          title: '',
           startMinute: 480, // 08:00 AM
           endMinute: 600, // 10:00 AM
           ampmHalf: AmPmHalf.am,
-          iconKey: 'bolt',
-          colorValue: 0xFF8B5CF6,
-          philosophy: 'Tujuan blok ini.',
+          iconKey: '',
+          colorValue: 0xFFF0C987,
+          philosophy: '',
           category: 'General',
         ),
       );
@@ -273,8 +236,7 @@ class _BlueprintEditorSheetState extends ConsumerState<BlueprintEditorSheet> {
                               fontSize: 13,
                             ),
                             decoration: InputDecoration(
-                              labelText:
-                                  'Filosofi & Tujuan Rutinitas (Recipe to a Good Life)',
+                              labelText: 'Tujuan',
                               labelStyle: const TextStyle(
                                 color: AppPalette.textDim,
                               ),
@@ -319,8 +281,9 @@ class _BlueprintEditorSheetState extends ConsumerState<BlueprintEditorSheet> {
                                       )
                                       .toList(),
                                   onChanged: (v) {
-                                    if (v != null)
+                                    if (v != null) {
                                       setState(() => _category = v);
+                                    }
                                   },
                                 ),
                               ),

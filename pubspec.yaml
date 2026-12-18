@@ -1,7 +1,7 @@
 name: fitrah_launcher
 description: "Fitrah Launcher - Minimalist Niagara-style launcher with Focus Clock integration."
 publish_to: 'none'
-version: 0.6.24+8223
+version: 0.6.25+8224
 
 environment:
   sdk: ^3.11.4

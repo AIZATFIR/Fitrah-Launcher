@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       build_target:
-        description: Build every platform or validate macOS only
+        description: Build Android, Linux, Windows, and Web
         type: choice
-        options: [all, macos]
+        options: [all]
         default: all
         required: true
 
@@ -150,6 +150,7 @@ jobs:
           name: Fitrah-Launcher-Web-Fitrah
           path: Fitrah-Launcher-Web-Fitrah.zip
   build-macos:
+    if: ${{ false }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -169,7 +170,7 @@ jobs:
 
   publish-release:
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [build-android, build-linux, build-windows, build-web, build-macos]
+    needs: [build-android, build-linux, build-windows, build-web]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -187,9 +188,8 @@ jobs:
           mv release-assets/Fitrah-Launcher-Linux-x64/Fitrah-Launcher-Linux-x64.tar.gz release-assets/Fitrah-Launcher-Linux-x64.tar.gz
           mv release-assets/Fitrah-Launcher-Windows-x64/Fitrah-Launcher-Windows-x64.zip release-assets/Fitrah-Launcher-Windows-x64.zip
           mv release-assets/Fitrah-Launcher-Web-Fitrah/Fitrah-Launcher-Web-Fitrah.zip release-assets/Fitrah-Launcher-Web-Fitrah.zip
-          mv release-assets/Fitrah-Launcher-macOS/Fitrah-Launcher-macOS.zip release-assets/Fitrah-Launcher-macOS.zip
           cd release-assets
-          sha256sum Fitrah-Launcher-Android-APK.apk Fitrah-Launcher-Linux-x64.tar.gz Fitrah-Launcher-Windows-x64.zip Fitrah-Launcher-macOS.zip Fitrah-Launcher-Web-Fitrah.zip > SHA256SUMS.txt
+          sha256sum Fitrah-Launcher-Android-APK.apk Fitrah-Launcher-Linux-x64.tar.gz Fitrah-Launcher-Windows-x64.zip Fitrah-Launcher-Web-Fitrah.zip > SHA256SUMS.txt
           version="${TAG_NAME#v}"
           bundle_name="Focus_Clock_Ecosystem_${version/-/_}.zip"
           cat > INSTALL.md <<'INSTALL_EOF'
@@ -203,7 +203,7 @@ jobs:
           ## Desktop
           Extract `Fitrah-Launcher-Windows-x64.zip` and run `focus_clock.exe`. Extract `Fitrah-Launcher-Linux-x64.tar.gz` and run `./fitrah_launcher`.
 
-          macOS: extract `Fitrah-Launcher-macOS.zip` and open `fitrah_launcher.app`. This preview is ad-hoc signed but not notarized; use Finder's Open command the first time.
+          macOS is not included in this release.
 
           ## Web
           Fitrah: https://fitrah-web-three-five.vercel.app/
@@ -218,7 +218,7 @@ jobs:
 
           Fitrah menjaga tujuan tetap terlihat, Focus Clock membantu menyusun waktu dan memulai kegiatan, lalu Sadar membantu melihat kebiasaan dan refleksi. Rentang waktu kosong tetap belum dijadwalkan. Periksa status di Akun & Sinkronisasi sebelum mengandalkan data di perangkat lain.
 
-          Verify the five Fitrah files with `sha256sum --check SHA256SUMS.txt`.
+          Verify the four Fitrah files with `sha256sum --check SHA256SUMS.txt`.
           INSTALL_EOF
           cat > BUILD-MANIFEST.json <<MANIFEST_EOF
           {
@@ -229,7 +229,6 @@ jobs:
               "Fitrah-Launcher-Android-APK.apk",
               "Fitrah-Launcher-Linux-x64.tar.gz",
               "Fitrah-Launcher-Windows-x64.zip",
-              "Fitrah-Launcher-macOS.zip",
               "Fitrah-Launcher-Web-Fitrah.zip"
             ]
           }
@@ -238,7 +237,6 @@ jobs:
             Fitrah-Launcher-Android-APK.apk \
             Fitrah-Launcher-Linux-x64.tar.gz \
             Fitrah-Launcher-Windows-x64.zip \
-            Fitrah-Launcher-macOS.zip \
             Fitrah-Launcher-Web-Fitrah.zip \
             INSTALL.md BUILD-MANIFEST.json SHA256SUMS.txt
           sha256sum "$bundle_name" >> SHA256SUMS.txt
