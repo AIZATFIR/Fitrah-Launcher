@@ -457,6 +457,7 @@ class SyncOperation {
       'location',
       'category',
       'colorValue',
+      'symbolKey',
       'activitySyncId',
       'startMinute',
       'endMinute',
@@ -481,6 +482,7 @@ class SyncOperation {
     final location = payload['location'];
     final category = payload['category'];
     final colorValue = payload['colorValue'];
+    final symbolKey = payload['symbolKey'];
     final date = payload['date'];
     if (payload.keys.toSet().difference({
           ...fields,
@@ -500,6 +502,8 @@ class SyncOperation {
         (location != null && (location is! String || location.length > 300)) ||
         (category != null && (category is! String || category.length > 120)) ||
         (colorValue != null && !_boundedInt(colorValue, 0, 0xFFFFFFFF)) ||
+        (symbolKey != null &&
+            (symbolKey is! String || symbolKey.length > 40)) ||
         (activitySyncId != null &&
             (activitySyncId is! String || !_isUuid(activitySyncId))) ||
         ((startMinute == null) != (endMinute == null)) ||

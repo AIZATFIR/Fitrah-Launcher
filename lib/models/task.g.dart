@@ -15,7 +15,7 @@ extension GetTaskCollection on Isar {
 
 const TaskSchema = CollectionSchema(
   name: r'Task62620',
-  id: 154609635669561 * 10000 + 8699,
+  id: 1546096356695618699,
   properties: {
     r'activityId': PropertySchema(
       id: 0,
@@ -89,15 +89,20 @@ const TaskSchema = CollectionSchema(
       name: r'subtasks',
       type: IsarType.stringList,
     ),
-    r'syncId': PropertySchema(id: 15, name: r'syncId', type: IsarType.string),
+    r'symbolKey': PropertySchema(
+      id: 15,
+      name: r'symbolKey',
+      type: IsarType.string,
+    ),
+    r'syncId': PropertySchema(id: 16, name: r'syncId', type: IsarType.string),
     r'syncRevision': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'syncRevision',
       type: IsarType.long,
     ),
-    r'title': PropertySchema(id: 17, name: r'title', type: IsarType.string),
+    r'title': PropertySchema(id: 18, name: r'title', type: IsarType.string),
     r'updatedAt': PropertySchema(
-      id: 18,
+      id: 19,
       name: r'updatedAt',
       type: IsarType.dateTime,
     ),
@@ -110,7 +115,7 @@ const TaskSchema = CollectionSchema(
   idName: r'id',
   indexes: {
     r'syncId': IndexSchema(
-      id: 753859347980182 * 10000 + 7566,
+      id: 7538593479801827566,
       name: r'syncId',
       unique: false,
       replace: false,
@@ -169,6 +174,12 @@ int _taskEstimateSize(
       bytesCount += value.length * 3;
     }
   }
+  {
+    final value = object.symbolKey;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.syncId.length * 3;
   bytesCount += 3 + object.title.length * 3;
   return bytesCount;
@@ -195,10 +206,11 @@ void _taskSerialize(
   writer.writeString(offsets[12], object.location);
   writer.writeLong(offsets[13], object.startMinute);
   writer.writeStringList(offsets[14], object.subtasks);
-  writer.writeString(offsets[15], object.syncId);
-  writer.writeLong(offsets[16], object.syncRevision);
-  writer.writeString(offsets[17], object.title);
-  writer.writeDateTime(offsets[18], object.updatedAt);
+  writer.writeString(offsets[15], object.symbolKey);
+  writer.writeString(offsets[16], object.syncId);
+  writer.writeLong(offsets[17], object.syncRevision);
+  writer.writeString(offsets[18], object.title);
+  writer.writeDateTime(offsets[19], object.updatedAt);
 }
 
 Task _taskDeserialize(
@@ -226,10 +238,11 @@ Task _taskDeserialize(
   object.location = reader.readStringOrNull(offsets[12]);
   object.startMinute = reader.readLongOrNull(offsets[13]);
   object.subtasks = reader.readStringList(offsets[14]) ?? [];
-  object.syncId = reader.readString(offsets[15]);
-  object.syncRevision = reader.readLong(offsets[16]);
-  object.title = reader.readString(offsets[17]);
-  object.updatedAt = reader.readDateTimeOrNull(offsets[18]);
+  object.symbolKey = reader.readStringOrNull(offsets[15]);
+  object.syncId = reader.readString(offsets[16]);
+  object.syncRevision = reader.readLong(offsets[17]);
+  object.title = reader.readString(offsets[18]);
+  object.updatedAt = reader.readDateTimeOrNull(offsets[19]);
   return object;
 }
 
@@ -273,12 +286,14 @@ P _taskDeserializeProp<P>(
     case 14:
       return (reader.readStringList(offset) ?? []) as P;
     case 15:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 16:
-      return (reader.readLong(offset)) as P;
-    case 17:
       return (reader.readString(offset)) as P;
+    case 17:
+      return (reader.readLong(offset)) as P;
     case 18:
+      return (reader.readString(offset)) as P;
+    case 19:
       return (reader.readDateTimeOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1966,6 +1981,168 @@ extension TaskQueryFilter on QueryBuilder<Task, Task, QFilterCondition> {
     });
   }
 
+  QueryBuilder<Task, Task, QAfterFilterCondition> symbolKeyIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'symbolKey'),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> symbolKeyIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'symbolKey'),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> symbolKeyEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'symbolKey',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> symbolKeyGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'symbolKey',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> symbolKeyLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'symbolKey',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> symbolKeyBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'symbolKey',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> symbolKeyStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'symbolKey',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> symbolKeyEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'symbolKey',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> symbolKeyContains(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'symbolKey',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> symbolKeyMatches(
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'symbolKey',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> symbolKeyIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'symbolKey', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterFilterCondition> symbolKeyIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'symbolKey', value: ''),
+      );
+    });
+  }
+
   QueryBuilder<Task, Task, QAfterFilterCondition> syncIdEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -2566,6 +2743,18 @@ extension TaskQuerySortBy on QueryBuilder<Task, Task, QSortBy> {
     });
   }
 
+  QueryBuilder<Task, Task, QAfterSortBy> sortBySymbolKey() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'symbolKey', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterSortBy> sortBySymbolKeyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'symbolKey', Sort.desc);
+    });
+  }
+
   QueryBuilder<Task, Task, QAfterSortBy> sortBySyncId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'syncId', Sort.asc);
@@ -2796,6 +2985,18 @@ extension TaskQuerySortThenBy on QueryBuilder<Task, Task, QSortThenBy> {
     });
   }
 
+  QueryBuilder<Task, Task, QAfterSortBy> thenBySymbolKey() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'symbolKey', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterSortBy> thenBySymbolKeyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'symbolKey', Sort.desc);
+    });
+  }
+
   QueryBuilder<Task, Task, QAfterSortBy> thenBySyncId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'syncId', Sort.asc);
@@ -2947,6 +3148,14 @@ extension TaskQueryWhereDistinct on QueryBuilder<Task, Task, QDistinct> {
     });
   }
 
+  QueryBuilder<Task, Task, QDistinct> distinctBySymbolKey({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'symbolKey', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<Task, Task, QDistinct> distinctBySyncId({
     bool caseSensitive = true,
   }) {
@@ -3070,6 +3279,12 @@ extension TaskQueryProperty on QueryBuilder<Task, Task, QQueryProperty> {
   QueryBuilder<Task, List<String>, QQueryOperations> subtasksProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'subtasks');
+    });
+  }
+
+  QueryBuilder<Task, String?, QQueryOperations> symbolKeyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'symbolKey');
     });
   }
 

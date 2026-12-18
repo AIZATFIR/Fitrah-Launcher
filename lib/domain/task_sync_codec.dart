@@ -13,6 +13,7 @@ Map<String, Object?> encodeTaskSyncPayload(
   'location': task.location,
   'category': task.category,
   'colorValue': task.colorValue,
+  'symbolKey': task.symbolKey,
   'importance': task.importance,
   'deadline': task.deadline == null
       ? null
@@ -47,6 +48,7 @@ Task decodeTaskSyncPayload(Map<String, dynamic> payload, {Task? existing}) =>
       ..location = payload['location'] as String?
       ..category = payload['category'] as String?
       ..colorValue = (payload['colorValue'] as num?)?.toInt()
+      ..symbolKey = payload['symbolKey'] as String?
       ..importance = (payload['importance'] as num).toInt()
       ..deadline = payload['deadline'] == null
           ? null

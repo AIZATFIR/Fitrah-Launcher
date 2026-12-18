@@ -24,6 +24,7 @@ class Task {
   /// Focus Clock audit grouping and color, preserved across sync.
   String? category;
   int? colorValue;
+  String? symbolKey;
 
   /// 0 = low, 1 = high
   short importance = 0;

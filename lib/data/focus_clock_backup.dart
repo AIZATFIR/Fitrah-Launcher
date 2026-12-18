@@ -240,6 +240,9 @@ class FocusClockBackupCodec {
             'title': x.title,
             'description': x.description,
             'location': x.location,
+            'category': x.category,
+            'colorValue': x.colorValue,
+            'symbolKey': x.symbolKey,
             'importance': x.importance,
             'deadline': _dateString(x.deadline),
             'isCompleted': x.isCompleted,
@@ -639,6 +642,11 @@ class FocusClockBackupCodec {
     ..title = _string(m['title'], 'tasks.title')
     ..description = _nullableString(m['description'], 'tasks.description')
     ..location = _nullableString(m['location'], 'tasks.location')
+    ..category = _nullableString(m['category'], 'tasks.category')
+    ..colorValue = m['colorValue'] == null
+        ? null
+        : _int(m['colorValue'], 'tasks.colorValue')
+    ..symbolKey = _nullableString(m['symbolKey'], 'tasks.symbolKey')
     ..importance = _int(m['importance'], 'tasks.importance')
     ..deadline = _nullableDate(m['deadline'], 'tasks.deadline')
     ..isCompleted = _bool(m['isCompleted'], 'tasks.isCompleted')
