@@ -487,7 +487,7 @@ class _DetailSheetState extends ConsumerState<_DetailSheet> {
                   });
                 },
                 decoration: InputDecoration(
-                  hintText: 'Ketik atau tempel simbol apa saja',
+                  hintText: 'Simbol',
                   prefixIcon: Padding(
                     padding: const EdgeInsets.all(12),
                     child: ActivityIcon(

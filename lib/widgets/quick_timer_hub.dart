@@ -575,7 +575,7 @@ class _QuickTimerHubState extends ConsumerState<QuickTimerHub> {
                       _startTimer(_selectedDuration, customTitle: val),
                   style: const TextStyle(fontSize: 13),
                   decoration: InputDecoration(
-                    hintText: 'Yang ingin dikerjakan',
+                    hintText: '',
                     filled: true,
                     fillColor: AppPalette.bg,
                     isDense: true,
