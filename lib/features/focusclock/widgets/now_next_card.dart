@@ -151,7 +151,7 @@ class NowNextCard extends ConsumerWidget {
                   ),
                   onPressed: () {
                     HapticFeedback.selectionClick();
-                    ref.read(dayPlannerOpenProvider.notifier).state = true;
+                    ref.read(tabIndexProvider.notifier).state = 2;
                   },
                 ),
             ],

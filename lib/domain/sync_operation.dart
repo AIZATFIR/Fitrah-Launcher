@@ -164,6 +164,30 @@ class SyncOperation {
       'endMinute',
       'ampmHalf',
       'description',
+      'focusGoalLink',
+      'iconKey',
+      'colorValue',
+      'recurrence',
+      'recurrenceEndDate',
+      'groupId',
+      'importance',
+      'deadline',
+      'isCompleted',
+      'actualDurationSeconds',
+      'isLocked',
+      'excludedDates',
+      'createdAtUtc',
+      'updatedAtUtc',
+      'revision',
+    };
+    const requiredFields = {
+      'id',
+      'title',
+      'date',
+      'startMinute',
+      'endMinute',
+      'ampmHalf',
+      'description',
       'iconKey',
       'colorValue',
       'recurrence',
@@ -198,7 +222,7 @@ class SyncOperation {
         ? DateTime.tryParse(updatedText)
         : null;
     if (payload.keys.toSet().difference(fields).isNotEmpty ||
-        fields.difference(payload.keys.toSet()).isNotEmpty ||
+        requiredFields.difference(payload.keys.toSet()).isNotEmpty ||
         payload['id'] != entityKey ||
         !_isUuid(entityKey) ||
         payload['revision'] != baseRevision + 1 ||
@@ -216,6 +240,9 @@ class SyncOperation {
         !{'am', 'pm'}.contains(payload['ampmHalf']) ||
         payload['description'] is! String ||
         (payload['description'] as String).length > 5000 ||
+        (payload['focusGoalLink'] != null &&
+            (payload['focusGoalLink'] is! String ||
+                (payload['focusGoalLink'] as String).length > 500)) ||
         (payload['iconKey'] != null &&
             (payload['iconKey'] is! String ||
                 (payload['iconKey'] as String).length > 120)) ||
@@ -227,6 +254,8 @@ class SyncOperation {
           'weekday',
           'custom',
         }.contains(payload['recurrence']) ||
+        (payload['recurrenceEndDate'] != null &&
+            !_validDateValue(payload['recurrenceEndDate'])) ||
         (payload['groupId'] != null &&
             (payload['groupId'] is! String ||
                 (payload['groupId'] as String).isEmpty ||
@@ -426,6 +455,8 @@ class SyncOperation {
     };
     const optionalFields = {
       'location',
+      'category',
+      'colorValue',
       'activitySyncId',
       'startMinute',
       'endMinute',
@@ -448,6 +479,8 @@ class SyncOperation {
     final endMinute = payload['endMinute'];
     final activitySyncId = payload['activitySyncId'];
     final location = payload['location'];
+    final category = payload['category'];
+    final colorValue = payload['colorValue'];
     final date = payload['date'];
     if (payload.keys.toSet().difference({
           ...fields,
@@ -465,6 +498,8 @@ class SyncOperation {
         !_boundedInt(payload['importance'], 0, 1) ||
         (deadline != null && !_validDateValue(deadline)) ||
         (location != null && (location is! String || location.length > 300)) ||
+        (category != null && (category is! String || category.length > 120)) ||
+        (colorValue != null && !_boundedInt(colorValue, 0, 0xFFFFFFFF)) ||
         (activitySyncId != null &&
             (activitySyncId is! String || !_isUuid(activitySyncId))) ||
         ((startMinute == null) != (endMinute == null)) ||

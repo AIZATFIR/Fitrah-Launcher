@@ -21,6 +21,10 @@ class Task {
   /// Optional place, shared with Focus Clock planned tasks.
   String? location;
 
+  /// Focus Clock audit grouping and color, preserved across sync.
+  String? category;
+  int? colorValue;
+
   /// 0 = low, 1 = high
   short importance = 0;
 

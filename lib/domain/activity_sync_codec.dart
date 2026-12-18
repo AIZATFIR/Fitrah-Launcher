@@ -14,9 +14,13 @@ Map<String, Object?> encodeActivitySyncPayload(
   'endMinute': activity.endMinute,
   'ampmHalf': activity.ampmHalf == AmPmHalf.am ? 'am' : 'pm',
   'description': activity.description,
+  'focusGoalLink': activity.focusGoalLink,
   'iconKey': activity.iconKey,
   'colorValue': activity.colorValue,
   'recurrence': activity.recurrence,
+  'recurrenceEndDate': activity.recurrenceEndDate == null
+      ? null
+      : _date(activity.recurrenceEndDate!),
   'groupId': activity.groupId,
   'importance': activity.importance,
   'deadline': activity.deadline == null ? null : _date(activity.deadline!),

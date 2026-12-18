@@ -216,8 +216,10 @@ class FocusClockBackupCodec {
             'ampmHalf': x.ampmHalf.name,
             'date': _dateString(x.date),
             'description': x.description,
+            'focusGoalLink': x.focusGoalLink,
             'colorValue': x.colorValue,
             'recurrence': x.recurrence,
+            'recurrenceEndDate': _dateString(x.recurrenceEndDate),
             'groupId': x.groupId,
             'importance': x.importance,
             'deadline': _dateString(x.deadline),
@@ -550,8 +552,15 @@ class FocusClockBackupCodec {
     )
     ..date = _date(m['date'], 'activities.date')
     ..description = _string(m['description'], 'activities.description')
+    ..focusGoalLink = m['focusGoalLink'] == null
+        ? ''
+        : _string(m['focusGoalLink'], 'activities.focusGoalLink')
     ..colorValue = _int(m['colorValue'], 'activities.colorValue')
     ..recurrence = _string(m['recurrence'], 'activities.recurrence')
+    ..recurrenceEndDate = _nullableDate(
+      m['recurrenceEndDate'],
+      'activities.recurrenceEndDate',
+    )
     ..groupId = _nullableString(m['groupId'], 'activities.groupId')
     ..importance = _int(m['importance'], 'activities.importance')
     ..deadline = _nullableDate(m['deadline'], 'activities.deadline')

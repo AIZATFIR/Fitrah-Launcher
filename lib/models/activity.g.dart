@@ -15,7 +15,7 @@ extension GetActivityCollection on Isar {
 
 const ActivitySchema = CollectionSchema(
   name: r'Activity81850',
-  id: 543891907935250 * 10000 + 2174,
+  id: 5438919079352502174,
   properties: {
     r'actualDurationSeconds': PropertySchema(
       id: 0,
@@ -64,41 +64,51 @@ const ActivitySchema = CollectionSchema(
       name: r'excludedDates',
       type: IsarType.dateTimeList,
     ),
-    r'groupId': PropertySchema(id: 10, name: r'groupId', type: IsarType.string),
-    r'habitId': PropertySchema(id: 11, name: r'habitId', type: IsarType.long),
-    r'iconKey': PropertySchema(id: 12, name: r'iconKey', type: IsarType.string),
+    r'focusGoalLink': PropertySchema(
+      id: 10,
+      name: r'focusGoalLink',
+      type: IsarType.string,
+    ),
+    r'groupId': PropertySchema(id: 11, name: r'groupId', type: IsarType.string),
+    r'habitId': PropertySchema(id: 12, name: r'habitId', type: IsarType.long),
+    r'iconKey': PropertySchema(id: 13, name: r'iconKey', type: IsarType.string),
     r'importance': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'importance',
       type: IsarType.long,
     ),
     r'isCompleted': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'isCompleted',
       type: IsarType.bool,
     ),
-    r'isLocked': PropertySchema(id: 15, name: r'isLocked', type: IsarType.bool),
-    r'isUrgent': PropertySchema(id: 16, name: r'isUrgent', type: IsarType.bool),
-    r'presetId': PropertySchema(id: 17, name: r'presetId', type: IsarType.long),
+    r'isLocked': PropertySchema(id: 16, name: r'isLocked', type: IsarType.bool),
+    r'isUrgent': PropertySchema(id: 17, name: r'isUrgent', type: IsarType.bool),
+    r'presetId': PropertySchema(id: 18, name: r'presetId', type: IsarType.long),
     r'recurrence': PropertySchema(
-      id: 18,
+      id: 19,
       name: r'recurrence',
       type: IsarType.string,
     ),
+    r'recurrenceEndDate': PropertySchema(
+      id: 20,
+      name: r'recurrenceEndDate',
+      type: IsarType.dateTime,
+    ),
     r'startMinute': PropertySchema(
-      id: 19,
+      id: 21,
       name: r'startMinute',
       type: IsarType.long,
     ),
-    r'syncId': PropertySchema(id: 20, name: r'syncId', type: IsarType.string),
+    r'syncId': PropertySchema(id: 22, name: r'syncId', type: IsarType.string),
     r'syncRevision': PropertySchema(
-      id: 21,
+      id: 23,
       name: r'syncRevision',
       type: IsarType.long,
     ),
-    r'title': PropertySchema(id: 22, name: r'title', type: IsarType.string),
+    r'title': PropertySchema(id: 24, name: r'title', type: IsarType.string),
     r'updatedAt': PropertySchema(
-      id: 23,
+      id: 25,
       name: r'updatedAt',
       type: IsarType.dateTime,
     ),
@@ -111,7 +121,7 @@ const ActivitySchema = CollectionSchema(
   idName: r'id',
   indexes: {
     r'syncId': IndexSchema(
-      id: 753859347980182 * 10000 + 7566,
+      id: 7538593479801827566,
       name: r'syncId',
       unique: false,
       replace: false,
@@ -124,7 +134,7 @@ const ActivitySchema = CollectionSchema(
       ],
     ),
     r'date15200': IndexSchema(
-      id: -(142829812289302 * 10000 + 1244),
+      id: -1428298122893021244,
       name: r'date15200',
       unique: false,
       replace: false,
@@ -137,7 +147,7 @@ const ActivitySchema = CollectionSchema(
       ],
     ),
     r'groupId210300': IndexSchema(
-      id: -(590338649518887 * 10000 + 1263),
+      id: -5903386495188871263,
       name: r'groupId210300',
       unique: false,
       replace: false,
@@ -167,6 +177,7 @@ int _activityEstimateSize(
   var bytesCount = offsets.last;
   bytesCount += 3 + object.description.length * 3;
   bytesCount += 3 + object.excludedDates.length * 8;
+  bytesCount += 3 + object.focusGoalLink.length * 3;
   {
     final value = object.groupId;
     if (value != null) {
@@ -201,20 +212,22 @@ void _activitySerialize(
   writer.writeLong(offsets[7], object.eisenhowerQuadrant);
   writer.writeLong(offsets[8], object.endMinute);
   writer.writeDateTimeList(offsets[9], object.excludedDates);
-  writer.writeString(offsets[10], object.groupId);
-  writer.writeLong(offsets[11], object.habitId);
-  writer.writeString(offsets[12], object.iconKey);
-  writer.writeLong(offsets[13], object.importance);
-  writer.writeBool(offsets[14], object.isCompleted);
-  writer.writeBool(offsets[15], object.isLocked);
-  writer.writeBool(offsets[16], object.isUrgent);
-  writer.writeLong(offsets[17], object.presetId);
-  writer.writeString(offsets[18], object.recurrence);
-  writer.writeLong(offsets[19], object.startMinute);
-  writer.writeString(offsets[20], object.syncId);
-  writer.writeLong(offsets[21], object.syncRevision);
-  writer.writeString(offsets[22], object.title);
-  writer.writeDateTime(offsets[23], object.updatedAt);
+  writer.writeString(offsets[10], object.focusGoalLink);
+  writer.writeString(offsets[11], object.groupId);
+  writer.writeLong(offsets[12], object.habitId);
+  writer.writeString(offsets[13], object.iconKey);
+  writer.writeLong(offsets[14], object.importance);
+  writer.writeBool(offsets[15], object.isCompleted);
+  writer.writeBool(offsets[16], object.isLocked);
+  writer.writeBool(offsets[17], object.isUrgent);
+  writer.writeLong(offsets[18], object.presetId);
+  writer.writeString(offsets[19], object.recurrence);
+  writer.writeDateTime(offsets[20], object.recurrenceEndDate);
+  writer.writeLong(offsets[21], object.startMinute);
+  writer.writeString(offsets[22], object.syncId);
+  writer.writeLong(offsets[23], object.syncRevision);
+  writer.writeString(offsets[24], object.title);
+  writer.writeDateTime(offsets[25], object.updatedAt);
 }
 
 Activity _activityDeserialize(
@@ -235,20 +248,22 @@ Activity _activityDeserialize(
   object.description = reader.readString(offsets[6]);
   object.endMinute = reader.readLong(offsets[8]);
   object.excludedDates = reader.readDateTimeList(offsets[9]) ?? [];
-  object.groupId = reader.readStringOrNull(offsets[10]);
-  object.habitId = reader.readLongOrNull(offsets[11]);
-  object.iconKey = reader.readStringOrNull(offsets[12]);
+  object.focusGoalLink = reader.readString(offsets[10]);
+  object.groupId = reader.readStringOrNull(offsets[11]);
+  object.habitId = reader.readLongOrNull(offsets[12]);
+  object.iconKey = reader.readStringOrNull(offsets[13]);
   object.id = id;
-  object.importance = reader.readLong(offsets[13]);
-  object.isCompleted = reader.readBool(offsets[14]);
-  object.isLocked = reader.readBool(offsets[15]);
-  object.presetId = reader.readLongOrNull(offsets[17]);
-  object.recurrence = reader.readString(offsets[18]);
-  object.startMinute = reader.readLong(offsets[19]);
-  object.syncId = reader.readString(offsets[20]);
-  object.syncRevision = reader.readLong(offsets[21]);
-  object.title = reader.readString(offsets[22]);
-  object.updatedAt = reader.readDateTime(offsets[23]);
+  object.importance = reader.readLong(offsets[14]);
+  object.isCompleted = reader.readBool(offsets[15]);
+  object.isLocked = reader.readBool(offsets[16]);
+  object.presetId = reader.readLongOrNull(offsets[18]);
+  object.recurrence = reader.readString(offsets[19]);
+  object.recurrenceEndDate = reader.readDateTimeOrNull(offsets[20]);
+  object.startMinute = reader.readLong(offsets[21]);
+  object.syncId = reader.readString(offsets[22]);
+  object.syncRevision = reader.readLong(offsets[23]);
+  object.title = reader.readString(offsets[24]);
+  object.updatedAt = reader.readDateTime(offsets[25]);
   return object;
 }
 
@@ -282,32 +297,36 @@ P _activityDeserializeProp<P>(
     case 9:
       return (reader.readDateTimeList(offset) ?? []) as P;
     case 10:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 11:
-      return (reader.readLongOrNull(offset)) as P;
-    case 12:
       return (reader.readStringOrNull(offset)) as P;
+    case 12:
+      return (reader.readLongOrNull(offset)) as P;
     case 13:
-      return (reader.readLong(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 14:
-      return (reader.readBool(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 15:
       return (reader.readBool(offset)) as P;
     case 16:
       return (reader.readBool(offset)) as P;
     case 17:
-      return (reader.readLongOrNull(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 18:
-      return (reader.readString(offset)) as P;
+      return (reader.readLongOrNull(offset)) as P;
     case 19:
-      return (reader.readLong(offset)) as P;
-    case 20:
       return (reader.readString(offset)) as P;
+    case 20:
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 21:
       return (reader.readLong(offset)) as P;
     case 22:
       return (reader.readString(offset)) as P;
     case 23:
+      return (reader.readLong(offset)) as P;
+    case 24:
+      return (reader.readString(offset)) as P;
+    case 25:
       return (reader.readDateTime(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1390,6 +1409,153 @@ extension ActivityQueryFilter
     });
   }
 
+  QueryBuilder<Activity, Activity, QAfterFilterCondition> focusGoalLinkEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'focusGoalLink',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterFilterCondition>
+  focusGoalLinkGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'focusGoalLink',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterFilterCondition> focusGoalLinkLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'focusGoalLink',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterFilterCondition> focusGoalLinkBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'focusGoalLink',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterFilterCondition>
+  focusGoalLinkStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'focusGoalLink',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterFilterCondition> focusGoalLinkEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'focusGoalLink',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterFilterCondition> focusGoalLinkContains(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'focusGoalLink',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterFilterCondition> focusGoalLinkMatches(
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'focusGoalLink',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterFilterCondition>
+  focusGoalLinkIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'focusGoalLink', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterFilterCondition>
+  focusGoalLinkIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'focusGoalLink', value: ''),
+      );
+    });
+  }
+
   QueryBuilder<Activity, Activity, QAfterFilterCondition> groupIdIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -2157,6 +2323,79 @@ extension ActivityQueryFilter
     });
   }
 
+  QueryBuilder<Activity, Activity, QAfterFilterCondition>
+  recurrenceEndDateIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'recurrenceEndDate'),
+      );
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterFilterCondition>
+  recurrenceEndDateIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'recurrenceEndDate'),
+      );
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterFilterCondition>
+  recurrenceEndDateEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'recurrenceEndDate', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterFilterCondition>
+  recurrenceEndDateGreaterThan(DateTime? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'recurrenceEndDate',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterFilterCondition>
+  recurrenceEndDateLessThan(DateTime? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'recurrenceEndDate',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterFilterCondition>
+  recurrenceEndDateBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'recurrenceEndDate',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
   QueryBuilder<Activity, Activity, QAfterFilterCondition> startMinuteEqualTo(
     int value,
   ) {
@@ -2740,6 +2979,18 @@ extension ActivityQuerySortBy on QueryBuilder<Activity, Activity, QSortBy> {
     });
   }
 
+  QueryBuilder<Activity, Activity, QAfterSortBy> sortByFocusGoalLink() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'focusGoalLink', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterSortBy> sortByFocusGoalLinkDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'focusGoalLink', Sort.desc);
+    });
+  }
+
   QueryBuilder<Activity, Activity, QAfterSortBy> sortByGroupId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'groupId', Sort.asc);
@@ -2845,6 +3096,18 @@ extension ActivityQuerySortBy on QueryBuilder<Activity, Activity, QSortBy> {
   QueryBuilder<Activity, Activity, QAfterSortBy> sortByRecurrenceDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'recurrence', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterSortBy> sortByRecurrenceEndDate() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'recurrenceEndDate', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterSortBy> sortByRecurrenceEndDateDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'recurrenceEndDate', Sort.desc);
     });
   }
 
@@ -3021,6 +3284,18 @@ extension ActivityQuerySortThenBy
     });
   }
 
+  QueryBuilder<Activity, Activity, QAfterSortBy> thenByFocusGoalLink() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'focusGoalLink', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterSortBy> thenByFocusGoalLinkDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'focusGoalLink', Sort.desc);
+    });
+  }
+
   QueryBuilder<Activity, Activity, QAfterSortBy> thenByGroupId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'groupId', Sort.asc);
@@ -3138,6 +3413,18 @@ extension ActivityQuerySortThenBy
   QueryBuilder<Activity, Activity, QAfterSortBy> thenByRecurrenceDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'recurrence', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterSortBy> thenByRecurrenceEndDate() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'recurrenceEndDate', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QAfterSortBy> thenByRecurrenceEndDateDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'recurrenceEndDate', Sort.desc);
     });
   }
 
@@ -3267,6 +3554,17 @@ extension ActivityQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Activity, Activity, QDistinct> distinctByFocusGoalLink({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'focusGoalLink',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
+
   QueryBuilder<Activity, Activity, QDistinct> distinctByGroupId({
     bool caseSensitive = true,
   }) {
@@ -3324,6 +3622,12 @@ extension ActivityQueryWhereDistinct
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'recurrence', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Activity, Activity, QDistinct> distinctByRecurrenceEndDate() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'recurrenceEndDate');
     });
   }
 
@@ -3432,6 +3736,12 @@ extension ActivityQueryProperty
     });
   }
 
+  QueryBuilder<Activity, String, QQueryOperations> focusGoalLinkProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'focusGoalLink');
+    });
+  }
+
   QueryBuilder<Activity, String?, QQueryOperations> groupIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'groupId');
@@ -3483,6 +3793,13 @@ extension ActivityQueryProperty
   QueryBuilder<Activity, String, QQueryOperations> recurrenceProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'recurrence');
+    });
+  }
+
+  QueryBuilder<Activity, DateTime?, QQueryOperations>
+  recurrenceEndDateProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'recurrenceEndDate');
     });
   }
 

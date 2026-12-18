@@ -260,9 +260,13 @@ class ActivitySyncRepository {
       ..endMinute = payload['endMinute'] as int
       ..ampmHalf = payload['ampmHalf'] == 'am' ? AmPmHalf.am : AmPmHalf.pm
       ..description = payload['description'] as String
+      ..focusGoalLink = payload['focusGoalLink'] as String? ?? ''
       ..iconKey = payload['iconKey'] as String?
       ..colorValue = payload['colorValue'] as int
       ..recurrence = payload['recurrence'] as String
+      ..recurrenceEndDate = payload['recurrenceEndDate'] == null
+          ? null
+          : _date(payload['recurrenceEndDate'] as String)
       ..groupId = payload['groupId'] as String?
       ..importance = payload['importance'] as int
       ..deadline = payload['deadline'] == null

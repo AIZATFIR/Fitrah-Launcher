@@ -36,10 +36,14 @@ class Activity {
   late DateTime date;
 
   String description = '';
+
+  /// Goal title snapshot shared with Focus Clock.
+  String focusGoalLink = '';
   late int colorValue;
 
   /// Recurrence: 'none' | 'daily' | 'weekly'
   String recurrence = 'none';
+  DateTime? recurrenceEndDate;
 
   /// Segments of one cross-midnight block share a groupId (null = standalone).
   @Index(name: 'groupId210300')

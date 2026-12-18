@@ -201,6 +201,13 @@ service cloud.firestore {
         'id', 'title', 'date', 'startMinute', 'endMinute', 'ampmHalf',
         'description', 'iconKey', 'colorValue', 'recurrence', 'groupId',
         'importance', 'deadline', 'isCompleted', 'actualDurationSeconds',
+        'isLocked', 'excludedDates', 'createdAtUtc', 'updatedAtUtc', 'revision',
+        'focusGoalLink', 'recurrenceEndDate'
+      ];
+      let requiredFields = [
+        'id', 'title', 'date', 'startMinute', 'endMinute', 'ampmHalf',
+        'description', 'iconKey', 'colorValue', 'recurrence', 'groupId',
+        'importance', 'deadline', 'isCompleted', 'actualDurationSeconds',
         'isLocked', 'excludedDates', 'createdAtUtc', 'updatedAtUtc', 'revision'
       ];
       return data.tombstone
@@ -208,7 +215,7 @@ service cloud.firestore {
           && payload.keys().hasAll(['id'])
           && payload.id == data.entityKey
           && payload.id.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
-        : payload.keys().hasAll(fields)
+        : payload.keys().hasAll(requiredFields)
           && payload.keys().hasOnly(fields)
           && payload.id == data.entityKey
           && payload.id.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
@@ -225,12 +232,16 @@ service cloud.firestore {
           && (payload.ampmHalf == 'am' || payload.ampmHalf == 'pm')
           && payload.description is string
           && payload.description.size() <= 5000
+          && (!payload.keys().hasAny(['focusGoalLink']) || payload.focusGoalLink == null
+            || (payload.focusGoalLink is string && payload.focusGoalLink.size() <= 500))
           && (payload.iconKey == null || (payload.iconKey is string
             && payload.iconKey.size() <= 120))
           && payload.colorValue is int
           && (payload.recurrence == 'none' || payload.recurrence == 'daily'
             || payload.recurrence == 'weekly' || payload.recurrence == 'weekday'
             || payload.recurrence == 'custom')
+          && (!payload.keys().hasAny(['recurrenceEndDate']) || payload.recurrenceEndDate == null
+            || (payload.recurrenceEndDate is string && payload.recurrenceEndDate.matches('^\\d{4}-\\d{2}-\\d{2}$')))
           && (payload.groupId == null || (payload.groupId is string
             && payload.groupId.size() > 0 && payload.groupId.size() <= 256))
           && payload.importance is int
@@ -279,7 +290,8 @@ service cloud.firestore {
     function isValidTaskPayload(data) {
       let payload = data.payload;
       let fields = [
-        'id', 'title', 'description', 'location', 'importance', 'deadline',
+        'id', 'title', 'description', 'location', 'category', 'colorValue',
+        'importance', 'deadline',
         'isCompleted', 'activitySyncId', 'startMinute', 'endMinute', 'date',
         'ampmHalf', 'subtasks', 'createdAtUtc', 'updatedAtUtc', 'revision'
       ];
@@ -300,6 +312,11 @@ service cloud.firestore {
           && payload.description is string && payload.description.size() <= 5000
           && (!payload.keys().hasAny(['location']) || payload.location == null
             || (payload.location is string && payload.location.size() <= 300))
+          && (!payload.keys().hasAny(['category']) || payload.category == null
+            || (payload.category is string && payload.category.size() <= 120))
+          && (!payload.keys().hasAny(['colorValue']) || payload.colorValue == null
+            || (payload.colorValue is int && payload.colorValue >= 0
+              && payload.colorValue <= 4294967295))
           && (payload.importance == 0 || payload.importance == 1)
           && (payload.deadline == null || (payload.deadline is string && payload.deadline.matches('^\\d{4}-\\d{2}-\\d{2}$')))
           && payload.isCompleted is bool
@@ -321,7 +338,8 @@ service cloud.firestore {
     function isValidPlannedTaskPayload(data) {
       let payload = data.payload;
       let fields = [
-        'id', 'title', 'description', 'location', 'importance', 'deadline',
+        'id', 'title', 'description', 'location', 'category', 'colorValue',
+        'importance', 'deadline',
         'isCompleted', 'activitySyncId', 'startMinute', 'endMinute', 'date',
         'ampmHalf', 'subtasks', 'createdAtUtc', 'updatedAtUtc', 'revision'
       ];
@@ -329,12 +347,22 @@ service cloud.firestore {
       return data.tombstone
         ? payload.keys().hasOnly(['id']) && payload.keys().hasAll(['id'])
           && payload.id == data.entityKey && payload.id.matches(uuid)
-        : payload.keys().hasAll(fields) && payload.keys().hasOnly(fields)
+        : payload.keys().hasAll([
+            'id', 'title', 'description', 'importance', 'deadline',
+            'isCompleted', 'activitySyncId', 'startMinute', 'endMinute',
+            'date', 'ampmHalf', 'subtasks', 'createdAtUtc', 'updatedAtUtc',
+            'revision'
+          ]) && payload.keys().hasOnly(fields)
           && payload.id == data.entityKey && payload.id.matches(uuid)
           && payload.revision == data.baseRevision + 1
           && payload.title is string && payload.title.size() > 0 && payload.title.size() <= 300
           && payload.description is string && payload.description.size() <= 5000
           && (payload.location == null || (payload.location is string && payload.location.size() <= 300))
+          && (!payload.keys().hasAny(['category']) || payload.category == null
+            || (payload.category is string && payload.category.size() <= 120))
+          && (!payload.keys().hasAny(['colorValue']) || payload.colorValue == null
+            || (payload.colorValue is int && payload.colorValue >= 0
+              && payload.colorValue <= 4294967295))
           && (payload.importance == 0 || payload.importance == 1)
           && (payload.deadline == null || (payload.deadline is string && payload.deadline.matches('^\\d{4}-\\d{2}-\\d{2}$')))
           && payload.isCompleted is bool

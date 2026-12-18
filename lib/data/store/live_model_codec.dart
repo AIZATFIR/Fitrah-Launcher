@@ -108,8 +108,12 @@ class LiveModelCodec {
         'ampmHalf': x.ampmHalf.index,
         'date': _date(x.date, true),
         'description': x.description,
+        'focusGoalLink': x.focusGoalLink,
         'colorValue': _integer(x.colorValue),
         'recurrence': x.recurrence,
+        'recurrenceEndDate': x.recurrenceEndDate == null
+            ? null
+            : _date(x.recurrenceEndDate!, true),
         'groupId': x.groupId,
         'importance': _integer(x.importance),
         'deadline': x.deadline == null ? null : _date(x.deadline!, true),
@@ -323,8 +327,12 @@ class LiveModelCodec {
           ..ampmHalf = AmPmHalf.values[_readInt(m['ampmHalf'])]
           ..date = _readDate(m['date'], true)
           ..description = m['description'] as String
+          ..focusGoalLink = m['focusGoalLink'] as String? ?? ''
           ..colorValue = _readInt(m['colorValue'])
           ..recurrence = m['recurrence'] as String
+          ..recurrenceEndDate = m['recurrenceEndDate'] == null
+              ? null
+              : _readDate(m['recurrenceEndDate'], true)
           ..groupId = m['groupId'] == null ? null : m['groupId'] as String
           ..importance = _readInt(m['importance'])
           ..deadline = m['deadline'] == null
