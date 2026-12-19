@@ -15,7 +15,7 @@ extension GetTaskCollection on Isar {
 
 const TaskSchema = CollectionSchema(
   name: r'Task62620',
-  id: 1546096356695618699,
+  id: 154609635669561 * 10000 + 8699,
   properties: {
     r'activityId': PropertySchema(
       id: 0,
@@ -115,7 +115,7 @@ const TaskSchema = CollectionSchema(
   idName: r'id',
   indexes: {
     r'syncId': IndexSchema(
-      id: 7538593479801827566,
+      id: 753859347980182 * 10000 + 7566,
       name: r'syncId',
       unique: false,
       replace: false,
