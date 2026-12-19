@@ -6,14 +6,49 @@ import '../../core/theme.dart';
 import '../../widgets/activity_icon.dart';
 import '../../core/time_math.dart';
 import '../../models/activity.dart';
+import '../../providers/intent_providers.dart';
 import '../../providers/providers.dart';
 import '../../services/sadar_timer_engine.dart';
 import '../../widgets/quick_timer_hub.dart';
 import '../activity_detail/activity_detail_sheet.dart';
-import '../ai_chat/storytelling_sheet.dart';
+import '../ai_chat/ai_chat_sheet.dart';
+import '../settings/settings_screen.dart';
 
 class SimpleModeView extends ConsumerWidget {
   const SimpleModeView({super.key});
+
+  void _openGoalCompanion(BuildContext context, WidgetRef ref) {
+    SystemSound.play(SystemSoundType.click);
+    HapticFeedback.selectionClick();
+    final goal = ref.read(intentStateProvider).valueOrNull?.pinnedGoal;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: BookpaperPalette.bg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: BookpaperPalette.stroke),
+      ),
+      builder: (_) => FractionallySizedBox(
+        heightFactor: 0.92,
+        child: AiChatPanel(
+          initialGoal: goal?.title,
+          goalId: goal?.id,
+          expectedGoalRevision: goal?.revision,
+          onOpenAiSettings: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) =>
+                    const SettingsScreen(focusAiConfiguration: true),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
 
   void _openCreateSheet(
     BuildContext context,
@@ -323,73 +358,12 @@ class SimpleModeView extends ConsumerWidget {
                       ),
                       const SizedBox(height: 24),
 
-                      // Storytelling Reflection Card ("Talking About Your Day")
-                      InkWell(
-                        onTap: () {
-                          SystemSound.play(SystemSoundType.click);
-                          HapticFeedback.mediumImpact();
-                          showModalBottomSheet(
-                            context: context,
-                            backgroundColor: Colors.transparent,
-                            isScrollControlled: true,
-                            builder: (_) => const StorytellingSheet(),
-                          );
-                        },
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          padding: const EdgeInsets.all(18),
-                          decoration: BoxDecoration(
-                            color: AppPalette.card,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppPalette.stroke),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: AppPalette.accent.withValues(
-                                    alpha: 0.15,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: const Icon(
-                                  Icons.auto_stories_rounded,
-                                  color: AppPalette.accent,
-                                  size: 24,
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              const Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Cerita tentang harimu',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppPalette.text,
-                                      ),
-                                    ),
-                                    SizedBox(height: 2),
-                                    Text(
-                                      'Refleksi malam & niat hari esok bersama Asisten Sekretaris.',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: AppPalette.textDim,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                size: 14,
-                                color: AppPalette.textDim,
-                              ),
-                            ],
-                          ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: () => _openGoalCompanion(context, ref),
+                          icon: const Icon(Icons.chat_bubble_outline_rounded),
+                          label: const Text('Pendamping tujuan'),
                         ),
                       ),
                     ],
