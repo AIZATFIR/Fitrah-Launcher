@@ -290,7 +290,7 @@ service cloud.firestore {
     function isValidTaskPayload(data) {
       let payload = data.payload;
       let fields = [
-        'id', 'title', 'description', 'location', 'category', 'colorValue',
+        'id', 'title', 'description', 'location', 'category', 'colorValue', 'symbolKey',
         'importance', 'deadline',
         'isCompleted', 'activitySyncId', 'startMinute', 'endMinute', 'date',
         'ampmHalf', 'subtasks', 'createdAtUtc', 'updatedAtUtc', 'revision'
@@ -317,6 +317,8 @@ service cloud.firestore {
           && (!payload.keys().hasAny(['colorValue']) || payload.colorValue == null
             || (payload.colorValue is int && payload.colorValue >= 0
               && payload.colorValue <= 4294967295))
+          && (!payload.keys().hasAny(['symbolKey']) || payload.symbolKey == null
+            || (payload.symbolKey is string && payload.symbolKey.size() <= 1024))
           && (payload.importance == 0 || payload.importance == 1)
           && (payload.deadline == null || (payload.deadline is string && payload.deadline.matches('^\\d{4}-\\d{2}-\\d{2}$')))
           && payload.isCompleted is bool
